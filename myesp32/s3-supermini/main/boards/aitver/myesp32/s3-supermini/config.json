@@ -1,0 +1,15 @@
+{
+    "manufacturer": "aitver",
+    "type": "s3-supermini",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "s3-supermini",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/4m-s3-supermini.csv\"",
+                "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y"
+            ]
+        }
+    ]
+}

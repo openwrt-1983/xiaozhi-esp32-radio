@@ -1,0 +1,16 @@
+{
+    "manufacturer": "aitver",
+    "type": "esp32-wroom-32u",
+    "target": "esp32",
+    "builds": [
+        {
+            "name": "esp32-wroom-32u",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/4m-esp32-wroom-32u.csv\"",
+                "CONFIG_ESP_CONSOLE_UART_DEFAULT=y",
+                "CONFIG_WAKE_WORD_DISABLED=y"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,4122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>小智收音机 · 网络配置</title>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="referrer no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <style type="text/css">
+        /* ========== Design Tokens ========== */
+        :root {
+            color-scheme: light dark;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.10);
+            --bg-grad-1: #eef2ff;
+            --bg-grad-2: #e0f2fe;
+            --surface: #ffffff;
+            --surface-muted: #f5f7fb;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --danger: #dc2626;
+            --success: #15803d;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --accent: #60a5fa;
+                --accent-hover: #93c5fd;
+                --accent-soft: rgba(96, 165, 250, 0.16);
+                --bg-grad-1: #0b1220;
+                --bg-grad-2: #111827;
+                --surface: #1e293b;
+                --surface-muted: #18233a;
+                --border: #334155;
+                --border-strong: #475569;
+                --text: #e2e8f0;
+                --text-muted: #94a3b8;
+                --danger: #f87171;
+                --success: #4ade80;
+                --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        /* ========== Base Styles ========== */
+        * { box-sizing: border-box; }
+        html {
+            min-height: 100%;
+            background-color: var(--bg-grad-2);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 12px 16px 32px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-right: max(16px, env(safe-area-inset-right));
+            padding-bottom: max(32px, env(safe-area-inset-bottom));
+            padding-left: max(16px, env(safe-area-inset-left));
+            color: var(--text);
+            background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+            background-color: var(--bg-grad-2);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .page {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* ========== Header ========== */
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 4px 10px;
+        }
+        .app-header .logo {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: var(--accent);
+            color: #fff;
+            box-shadow: var(--shadow);
+        }
+        .app-header .logo svg { width: 19px; height: 19px; }
+
+        /* ========== Card ========== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 0 0 12px;
+        }
+
+        /* ========== Form Elements ========== */
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        input[type="text"],
+        input[type="url"],
+        input[type="number"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 15px;
+            color: var(--text);
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        form p { margin: 0 0 16px; }
+
+        input[type="submit"] {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.05s;
+        }
+        input[type="submit"]:hover { background: var(--accent-hover); }
+        input[type="submit"]:active { transform: translateY(1px); }
+        input[type="submit"]:disabled {
+            background: var(--border-strong);
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 13px;
+            text-align: center;
+            margin: 0 0 12px;
+        }
+        .error:empty {
+            display: none;
+        }
+
+        /* ========== Language Switcher ========== */
+        .language-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-inline-start: auto;
+        }
+        .language-switch svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            flex: none;
+        }
+        .language-switch select {
+            width: auto;
+            padding: 7px 30px 7px 10px;
+            font-size: 13px;
+            background-position: right 8px center;
+        }
+        [dir="rtl"] select { background-position: left 12px center; padding-left: 36px; padding-right: 12px; }
+        [dir="rtl"] .language-switch select { background-position: left 8px center; padding: 7px 10px 7px 30px; }
+
+        /* ========== Tab Styles ========== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            padding: 6px;
+            margin: 0;
+            background: var(--surface-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        .tab {
+            flex: 1;
+            padding: 10px 14px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active {
+            background: var(--surface);
+            color: var(--accent);
+            box-shadow: var(--shadow);
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: var(--surface);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        #saved_list_container { margin-bottom: 24px; }
+
+        /* ========== Saved Wi-Fi List ========== */
+        #saved_list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        #saved_list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 5px 12px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+        #saved_list li > span:first-child {
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #saved_list li button {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 5px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        #saved_list li button:hover { background: var(--accent-soft); }
+        #saved_list li .move-btn { font-size: 12px; padding: 2px 6px; }
+        #saved_list li .move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+        #saved_list li button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ========== AP List Styles ========== */
+        #ap_list {
+            margin: 16px 0 0;
+            padding: 16px 0 0;
+            border-top: 1px solid var(--border);
+        }
+        #ap_list > p:first-child {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 4px;
+        }
+        #ap_list .scanning {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-style: normal;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        #ap_list .scanning::before {
+            content: "";
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--border-strong);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        #ap_list a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 6px;
+            padding: 7px 12px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: border-color 0.15s, background 0.15s;
+        }
+        #ap_list a:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            text-decoration: none;
+        }
+        .ap-name {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .ap-details { display: flex; align-items: center; gap: 10px; flex: none; }
+        .signal-bars {
+            direction: ltr;
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+            color: var(--text-muted);
+        }
+        .signal-bars span { width: 4px; background: currentColor; opacity: 0.25; border-radius: 1px; }
+        .signal-bars span:nth-child(1) { height: 5px; }
+        .signal-bars span:nth-child(2) { height: 9px; }
+        .signal-bars span:nth-child(3) { height: 14px; }
+        .signal-bars span.active { opacity: 1; }
+
+        #advanced-tab { padding-block: 0; }
+        .advanced-group + .advanced-group { border-block-start: 1px solid var(--border); }
+        .advanced-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            min-height: 64px;
+            padding: 14px 2px;
+            color: var(--text);
+            font-size: 18px;
+            font-weight: 650;
+            line-height: 1.3;
+            list-style: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .advanced-summary::-webkit-details-marker { display: none; }
+        .advanced-summary::after {
+            content: "";
+            flex: none;
+            width: 9px;
+            height: 9px;
+            margin-inline-end: 5px;
+            border: solid var(--text-muted);
+            border-width: 0 2px 2px 0;
+            transform: rotate(-45deg);
+        }
+        [dir="rtl"] .advanced-summary::after { transform: rotate(135deg); }
+        .advanced-group[open] > .advanced-summary::after {
+            border-color: var(--accent);
+            transform: rotate(45deg);
+        }
+        .advanced-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .advanced-group-body { padding: 0 2px 20px; }
+        .advanced-group-body > .advanced-help { margin: 0 0 18px; }
+        .advanced-field {
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        .advanced-field + .advanced-field { margin-block-start: 16px; }
+        .advanced-field > label, .advanced-field > legend {
+            margin: 0 0 7px;
+            padding: 0;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 550;
+        }
+        .advanced-field .advanced-control {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background-color: var(--surface-muted);
+            color: var(--text);
+            font: inherit;
+            font-size: 16px;
+            line-height: 22px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .advanced-field select.advanced-control { padding-inline-end: 36px; }
+        .advanced-field .advanced-control:focus {
+            border-color: var(--accent);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .advanced-control[type="number"] { -moz-appearance: textfield; }
+        .advanced-control[type="number"]::-webkit-inner-spin-button,
+        .advanced-control[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        textarea.advanced-control { resize: vertical; }
+        textarea.advanced-control[readonly] {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 16px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+        .advanced-switch-row:not([hidden]) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            min-height: 44px;
+            gap: 0 14px;
+        }
+        .advanced-switch-row > label { margin: 0; padding-block: 10px; cursor: pointer; }
+        .advanced-switch-row > small { grid-column: 1 / -1; }
+        .advanced-field input.advanced-switch {
+            position: relative;
+            width: 44px;
+            height: 26px;
+            padding: 0;
+            margin: 0;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            background: var(--border-strong);
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+        .advanced-switch::before {
+            content: "";
+            position: absolute;
+            top: 3px;
+            inset-inline-start: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+        }
+        .advanced-field input.advanced-switch:checked { border-color: var(--accent); background: var(--accent); }
+        .advanced-switch:checked::before { inset-inline-start: 21px; }
+        .advanced-switch:focus-visible, .advanced-copy:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+        .advanced-choice { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+        .advanced-help {
+            display: block;
+            margin: 6px 0 0;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .advanced-field-error, .advanced-feedback {
+            margin-block-start: 6px;
+            color: var(--danger);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .advanced-field-error { display: block; }
+        .advanced-feedback[data-saved] { color: var(--success); }
+        .advanced-feedback:empty, .advanced-field-error:empty { display: none; }
+        .advanced-field [aria-invalid="true"] { border-color: var(--danger); }
+        .advanced-copy {
+            min-height: 36px;
+            margin-block-start: 8px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .advanced-copy:disabled { color: var(--text-muted); cursor: default; }
+        .advanced-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            padding: 14px 2px;
+            border-block-start: 1px solid var(--border);
+        }
+        .advanced-footer .advanced-feedback { margin: 0; margin-inline-end: auto; }
+        .advanced-footer input[type="submit"] {
+            width: auto;
+            min-width: 96px;
+            min-height: 42px;
+            padding: 8px 18px;
+        }
+        .advanced-footer input[type="submit"]:disabled {
+            border: 1px solid var(--border);
+            background: var(--surface-muted);
+            color: var(--text-muted);
+        }
+
+        .status-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 14px 0 0;
+        }
+        /* ========== Scan Controls ========== */
+        .scan-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0 0;
+        }
+        .scan-controls label {
+            margin: 0;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .scan-controls button {
+            margin-left: auto;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.15s, transform 0.05s;
+        }
+        .scan-controls button:hover { background: var(--accent-hover); }
+        .scan-controls button:active { transform: translateY(1px); }
+        .scan-controls button:disabled {
+            background: var(--border-strong);
+            cursor: not-allowed;
+        }
+
+        /* ========== Network Radio Tab ========== */
+        .now-playing {
+            background: var(--accent-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .now-playing-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .now-playing-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .now-playing-meta .np-sep { opacity: 0.6; }
+        .now-playing-meta span { white-space: nowrap; }
+        .now-playing-url {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            word-break: break-all;
+            overflow-wrap: anywhere;
+        }
+        .now-playing-meta input[type="range"] {
+            flex: 1;
+            min-width: 0;
+            accent-color: var(--accent);
+        }
+        #np-vol-num { width: 28px; text-align: right; }
+
+        .radio-search input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+        .radio-search input:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        /* ========== Collapsible Section Head (unified 17px bold) ========== */
+        .radio-collapse-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 18px 0 8px;
+        }
+        .radio-collapse-head.big {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .radio-collapse-arrow {
+            position: absolute;
+            right: 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+        .radio-collapse-head.open .radio-collapse-arrow { transform: rotate(90deg); }
+        .radio-collapse-body { display: none; }
+        .radio-collapse-body.open { display: block; }
+        .radio-collapse-body.radio-box {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-muted);
+            padding: 10px 12px 12px;
+        }
+
+        /* ========== Big Category Boxes (one category one box, one-character gap) ========== */
+        .radio-cat {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            padding: 12px 14px 14px;
+            margin-bottom: 18px;   /* one Chinese character height between boxes */
+        }
+        .radio-cat.radio-big {
+            border-width: 2px;
+            background: var(--accent-soft);
+        }
+        .radio-cat:last-of-type { margin-bottom: 0; }
+        .radio-cat-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+            letter-spacing: 1px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .radio-cat-title.radio-toggle {
+            font-size: 17px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        .radio-cat-title.radio-toggle .radio-collapse-arrow {
+            position: absolute;
+            right: 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+        .radio-cat-title.radio-toggle.open .radio-collapse-arrow { transform: rotate(90deg); }
+
+        .radio-list li.radio-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .radio-list .rl-act {
+            flex: none;
+            width: 44px;
+            height: 30px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .radio-list .rl-act:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .radio-list .rl-del:hover {
+            background: var(--danger-soft);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        .radio-list .rl-play {
+            flex: none;
+            width: 44px;
+            height: 30px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .radio-list .rl-play:hover { background: var(--accent-hover); }
+        .radio-list .rl-play.playing { background: var(--success); }
+
+        .radio-edit-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-sm);
+        }
+        .radio-edit-row input {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+        }
+        .radio-edit-row .edit-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .radio-edit-row .edit-actions button {
+            flex: 1;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .radio-edit-row .edit-save {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+        }
+        .radio-edit-row .edit-cancel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .radio-edit-hint {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 0 0 8px;
+        }
+        #edit-stations-text {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-family: monospace;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            resize: vertical;
+            min-height: 120px;
+        }
+        #edit-stations-text:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+        .radio-edit-actions {
+            margin-top: 10px;
+        }
+        .radio-edit-actions button {
+            width: 100%;
+            height: 38px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .radio-edit-actions button:hover { background: var(--accent-hover); }
+
+        .radio-empty {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 8px 0 0;
+        }
+        .fav-count {
+            display: block;
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        /* ========== Mobile Portrait Adaptation (≤400px) ========== */
+        @media (max-width: 400px) {
+            .page { max-width: 100%; }
+            .portal-footer { max-width: 100%; }
+
+            /* Five control buttons tighten up on narrow screens */
+            .radio-controls { gap: 6px; }
+            .radio-controls .rc-btn { height: 38px; font-size: 14px; }
+
+            /* Station row buttons slightly narrower, name gets more room */
+            .radio-list li.radio-row { gap: 4px; padding: 9px 10px; }
+            .radio-list .rl-act,
+            .radio-list .rl-play { width: 40px; height: 28px; font-size: 11px; }
+
+            /* Status table: label column narrows, values get more room */
+            .status-table th { width: 32%; padding: 10px 8px 10px 0; }
+            .status-table td { padding: 10px 0; }
+
+            /* Search row: button text shortens */
+            .radio-search button { padding: 10px 12px; }
+
+            /* Tab row fits five tabs */
+            .tabs { gap: 2px; }
+            .tab { padding: 8px 6px; font-size: 12px; }
+        }
+
+        .radio-list {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .radio-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+        .radio-list li.playing {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .radio-list .rl-name {
+            flex: 1;
+            min-width: 0;
+            font-size: 14px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .radio-list .rl-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 7px;
+            flex: none;
+        }
+        .radio-list .rl-play {
+            flex: none;
+            width: 40px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .radio-list .rl-play:hover { background: var(--accent-hover); }
+        .radio-list .rl-play.playing { background: var(--success); }
+        .radio-list .rl-fav {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .radio-list .rl-fav:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .radio-list .rl-fav:disabled {
+            color: var(--accent);
+            border-color: var(--accent);
+            cursor: default;
+        }
+
+        .radio-search-label {
+            margin: 0 0 18px;   /* pull back from the search box by one character */
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+        }
+
+        .radio-search {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .radio-search input { flex: 1; }
+        .radio-search button {
+            flex: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+        .radio-search button:hover { background: var(--accent-hover); }
+        .radio-search button:disabled { background: var(--border-strong); cursor: not-allowed; }
+
+        .radio-search-status {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 0 0 10px;
+        }
+
+        .radio-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .radio-controls .rc-btn {
+            flex: 1;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .radio-controls .rc-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .radio-controls .rc-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .radio-note {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 12px 0 0;
+        }
+
+        /* ========== Portal Footer (reference: ats-mini-cn-net pageEnd) ========== */
+        .portal-footer {
+            max-width: 640px;
+            margin: 16px auto 0;
+            padding: 12px 16px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.9;
+            border-top: 1px solid var(--border);
+        }
+        .portal-footer strong { color: var(--text); font-weight: 500; }
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .status-table th {
+            text-align: left;
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 11px 12px 11px 0;
+            width: 40%;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .status-table td {
+            padding: 11px 0;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+        .status-table tr:last-child th,
+        .status-table tr:last-child td { border-bottom: none; }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex: none;
+        }
+
+        /* ========== Loading Spinner Styles ========== */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner {
+            width: 56px;
+            height: 56px;
+            border: 5px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .loading-text {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" data-lang="connecting">Connecting...</div>
+        </div>
+    </div>
+
+    <div class="page">
+    <!-- Header -->
+    <header class="app-header">
+        <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <line x1="12" y1="20" x2="12.01" y2="20"/>
+            </svg>
+        </span>
+        <!-- Language switcher -->
+        <div class="language-switch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <select id="language" onchange="changeLanguage()">
+            <option value="ar-SA">العربية</option>
+            <option value="bg-BG">Български</option>
+            <option value="ca-ES">Català</option>
+            <option value="cs-CZ">Čeština</option>
+            <option value="da-DK">Dansk</option>
+            <option value="de-DE">Deutsch</option>
+            <option value="el-GR">Ελληνικά</option>
+            <option value="en-US">English</option>
+            <option value="es-ES">Español</option>
+            <option value="fa-IR">فارسی</option>
+            <option value="fi-FI">Suomi</option>
+            <option value="fil-PH">Filipino</option>
+            <option value="fr-FR">Français</option>
+            <option value="he-IL">עברית</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="hr-HR">Hrvatski</option>
+            <option value="hu-HU">Magyar</option>
+            <option value="id-ID">Bahasa Indonesia</option>
+            <option value="it-IT">Italiano</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="ms-MY">Bahasa Melayu</option>
+            <option value="nb-NO">Norsk</option>
+            <option value="nl-NL">Nederlands</option>
+            <option value="pl-PL">Polski</option>
+            <option value="pt-PT">Português</option>
+            <option value="ro-RO">Română</option>
+            <option value="ru-RU">Русский</option>
+            <option value="sk-SK">Slovenčina</option>
+            <option value="sl-SI">Slovenščina</option>
+            <option value="sr-RS">Српски</option>
+            <option value="sv-SE">Svenska</option>
+            <option value="th-TH">ไทย</option>
+            <option value="tr-TR">Türkçe</option>
+            <option value="uk-UA">Українська</option>
+            <option value="vi-VN">Tiếng Việt</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="card">
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('status')" data-lang="status_tab">状态</div>
+        <div class="tab" onclick="switchTab('radio')" data-lang="radio_tab">网络播放</div>
+        <div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">高级</div>
+        <div class="tab" onclick="switchTab('wifi')" data-lang="wifi_tab">WiFi</div>
+        <div class="tab" onclick="switchTab('debug')" data-lang="debug_tab">调试</div>
+    </div>
+
+    <!-- Status Tab (style reference: ats-mini-cn-net web first page / PageStatus.h) -->
+    <div id="status-tab" class="tab-content active">
+        <h3 data-lang="status_title">设备状态</h3>
+        <table class="status-table">
+            <tr><th data-lang="st_ip">IP 地址</th><td id="st-ip">—</td></tr>
+            <tr><th data-lang="st_mac">MAC 地址</th><td id="st-mac">—</td></tr>
+            <tr><th data-lang="st_version">固件版本</th><td id="st-version">—</td></tr>
+            <tr><th data-lang="st_time">日期时间</th><td id="st-time">—</td></tr>
+            <tr><th data-lang="st_ssid">当前网络</th><td id="st-ssid">—</td></tr>
+            <tr><th data-lang="st_rssi">Wi-Fi 信号</th><td id="st-rssi">—</td></tr>
+            <tr><th data-lang="st_battery">电池电压</th><td id="st-battery">—</td></tr>
+            <tr><th data-lang="st_playing">播放状态</th><td id="st-playing">—</td></tr>
+        </table>
+        <p class="status-note" data-lang="st_note">数据来自设备状态接口（开发中），当前为演示数据。</p>
+    </div>
+
+    <!-- Network Radio Tab -->
+    <div id="radio-tab" class="tab-content">
+        <h3 data-lang="radio_title">网络播放</h3>
+
+        <!-- Category box 1: Now playing -->
+        <div class="radio-cat">
+            <div class="radio-cat-title" data-lang="cat_playing">正在播放</div>
+
+            <!-- Now playing info panel (three lines, reference: ats-mini /log format) -->
+            <div class="now-playing">
+                <div class="now-playing-name" id="np-name" data-lang="np_idle">未在播放</div>
+                <div class="now-playing-meta">
+                    <span id="np-state" data-lang="np_state_idle">空闲</span>
+                </div>
+                <div class="now-playing-meta">
+                    <span data-lang="np_bitrate">码率</span> <span id="np-bitrate">—</span>
+                    <span class="np-sep">ﾷ</span>
+                    <span data-lang="np_codec">编码</span> <span id="np-codec">—</span>
+                    <span class="np-sep">·</span>
+                    <span data-lang="np_signal">信号</span> <span id="np-signal">—</span>
+                    <span class="np-sep">ﾷ</span>
+                    <span data-lang="np_vol">音量</span> <span id="np-vol-text">60</span>
+                </div>
+                <div class="now-playing-meta">
+                    <label data-lang="np_vol">音量</label>
+                    <input type="range" id="np-vol" min="0" max="100" value="60" data-lang-value="np_vol_value">
+                    <span id="np-vol-num">60</span>
+                </div>
+                <div class="now-playing-url" id="np-url" data-lang="np_url_label">当前播放的连接：—</div>
+            </div>
+
+            <!-- Playback controls (below the volume slider) -->
+            <div class="radio-controls">
+                <button type="button" class="rc-btn" data-action="prev" onclick="radioControl('prev')" data-lang="prev" aria-label="Previous">⏮</button>
+                <button type="button" class="rc-btn" data-action="play" onclick="radioControl('play')" data-lang="play" aria-label="Play">▶</button>
+                <button type="button" class="rc-btn" data-action="pause" onclick="radioControl('pause')" data-lang="pause" aria-label="Pause">⏸</button>
+                <button type="button" class="rc-btn" data-action="stop" onclick="radioControl('stop')" data-lang="stop" aria-label="Stop">⏹</button>
+                <button type="button" class="rc-btn" data-action="next" onclick="radioControl('next')" data-lang="next" aria-label="Next">⏭</button>
+            </div>
+        </div>
+
+        <!-- Big box: Network Radio -->
+        <div class="radio-cat radio-big">
+            <div class="radio-cat-title" data-lang="cat_netradio">网络电台</div>
+
+            <!-- Category box 2: Search -->
+            <div class="radio-cat">
+            <div class="radio-cat-title" data-lang="cat_search">搜索电台</div>
+
+            <!-- Search (global radio directory API, mirror fallback) -->
+            <p class="radio-search-label" data-lang="search_source">搜索 · radio-browser.info 全球电台目录</p>
+            <div class="radio-search">
+                <input type="text" id="radio-search" data-lang="radio_search_ph" placeholder="搜索电台">
+                <button type="button" id="radio-search-btn" onclick="searchStations()" data-lang="search">搜索</button>
+            </div>
+            <p class="radio-search-status" id="radio-search-status" data-lang="radio_search_hint">输入关键字，从全球电台目录搜索（多镜像自动回退）</p>
+
+            <!-- Search results (collapsible, auto-opens after search; MP3 first) -->
+            <h3 class="radio-collapse-head" id="search-results-head" onclick="toggleSearchResults()">
+                <span data-lang="search_results">搜索结果</span>
+                <span class="radio-collapse-arrow" id="search-results-arrow">▸</span>
+            </h3>
+            <div id="search-results-body" class="radio-collapse-body">
+                <ul id="radio-search-results" class="radio-list"></ul>
+            </div>
+
+            <!-- Search Qingting FM (rapi.qtfm.cn, domestic direct) -->
+            <p class="radio-search-label" data-lang="qtfm_source">搜索 · 蜻蜓FM</p>
+            <div class="radio-search">
+                <input type="text" id="qtfm-search" data-lang="qtfm_search_ph" placeholder="搜索蜻蜓FM电台">
+                <button type="button" id="qtfm-search-btn" onclick="searchQtfm()" data-lang="search">搜索</button>
+            </div>
+            <p class="radio-search-status" id="qtfm-search-status" data-lang="qtfm_search_hint">输入关键字，搜索蜻蜓FM电台（国内直连）</p>
+
+            <!-- Qingting FM results (collapsible, auto-opens after search) -->
+            <h3 class="radio-collapse-head" id="qtfm-results-head" onclick="toggleQtfmResults()">
+                <span data-lang="search_results">蜻蜓FM结果</span>
+                <span class="radio-collapse-arrow">▸</span>
+            </h3>
+            <div id="qtfm-results-body" class="radio-collapse-body">
+                <ul id="qtfm-results" class="radio-list"></ul>
+            </div>
+            </div>
+
+        <!-- Category box 3: My stations -->
+        <div class="radio-cat">
+            <div class="radio-cat-title radio-toggle" id="radio-collapse-head" onclick="toggleRadioList()">
+                <span data-lang="my_stations">我的电台</span>
+                <span class="radio-collapse-arrow" id="radio-collapse-arrow">▸</span>
+            </div>
+            <div id="radio-collapse-body" class="radio-collapse-body radio-box">
+                <ul id="radio-list" class="radio-list"></ul>
+                <p class="radio-empty" id="radio-empty" data-lang="radio_empty" hidden>还没有电台，先在上方搜索并添加</p>
+            </div>
+
+            <!-- Edit my stations (paste station list in one go) -->
+            <h3 class="radio-collapse-head" id="edit-stations-head" onclick="toggleEditStations()">
+                <span data-lang="edit_stations_title">批量编辑我的电台</span>
+                <span class="radio-collapse-arrow">▸</span>
+            </h3>
+            <div id="edit-stations-body" class="radio-collapse-body">
+                <p class="radio-edit-hint" data-lang="edit_stations_hint">每行一个电台，格式：台名|地址（支持 m3u/txt 一次性粘贴）</p>
+                <textarea id="edit-stations-text" rows="6" spellcheck="false"></textarea>
+                <div class="radio-edit-actions">
+                    <button type="button" id="edit-stations-save" onclick="saveStationList()" data-lang="save_list">保存列表</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category box 4: Favorites -->
+        <div class="radio-cat">
+            <div class="radio-cat-title radio-toggle" id="fav-head" onclick="toggleFavorites()">
+                <span data-lang="favorites_title">收藏的电台</span>
+                <span class="radio-collapse-arrow">▸</span>
+            </div>
+            <div id="fav-body" class="radio-collapse-body radio-box">
+                <ul id="fav-list" class="radio-list"></ul>
+                <p class="radio-empty" id="fav-empty" data-lang="fav_empty" hidden>还没有收藏，搜索后点「收藏」</p>
+                <span id="fav-count" class="fav-count" hidden></span>
+            </div>
+        </div>
+        </div>
+
+        <!-- Big box: Podcast -->
+        <div class="radio-cat radio-big">
+            <div class="radio-cat-title" data-lang="cat_podcast">播客</div>
+
+            <!-- Podcast search (outside collapsible, same style as radio search) -->
+            <p class="radio-search-label" data-lang="podcast_source">搜索 · iTunes 播客目录</p>
+        <div class="radio-search">
+            <input type="text" id="podcast-search" data-lang="podcast_search_ph" placeholder="搜索播客">
+            <button type="button" id="podcast-search-btn" onclick="searchPodcasts()" data-lang="search">搜索</button>
+        </div>
+        <p class="radio-search-status" id="podcast-search-status" data-lang="podcast_search_hint">输入关键字，从 iTunes 播客目录搜索</p>
+
+        <!-- Category box 5: Podcast results (collapsible) -->
+        <div class="radio-cat">
+            <div class="radio-cat-title radio-toggle" id="podcast-head" onclick="togglePodcast()">
+                <span data-lang="podcast_title">播客结果</span>
+                <span class="radio-collapse-arrow">▸</span>
+            </div>
+            <div id="podcast-body" class="radio-collapse-body radio-box">
+                <ul id="podcast-results" class="radio-list"></ul>
+                <p class="radio-empty" id="podcast-empty" data-lang="podcast_empty" hidden>还没有播客，搜索后点「添加」</p>
+            </div>
+            </div>
+
+        <!-- My podcasts (collapsible, same as my stations) -->
+        <h3 class="radio-collapse-head big" id="podcast-stations-head" onclick="togglePodcastStations()">
+            <span data-lang="my_podcasts">我的播客</span>
+            <span class="radio-collapse-arrow">▸</span>
+        </h3>
+        <div id="podcast-stations-body" class="radio-collapse-body radio-box">
+            <ul id="podcast-stations" class="radio-list"></ul>
+            <p class="radio-empty" id="podcast-stations-empty" data-lang="podcast_empty" hidden>还没有播客，先在上方搜索并添加</p>
+        </div>
+
+        <!-- Favorited podcasts (collapsible boxed) -->
+        <h3 class="radio-collapse-head" id="podcast-fav-head" onclick="togglePodcastFav()">
+            <span data-lang="fav_podcasts">收藏的播客</span>
+            <span class="radio-collapse-arrow">▸</span>
+        </h3>
+        <div id="podcast-fav-body" class="radio-collapse-body radio-box">
+            <ul id="podcast-fav-list" class="radio-list"></ul>
+            <p class="radio-empty" id="podcast-fav-empty" data-lang="fav_podcast_empty" hidden>还没有收藏，搜索后点「☆」</p>
+            <span id="podcast-fav-count" class="fav-count" hidden></span>
+        </div>
+        </div>
+
+        <!-- Big box: Network Drive Playback -->
+        <div class="radio-cat radio-big">
+            <div class="radio-cat-title" data-lang="cat_netdisk">网盘播放</div>
+
+            <!-- Samba -->
+            <div class="radio-cat">
+                <div class="radio-cat-title radio-toggle" id="samba-head" onclick="toggleSamba()">
+                    <span data-lang="cat_samba">Samba</span>
+                    <span class="radio-collapse-arrow">▸</span>
+                </div>
+                <div id="samba-body" class="radio-collapse-body radio-box">
+                    <p class="radio-empty" data-lang="netdisk_empty">Samba 网盘功能开发中，敬请期待。</p>
+                </div>
+            </div>
+
+            <!-- WebDAV -->
+            <div class="radio-cat">
+                <div class="radio-cat-title radio-toggle" id="webdav-head" onclick="toggleWebdav()">
+                    <span data-lang="cat_webdav">WebDAV</span>
+                    <span class="radio-collapse-arrow">▸</span>
+                </div>
+                <div id="webdav-body" class="radio-collapse-body radio-box">
+                    <p class="radio-empty" data-lang="netdisk_empty">WebDAV 网盘功能开发中，敬请期待。</p>
+                </div>
+            </div>
+
+            <!-- Subsonic -->
+            <div class="radio-cat">
+                <div class="radio-cat-title radio-toggle" id="subsonic-head" onclick="toggleSubsonic()">
+                    <span data-lang="cat_subsonic">Subsonic</span>
+                    <span class="radio-collapse-arrow">▸</span>
+                </div>
+                <div id="subsonic-body" class="radio-collapse-body radio-box">
+                    <p class="radio-empty" data-lang="netdisk_empty">Subsonic 音乐服务功能开发中，敬请期待。</p>
+                </div>
+            </div>
+        </div>
+        <p class="radio-note" data-lang="radio_note">演示数据：中国之声为内置默认台，其余为预览演示；后端接口开发中。</p>
+    </div>
+
+<div id="advanced-tab" class="tab-content">
+        <div id="advanced-load-error" class="advanced-feedback" role="status"></div>
+        <form id="advanced-form" autocomplete="off" novalidate hidden>
+            <div id="advanced-groups"></div>
+            <div class="advanced-footer">
+                <div id="advanced-feedback" class="advanced-feedback" role="status"></div>
+                <input id="advanced-save" type="submit" value="Save" data-lang-value="save" disabled>
+            </div>
+        </form>
+    </div>
+
+    <!-- Wi-Fi Configuration Tab -->
+    <div id="wifi-tab" class="tab-content">
+        <!-- New Wi-Fi Connection -->
+        <div class="section">
+            <h3 data-lang="new_wifi">New Wi-Fi</h3>
+            <p class="error" id="error"></p>
+            <form action="/submit" method="post" autocomplete="off" onsubmit="submitForm(event)">
+                <p>
+                    <label for="ssid" data-lang="ssid">Wi-Fi name:</label>
+                    <input type="text" id="ssid" name="ssid" autocomplete="off" autocapitalize="none" spellcheck="false" dir="auto" required readonly>
+                </p>
+                <p>
+                    <label for="password" data-lang="password">Password:</label>
+                    <input type="password" id="password" name="password" autocomplete="off" dir="auto">
+                </p>
+                <p>
+                    <input type="submit" value="Connect" id="button" data-lang-value="connect">
+                </p>
+            </form>
+            <div class="scan-controls">
+                <input type="checkbox" id="scan_hidden">
+                <label for="scan_hidden" data-lang="scan_hidden">扫描隐藏 WiFi</label>
+                <button type="button" id="scan-btn" onclick="loadAPList()" data-lang-value="scan">扫描</button>
+            </div>
+            <div id="ap_list"></div>
+        </div>
+
+        <!-- Saved Wi-Fi List (below scan results) -->
+        <div class="section" id="saved_list_container" style="display: none;">
+            <h3 data-lang="saved_wifi">Saved Wi-Fi</h3>
+            <ul id="saved_list">
+                <li><span>SSID</span></li>
+            </ul>
+        </div>
+
+    <!-- Debug Tab (placeholder) -->
+    <div id="debug-tab" class="tab-content">
+        <h3 data-lang="debug_title">调试</h3>
+        <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+            这里是「调试」菜单，功能开发中，敬请期待。
+        </p>
+    </div>
+    </div>
+    </div>
+
+    <!-- Portal Footer (all tabs, reference: ats-mini-cn-net pageEnd) -->
+    <footer class="portal-footer">
+        <div><span data-lang="ft_heap">内部堆内存</span>：<strong id="ft-heap">—</strong></div>
+        <div><span data-lang="ft_psram">PSRAM</span>：<strong id="ft-psram">—</strong></div>
+        <div><span data-lang="ft_cpu">CPU</span>：<strong id="ft-cpu">—</strong></div>
+        <div><span data-lang="ft_net">网络</span>：<strong id="ft-net">—</strong></div>
+    </footer>
+    </div>
+
+    <script src="/advanced.js"></script>
+    <script type="text/javascript">
+        // ========== Global Variables ==========
+        const button = document.getElementById('button');
+        const ssid = document.getElementById('ssid');
+        let support5G = false; // Store 5G support status
+
+        // ========== Translation Data ==========
+        const translations = {
+            'ar-SA': {
+                title: 'تكوين الشبكة',
+                saved_wifi: 'Wi-Fi المحفوظة',
+                new_wifi: 'Wi-Fi جديد',
+                ssid: 'اسم Wi-Fi:',
+                password: 'كلمة المرور:',
+                connect: 'اتصال',
+                connecting: 'جارٍ الاتصال...',
+                select_wifi: 'اختر شبكة Wi-Fi بتردد 2.4 غيغاهرتز:',
+                select_wifi_5g: 'اختر شبكة Wi-Fi:',
+                signal_strong: 'إشارة قوية',
+                signal_fair: 'إشارة متوسطة',
+                signal_weak: 'إشارة ضعيفة',
+                signal_unknown: 'قوة الإشارة غير معروفة',
+                scanning: 'جارٍ المسح...',
+                wifi_tab: 'تكوين Wi-Fi',
+                advanced_tab: 'خيارات متقدمة',
+                save: 'حفظ',
+                settings_saved: 'تم الحفظ',
+                config_success: 'تم التكوين بنجاح!',
+                save_failed: 'تعذّر الحفظ. حاول مجددًا.',
+                connection_failed: 'تعذّر الاتصال بشبكة Wi-Fi. تحقّق من الاسم وكلمة المرور.',
+                invalid_ssid: 'يجب ألا يتجاوز اسم Wi-Fi ‏32 بايت.'
+            },
+            'bg-BG': {
+                title: 'Конфигурация на мрежата',
+                saved_wifi: 'Запазени Wi-Fi',
+                new_wifi: 'Нов Wi-Fi',
+                ssid: 'Име на Wi-Fi:',
+                password: 'Парола:',
+                connect: 'Свързване',
+                connecting: 'Свързване...',
+                select_wifi: 'Изберете Wi-Fi на 2,4 GHz:',
+                select_wifi_5g: 'Изберете Wi-Fi:',
+                signal_strong: 'Силен сигнал',
+                signal_fair: 'Среден сигнал',
+                signal_weak: 'Слаб сигнал',
+                signal_unknown: 'Неизвестна сила на сигнала',
+                scanning: 'Сканиране...',
+                wifi_tab: 'Конфигурация на Wi-Fi',
+                advanced_tab: 'Разширени',
+                save: 'Запазване',
+                settings_saved: 'Запазено',
+                config_success: 'Конфигурацията е успешна!',
+                save_failed: 'Запазването е неуспешно. Опитайте отново.',
+                connection_failed: 'Няма връзка с Wi-Fi. Проверете името и паролата.',
+                invalid_ssid: 'Името на Wi-Fi може да е до 32 байта.'
+            },
+            'ca-ES': {
+                title: 'Configuració de xarxa',
+                saved_wifi: 'Wi-Fi desats',
+                new_wifi: 'Nou Wi-Fi',
+                ssid: 'Nom del Wi-Fi:',
+                password: 'Contrasenya:',
+                connect: 'Connectar',
+                connecting: 'Connectant...',
+                select_wifi: 'Tria una xarxa Wi-Fi de 2,4 GHz:',
+                select_wifi_5g: 'Tria una xarxa Wi-Fi:',
+                signal_strong: 'Senyal fort',
+                signal_fair: 'Senyal mitjà',
+                signal_weak: 'Senyal feble',
+                signal_unknown: 'Intensitat desconeguda',
+                scanning: 'Escanejant...',
+                wifi_tab: 'Configuració Wi-Fi',
+                advanced_tab: 'Avançat',
+                save: 'Desar',
+                settings_saved: 'Desat',
+                config_success: 'Configuració completada correctament!',
+                save_failed: 'No s\'ha pogut desar. Torna-ho a provar.',
+                connection_failed: 'No s\'ha pogut connectar al Wi-Fi. Comprova el nom i la contrasenya.',
+                invalid_ssid: 'El nom del Wi-Fi pot tenir com a màxim 32 bytes.'
+            },
+            'cs-CZ': {
+                title: 'Konfigurace sítě',
+                saved_wifi: 'Uložené Wi-Fi',
+                new_wifi: 'Nové Wi-Fi',
+                ssid: 'Název Wi-Fi:',
+                password: 'Heslo:',
+                connect: 'Připojit',
+                connecting: 'Připojování...',
+                select_wifi: 'Vyberte Wi-Fi v pásmu 2,4 GHz:',
+                select_wifi_5g: 'Vyberte Wi-Fi:',
+                signal_strong: 'Silný signál',
+                signal_fair: 'Střední signál',
+                signal_weak: 'Slabý signál',
+                signal_unknown: 'Síla signálu není známa',
+                scanning: 'Skenování...',
+                wifi_tab: 'Konfigurace Wi-Fi',
+                advanced_tab: 'Pokročilé',
+                save: 'Uložit',
+                settings_saved: 'Uloženo',
+                config_success: 'Konfigurace byla úspěšná!',
+                save_failed: 'Uložení se nezdařilo. Zkuste to znovu.',
+                connection_failed: 'Připojení k Wi-Fi se nezdařilo. Zkontrolujte název a heslo.',
+                invalid_ssid: 'Název Wi-Fi může mít nejvýše 32 bajtů.'
+            },
+            'da-DK': {
+                title: 'Netværkskonfiguration',
+                saved_wifi: 'Gemte Wi-Fi',
+                new_wifi: 'Ny Wi-Fi',
+                ssid: 'Wi-Fi-navn:',
+                password: 'Adgangskode:',
+                connect: 'Forbind',
+                connecting: 'Forbinder...',
+                select_wifi: 'Vælg et 2,4 GHz Wi-Fi:',
+                select_wifi_5g: 'Vælg et Wi-Fi:',
+                signal_strong: 'Stærkt signal',
+                signal_fair: 'Middel signal',
+                signal_weak: 'Svagt signal',
+                signal_unknown: 'Ukendt signalstyrke',
+                scanning: 'Scanner...',
+                wifi_tab: 'Wi-Fi-konfiguration',
+                advanced_tab: 'Avanceret',
+                save: 'Gem',
+                settings_saved: 'Gemt',
+                config_success: 'Konfigurationen lykkedes!',
+                save_failed: 'Kunne ikke gemme. Prøv igen.',
+                connection_failed: 'Kunne ikke oprette Wi-Fi-forbindelse. Kontrollér navn og adgangskode.',
+                invalid_ssid: 'Wi-Fi-navnet må højst fylde 32 byte.'
+            },
+            'de-DE': {
+                title: 'Netzwerk-Konfiguration',
+                saved_wifi: 'Gespeicherte Wi-Fi-Verbindungen',
+                new_wifi: 'Neue Wi-Fi-Verbindung',
+                ssid: 'WLAN-Name:',
+                password: 'Passwort:',
+                connect: 'Verbinden',
+                connecting: 'Verbindung wird hergestellt...',
+                select_wifi: '2,4-GHz-WLAN auswählen:',
+                select_wifi_5g: 'WLAN auswählen:',
+                signal_strong: 'Starkes Signal',
+                signal_fair: 'Mittleres Signal',
+                signal_weak: 'Schwaches Signal',
+                signal_unknown: 'Signalstärke unbekannt',
+                scanning: 'Scanne...',
+                wifi_tab: 'Wi-Fi-Konfiguration',
+                advanced_tab: 'Erweitert',
+                save: 'Speichern',
+                settings_saved: 'Gespeichert',
+                config_success: 'Konfiguration erfolgreich!',
+                save_failed: 'Speichern fehlgeschlagen. Erneut versuchen.',
+                connection_failed: 'WLAN-Verbindung fehlgeschlagen. Name und Passwort prüfen.',
+                invalid_ssid: 'Der WLAN-Name darf maximal 32 Byte lang sein.'
+            },
+            'el-GR': {
+                title: 'Διαμόρφωση δικτύου',
+                saved_wifi: 'Αποθηκευμένα Wi-Fi',
+                new_wifi: 'Νέο Wi-Fi',
+                ssid: 'Όνομα Wi-Fi:',
+                password: 'Κωδικός πρόσβασης:',
+                connect: 'Σύνδεση',
+                connecting: 'Σύνδεση...',
+                select_wifi: 'Επιλέξτε Wi-Fi 2,4 GHz:',
+                select_wifi_5g: 'Επιλέξτε Wi-Fi:',
+                signal_strong: 'Ισχυρό σήμα',
+                signal_fair: 'Μέτριο σήμα',
+                signal_weak: 'Ασθενές σήμα',
+                signal_unknown: 'Άγνωστη ισχύς σήματος',
+                scanning: 'Σάρωση...',
+                wifi_tab: 'Διαμόρφωση Wi-Fi',
+                advanced_tab: 'Για προχωρημένους',
+                save: 'Αποθήκευση',
+                settings_saved: 'Αποθηκεύτηκε',
+                config_success: 'Η διαμόρφωση ολοκληρώθηκε με επιτυχία!',
+                save_failed: 'Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.',
+                connection_failed: 'Η σύνδεση Wi-Fi απέτυχε. Ελέγξτε το όνομα και τον κωδικό.',
+                invalid_ssid: 'Το όνομα Wi-Fi μπορεί να έχει έως 32 byte.'
+            },
+            'en-US': {
+                title: 'Network Configuration',
+                saved_wifi: 'Saved Wi-Fi',
+                new_wifi: 'New Wi-Fi',
+                ssid: 'Wi-Fi name:',
+                password: 'Password:',
+                connect: 'Connect',
+                connecting: 'Connecting...',
+                select_wifi: 'Choose a 2.4 GHz Wi-Fi:',
+                select_wifi_5g: 'Choose a Wi-Fi:',
+                signal_strong: 'Strong signal',
+                signal_fair: 'Fair signal',
+                signal_weak: 'Weak signal',
+                signal_unknown: 'Signal unavailable',
+                scanning: 'Scanning...',
+                scan: 'Scan',
+                scan_hidden: 'Scan hidden Wi-Fi',
+                wifi_tab: 'WiFi',
+                debug_tab: 'Debug',
+                debug_title: 'Debug',
+                status_tab: 'Status',
+                status_title: 'Device Status',
+                radio_tab: 'Network Radio',
+                radio_title: 'Network Radio',
+                st_ip: 'IP address',
+                st_mac: 'MAC address',
+                st_version: 'Firmware version',
+                st_time: 'Date & time',
+                st_ssid: 'Current network',
+                st_rssi: 'Wi-Fi signal',
+                st_battery: 'Battery voltage',
+                st_playing: 'Now playing',
+                st_note: 'Data comes from the device status API (in development); values shown are demo data.',
+                np_idle: 'Not playing',
+                np_state_idle: 'Idle',
+                np_state_playing: 'Playing',
+                np_state_paused: 'Paused',
+                np_bitrate: 'Bitrate',
+                np_codec: 'Codec',
+                np_signal: 'Signal',
+                np_url_label: 'Current connection: %s',
+                np_vol: 'Volume',
+                np_vol_value: '60',
+                radio_search_ph: 'Search stations',
+                prev: 'Previous',
+                play: 'Play',
+                pause: 'Pause',
+                stop: 'Stop',
+                next: 'Next',
+                radio_note: 'Demo data: China National Radio is the built-in default station; others are preview-only. Backend API in development.',
+                cat_netradio: 'Network Radio',
+                cat_podcast: 'Podcast',
+                cat_netdisk: 'Network Drive',
+                cat_samba: 'Samba',
+                cat_webdav: 'WebDAV',
+                cat_subsonic: 'Subsonic',
+                netdisk_empty: 'Network drive playback feature in development, stay tuned.',
+                my_podcasts: 'My Podcasts',
+                fav_podcasts: 'Favorited Podcasts',
+                fav_podcast_empty: 'No favorites yet, search then tap the star',
+                search: 'Search',
+                search_source: 'Search · radio-browser.info Global Radio Directory',
+                qtfm_source: 'Search · Qingting FM',
+                qtfm_search_ph: 'Search Qingting FM stations',
+                qtfm_search_hint: 'Type a keyword to search Qingting FM (domestic direct)',
+                search_results: 'Search Results',
+                edit_stations_title: 'Batch Edit My Stations',
+                edit_stations_hint: 'One station per line, format: name|URL (paste m3u/txt lists in one go)',
+                save_list: 'Save List',
+                favorites_title: 'Favorites',
+                podcast_title: 'Podcast',
+                podcast_source: 'Search · iTunes Podcast Directory',
+                podcast_search_ph: 'Search podcasts',
+                podcast_search_hint: 'Type a keyword to search the iTunes podcast directory',
+                podcast_empty: 'No podcasts yet, search then tap add',
+                fav_empty: 'No favorites yet, search then tap the star',
+                add_fav: 'Add to favorites',
+                remove_fav: 'Remove from favorites',
+                radio_search_hint: 'Type a keyword to search the global radio directory (automatic mirror fallback)',
+                radio_searching: 'Searching...',
+                radio_search_done: '%d stations found (via %m mirror)',
+                radio_search_failed: 'All mirrors failed to connect, please check network',
+                my_stations: 'My Stations',
+                add_station: 'Add to my stations',
+                radio_empty: 'No stations yet, search above and add',
+                ft_heap: 'Heap (internal)',
+                ft_psram: 'PSRAM',
+                ft_cpu: 'CPU',
+                ft_net: 'Network',
+                advanced_tab: 'Advanced',
+                save: 'Save',
+                settings_saved: 'Saved',
+                config_success: 'Configuration successful!',
+                save_failed: 'Could not save. Try again.',
+                connection_failed: 'Could not connect to Wi-Fi. Check the name and password.',
+                invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.'
+            },
+            'es-ES': {
+                title: 'Configuración de red',
+                saved_wifi: 'Wi-Fi guardados',
+                new_wifi: 'Nuevo Wi-Fi',
+                ssid: 'Nombre de Wi-Fi:',
+                password: 'Contraseña:',
+                connect: 'Conectar',
+                connecting: 'Conectando...',
+                select_wifi: 'Elige una red Wi-Fi de 2,4 GHz:',
+                select_wifi_5g: 'Elige una red Wi-Fi:',
+                signal_strong: 'Señal fuerte',
+                signal_fair: 'Señal media',
+                signal_weak: 'Señal débil',
+                signal_unknown: 'Intensidad desconocida',
+                scanning: 'Escaneando...',
+                wifi_tab: 'Configuración Wi-Fi',
+                advanced_tab: 'Avanzado',
+                save: 'Guardar',
+                settings_saved: 'Guardado',
+                config_success: '¡Configuración exitosa!',
+                save_failed: 'No se ha podido guardar. Inténtalo de nuevo.',
+                connection_failed: 'No se ha podido conectar al Wi-Fi. Comprueba el nombre y la contraseña.',
+                invalid_ssid: 'El nombre de Wi-Fi puede tener como máximo 32 bytes.'
+            },
+            'fa-IR': {
+                title: 'پیکربندی شبکه',
+                saved_wifi: 'Wi-Fi ذخیره شده',
+                new_wifi: 'Wi-Fi جدید',
+                ssid: 'نام Wi-Fi:',
+                password: 'رمز عبور:',
+                connect: 'اتصال',
+                connecting: 'در حال اتصال...',
+                select_wifi: 'یک شبکهٔ Wi-Fi با فرکانس 2.4 گیگاهرتز انتخاب کنید:',
+                select_wifi_5g: 'یک شبکهٔ Wi-Fi انتخاب کنید:',
+                signal_strong: 'سیگنال قوی',
+                signal_fair: 'سیگنال متوسط',
+                signal_weak: 'سیگنال ضعیف',
+                signal_unknown: 'قدرت سیگنال نامشخص',
+                scanning: 'در حال اسکن...',
+                wifi_tab: 'پیکربندی Wi-Fi',
+                advanced_tab: 'پیشرفته',
+                save: 'ذخیره',
+                settings_saved: 'ذخیره شد',
+                config_success: 'پیکربندی با موفقیت انجام شد!',
+                save_failed: 'ذخیره نشد. دوباره تلاش کنید.',
+                connection_failed: 'اتصال به Wi-Fi برقرار نشد. نام و گذرواژه را بررسی کنید.',
+                invalid_ssid: 'نام Wi-Fi باید حداکثر 32 بایت باشد.'
+            },
+            'fi-FI': {
+                title: 'Verkon määritys',
+                saved_wifi: 'Tallennetut Wi-Fi',
+                new_wifi: 'Uusi Wi-Fi',
+                ssid: 'Wi-Fi-verkon nimi:',
+                password: 'Salasana:',
+                connect: 'Yhdistä',
+                connecting: 'Yhdistetään...',
+                select_wifi: 'Valitse 2,4 GHz:n Wi-Fi-verkko:',
+                select_wifi_5g: 'Valitse Wi-Fi-verkko:',
+                signal_strong: 'Vahva signaali',
+                signal_fair: 'Kohtalainen signaali',
+                signal_weak: 'Heikko signaali',
+                signal_unknown: 'Signaalin voimakkuus ei tiedossa',
+                scanning: 'Etsitään...',
+                wifi_tab: 'Wi-Fi-määritys',
+                advanced_tab: 'Lisäasetukset',
+                save: 'Tallenna',
+                settings_saved: 'Tallennettu',
+                config_success: 'Määritys onnistui!',
+                save_failed: 'Tallennus epäonnistui. Yritä uudelleen.',
+                connection_failed: 'Wi-Fi-yhteys epäonnistui. Tarkista nimi ja salasana.',
+                invalid_ssid: 'Wi-Fi-verkon nimi saa olla enintään 32 tavua.'
+            },
+            'fil-PH': {
+                title: 'Pagsasaayos ng Network',
+                saved_wifi: 'Naka-save na Wi-Fi',
+                new_wifi: 'Bagong Wi-Fi',
+                ssid: 'Pangalan ng Wi-Fi:',
+                password: 'Password:',
+                connect: 'Kumonekta',
+                connecting: 'Kumukonekta...',
+                select_wifi: 'Pumili ng 2.4 GHz Wi-Fi:',
+                select_wifi_5g: 'Pumili ng Wi-Fi:',
+                signal_strong: 'Malakas na signal',
+                signal_fair: 'Katamtamang signal',
+                signal_weak: 'Mahinang signal',
+                signal_unknown: 'Hindi alam ang lakas ng signal',
+                scanning: 'Nag-scan...',
+                wifi_tab: 'Pagsasaayos ng Wi-Fi',
+                advanced_tab: 'Advanced',
+                save: 'I-save',
+                settings_saved: 'Na-save',
+                config_success: 'Matagumpay ang configuration!',
+                save_failed: 'Hindi na-save. Subukang muli.',
+                connection_failed: 'Hindi makakonekta sa Wi-Fi. Suriin ang pangalan at password.',
+                invalid_ssid: 'Hindi dapat lumampas sa 32 byte ang pangalan ng Wi-Fi.'
+            },
+            'fr-FR': {
+                title: 'Configuration réseau',
+                saved_wifi: 'Wi-Fi enregistrés',
+                new_wifi: 'Nouveau Wi-Fi',
+                ssid: 'Nom du Wi-Fi :',
+                password: 'Mot de passe:',
+                connect: 'Connecter',
+                connecting: 'Connexion en cours...',
+                select_wifi: 'Choisissez un Wi-Fi 2,4 GHz :',
+                select_wifi_5g: 'Choisissez un Wi-Fi :',
+                signal_strong: 'Signal fort',
+                signal_fair: 'Signal moyen',
+                signal_weak: 'Signal faible',
+                signal_unknown: 'Puissance du signal inconnue',
+                scanning: 'Analyse en cours...',
+                wifi_tab: 'Configuration Wi-Fi',
+                advanced_tab: 'Avancé',
+                save: 'Enregistrer',
+                settings_saved: 'Enregistré',
+                config_success: 'Configuration réussie !',
+                save_failed: 'Échec de l\'enregistrement. Réessayez.',
+                connection_failed: 'Connexion Wi-Fi impossible. Vérifiez le nom et le mot de passe.',
+                invalid_ssid: 'Le nom du Wi-Fi ne doit pas dépasser 32 octets.'
+            },
+            'he-IL': {
+                title: 'הגדרות רשת',
+                saved_wifi: 'Wi-Fi שמורים',
+                new_wifi: 'Wi-Fi חדש',
+                ssid: 'שם רשת Wi-Fi:',
+                password: 'סיסמה:',
+                connect: 'התחבר',
+                connecting: 'מתחבר...',
+                select_wifi: 'בחרו רשת Wi-Fi בתדר 2.4 GHz:',
+                select_wifi_5g: 'בחרו רשת Wi-Fi:',
+                signal_strong: 'אות חזק',
+                signal_fair: 'אות בינוני',
+                signal_weak: 'אות חלש',
+                signal_unknown: 'עוצמת האות לא ידועה',
+                scanning: 'סורק...',
+                wifi_tab: 'הגדרות Wi-Fi',
+                advanced_tab: 'מתקדם',
+                save: 'שמור',
+                settings_saved: 'נשמר',
+                config_success: 'ההגדרה הושלמה בהצלחה!',
+                save_failed: 'השמירה נכשלה. נסו שוב.',
+                connection_failed: 'החיבור ל־Wi-Fi נכשל. בדקו את שם הרשת והסיסמה.',
+                invalid_ssid: 'שם רשת ה־Wi-Fi מוגבל ל־32 בתים.'
+            },
+            'hi-IN': {
+                title: 'नेटवर्क कॉन्फ़िगरेशन',
+                saved_wifi: 'सहेजे गए Wi-Fi',
+                new_wifi: 'नया Wi-Fi',
+                ssid: 'Wi-Fi का नाम:',
+                password: 'पासवर्ड:',
+                connect: 'कनेक्ट करें',
+                connecting: 'कनेक्ट हो रहा है...',
+                select_wifi: '2.4 GHz Wi-Fi चुनें:',
+                select_wifi_5g: 'Wi-Fi चुनें:',
+                signal_strong: 'मज़बूत सिग्नल',
+                signal_fair: 'मध्यम सिग्नल',
+                signal_weak: 'कमज़ोर सिग्नल',
+                signal_unknown: 'सिग्नल की शक्ति अज्ञात है',
+                scanning: 'स्कैन कर रहा है...',
+                wifi_tab: 'Wi-Fi कॉन्फ़िगरेशन',
+                advanced_tab: 'उन्नत',
+                save: 'सहेजें',
+                settings_saved: 'सहेजा गया',
+                config_success: 'कॉन्फ़िगरेशन सफल!',
+                save_failed: 'सहेजा नहीं जा सका। फिर कोशिश करें।',
+                connection_failed: 'Wi-Fi से कनेक्ट नहीं हो सका। नाम और पासवर्ड जाँचें।',
+                invalid_ssid: 'Wi-Fi का नाम अधिकतम 32 बाइट का होना चाहिए।'
+            },
+            'hr-HR': {
+                title: 'Konfiguracija mreže',
+                saved_wifi: 'Spremljene Wi-Fi mreže',
+                new_wifi: 'Nova Wi-Fi mreža',
+                ssid: 'Naziv Wi-Fi mreže:',
+                password: 'Lozinka:',
+                connect: 'Poveži',
+                connecting: 'Povezivanje...',
+                select_wifi: 'Odaberite Wi-Fi na 2,4 GHz:',
+                select_wifi_5g: 'Odaberite Wi-Fi:',
+                signal_strong: 'Jak signal',
+                signal_fair: 'Srednji signal',
+                signal_weak: 'Slab signal',
+                signal_unknown: 'Nepoznata jačina signala',
+                scanning: 'Skeniranje...',
+                wifi_tab: 'Konfiguracija Wi-Fi',
+                advanced_tab: 'Napredno',
+                save: 'Spremi',
+                settings_saved: 'Spremljeno',
+                config_success: 'Konfiguracija uspješna!',
+                save_failed: 'Spremanje nije uspjelo. Pokušajte ponovno.',
+                connection_failed: 'Povezivanje s Wi-Fi mrežom nije uspjelo. Provjerite naziv i lozinku.',
+                invalid_ssid: 'Naziv Wi-Fi mreže može imati najviše 32 bajta.'
+            },
+            'hu-HU': {
+                title: 'Hálózati konfiguráció',
+                saved_wifi: 'Mentett Wi-Fi hálózatok',
+                new_wifi: 'Új Wi-Fi hálózat',
+                ssid: 'Wi-Fi-hálózat neve:',
+                password: 'Jelszó:',
+                connect: 'Csatlakozás',
+                connecting: 'Csatlakozás...',
+                select_wifi: 'Válasszon 2,4 GHz-es Wi-Fi-t:',
+                select_wifi_5g: 'Válasszon Wi-Fi-t:',
+                signal_strong: 'Erős jel',
+                signal_fair: 'Közepes jel',
+                signal_weak: 'Gyenge jel',
+                signal_unknown: 'Ismeretlen jelerősség',
+                scanning: 'Keresés...',
+                wifi_tab: 'Wi-Fi konfiguráció',
+                advanced_tab: 'Speciális',
+                save: 'Mentés',
+                settings_saved: 'Mentve',
+                config_success: 'Sikeres konfiguráció!',
+                save_failed: 'A mentés sikertelen. Próbálja újra.',
+                connection_failed: 'A Wi-Fi-kapcsolat sikertelen. Ellenőrizze a nevet és a jelszót.',
+                invalid_ssid: 'A Wi-Fi-hálózat neve legfeljebb 32 bájt lehet.'
+            },
+            'id-ID': {
+                title: 'Konfigurasi Jaringan',
+                saved_wifi: 'Wi-Fi Tersimpan',
+                new_wifi: 'Wi-Fi Baru',
+                ssid: 'Nama Wi-Fi:',
+                password: 'Kata Sandi:',
+                connect: 'Hubungkan',
+                connecting: 'Menghubungkan...',
+                select_wifi: 'Pilih Wi-Fi 2,4 GHz:',
+                select_wifi_5g: 'Pilih Wi-Fi:',
+                signal_strong: 'Sinyal kuat',
+                signal_fair: 'Sinyal sedang',
+                signal_weak: 'Sinyal lemah',
+                signal_unknown: 'Kekuatan sinyal tidak diketahui',
+                scanning: 'Memindai...',
+                wifi_tab: 'Konfigurasi Wi-Fi',
+                advanced_tab: 'Lanjutan',
+                save: 'Simpan',
+                settings_saved: 'Tersimpan',
+                config_success: 'Konfigurasi berhasil!',
+                save_failed: 'Gagal menyimpan. Coba lagi.',
+                connection_failed: 'Gagal terhubung ke Wi-Fi. Periksa nama dan kata sandi.',
+                invalid_ssid: 'Nama Wi-Fi maksimal 32 byte.'
+            },
+            'it-IT': {
+                title: 'Configurazione di rete',
+                saved_wifi: 'Wi-Fi salvate',
+                new_wifi: 'Nuova Wi-Fi',
+                ssid: 'Nome Wi-Fi:',
+                password: 'Password:',
+                connect: 'Connetti',
+                connecting: 'Connessione in corso...',
+                select_wifi: 'Scegli una rete Wi-Fi a 2,4 GHz:',
+                select_wifi_5g: 'Scegli una rete Wi-Fi:',
+                signal_strong: 'Segnale forte',
+                signal_fair: 'Segnale medio',
+                signal_weak: 'Segnale debole',
+                signal_unknown: 'Intensità del segnale sconosciuta',
+                scanning: 'Scansione in corso...',
+                wifi_tab: 'Configurazione Wi-Fi',
+                advanced_tab: 'Avanzate',
+                save: 'Salva',
+                settings_saved: 'Salvato',
+                config_success: 'Configurazione riuscita!',
+                save_failed: 'Salvataggio non riuscito. Riprova.',
+                connection_failed: 'Connessione Wi-Fi non riuscita. Controlla il nome e la password.',
+                invalid_ssid: 'Il nome Wi-Fi non può superare 32 byte.'
+            },
+            'ja-JP': {
+                title: 'ネットワーク設定',
+                saved_wifi: '保存済みのWi-Fi',
+                new_wifi: '新しいWi-Fi',
+                ssid: 'Wi-Fi 名:',
+                password: 'パスワード:',
+                connect: '接続',
+                connecting: '接続中...',
+                select_wifi: '2.4 GHz の Wi-Fi を選択:',
+                select_wifi_5g: 'Wi-Fi を選択:',
+                signal_strong: '電波が強い',
+                signal_fair: '電波は中程度',
+                signal_weak: '電波が弱い',
+                signal_unknown: '電波強度が不明',
+                scanning: 'スキャン中...',
+                wifi_tab: 'Wi-Fi設定',
+                advanced_tab: '詳細設定',
+                save: '保存',
+                settings_saved: '保存しました',
+                config_success: '設定が完了しました！',
+                save_failed: '保存できませんでした。もう一度お試しください。',
+                connection_failed: 'Wi-Fi に接続できませんでした。名前とパスワードを確認してください。',
+                invalid_ssid: 'Wi-Fi 名は 32 バイト以内にしてください。'
+            },
+            'ko-KR': {
+                title: '네트워크 구성',
+                saved_wifi: '저장된 Wi-Fi',
+                new_wifi: '새 Wi-Fi',
+                ssid: 'Wi-Fi 이름:',
+                password: '비밀번호:',
+                connect: '연결',
+                connecting: '연결 중...',
+                select_wifi: '2.4 GHz Wi-Fi 선택:',
+                select_wifi_5g: 'Wi-Fi 선택:',
+                signal_strong: '강한 신호',
+                signal_fair: '보통 신호',
+                signal_weak: '약한 신호',
+                signal_unknown: '신호 세기를 알 수 없음',
+                scanning: '스캔 중...',
+                wifi_tab: 'Wi-Fi 구성',
+                advanced_tab: '고급',
+                save: '저장',
+                settings_saved: '저장됨',
+                config_success: '설정이 완료되었습니다!',
+                save_failed: '저장하지 못했습니다. 다시 시도하세요.',
+                connection_failed: 'Wi-Fi에 연결하지 못했습니다. 이름과 비밀번호를 확인하세요.',
+                invalid_ssid: 'Wi-Fi 이름은 최대 32바이트여야 합니다.'
+            },
+            'ms-MY': {
+                title: 'Konfigurasi Rangkaian',
+                saved_wifi: 'Wi-Fi Tersimpan',
+                new_wifi: 'Wi-Fi Baharu',
+                ssid: 'Nama Wi-Fi:',
+                password: 'Kata Laluan:',
+                connect: 'Sambung',
+                connecting: 'Menyambung...',
+                select_wifi: 'Pilih Wi-Fi 2.4 GHz:',
+                select_wifi_5g: 'Pilih Wi-Fi:',
+                signal_strong: 'Isyarat kuat',
+                signal_fair: 'Isyarat sederhana',
+                signal_weak: 'Isyarat lemah',
+                signal_unknown: 'Kekuatan isyarat tidak diketahui',
+                scanning: 'Mengimbas...',
+                wifi_tab: 'Konfigurasi Wi-Fi',
+                advanced_tab: 'Lanjutan',
+                save: 'Simpan',
+                settings_saved: 'Disimpan',
+                config_success: 'Konfigurasi berjaya!',
+                save_failed: 'Gagal menyimpan. Cuba lagi.',
+                connection_failed: 'Gagal menyambung ke Wi-Fi. Semak nama dan kata laluan.',
+                invalid_ssid: 'Nama Wi-Fi mestilah tidak melebihi 32 bait.'
+            },
+            'nb-NO': {
+                title: 'Nettverkskonfigurasjon',
+                saved_wifi: 'Lagrede Wi-Fi',
+                new_wifi: 'Nytt Wi-Fi',
+                ssid: 'Wi-Fi-navn:',
+                password: 'Passord:',
+                connect: 'Koble til',
+                connecting: 'Kobler til...',
+                select_wifi: 'Velg et 2,4 GHz Wi-Fi:',
+                select_wifi_5g: 'Velg et Wi-Fi:',
+                signal_strong: 'Sterkt signal',
+                signal_fair: 'Middels signal',
+                signal_weak: 'Svakt signal',
+                signal_unknown: 'Ukjent signalstyrke',
+                scanning: 'Skanner...',
+                wifi_tab: 'Wi-Fi-konfigurasjon',
+                advanced_tab: 'Avansert',
+                save: 'Lagre',
+                settings_saved: 'Lagret',
+                config_success: 'Konfigurasjonen var vellykket!',
+                save_failed: 'Kunne ikke lagre. Prøv igjen.',
+                connection_failed: 'Kunne ikke koble til Wi-Fi. Kontroller navn og passord.',
+                invalid_ssid: 'Wi-Fi-navnet kan være på maksimalt 32 byte.'
+            },
+            'nl-NL': {
+                title: 'Netwerkconfiguratie',
+                saved_wifi: 'Opgeslagen Wi-Fi',
+                new_wifi: 'Nieuwe Wi-Fi',
+                ssid: 'Wi-Fi-naam:',
+                password: 'Wachtwoord:',
+                connect: 'Verbinden',
+                connecting: 'Verbinden...',
+                select_wifi: 'Kies een 2,4 GHz-wifinetwerk:',
+                select_wifi_5g: 'Kies een wifinetwerk:',
+                signal_strong: 'Sterk signaal',
+                signal_fair: 'Gemiddeld signaal',
+                signal_weak: 'Zwak signaal',
+                signal_unknown: 'Signaalsterkte onbekend',
+                scanning: 'Scannen...',
+                wifi_tab: 'Wi-Fi-configuratie',
+                advanced_tab: 'Geavanceerd',
+                save: 'Opslaan',
+                settings_saved: 'Opgeslagen',
+                config_success: 'Configuratie gelukt!',
+                save_failed: 'Opslaan mislukt. Probeer het opnieuw.',
+                connection_failed: 'Verbinden met Wi-Fi mislukt. Controleer de naam en het wachtwoord.',
+                invalid_ssid: 'De Wi-Fi-naam mag maximaal 32 bytes lang zijn.'
+            },
+            'pl-PL': {
+                title: 'Konfiguracja sieci',
+                saved_wifi: 'Zapisane Wi-Fi',
+                new_wifi: 'Nowe Wi-Fi',
+                ssid: 'Nazwa Wi-Fi:',
+                password: 'Hasło:',
+                connect: 'Połącz',
+                connecting: 'Łączenie...',
+                select_wifi: 'Wybierz Wi-Fi w paśmie 2,4 GHz:',
+                select_wifi_5g: 'Wybierz Wi-Fi:',
+                signal_strong: 'Silny sygnał',
+                signal_fair: 'Średni sygnał',
+                signal_weak: 'Słaby sygnał',
+                signal_unknown: 'Nieznana siła sygnału',
+                scanning: 'Skanowanie...',
+                wifi_tab: 'Konfiguracja Wi-Fi',
+                advanced_tab: 'Zaawansowane',
+                save: 'Zapisz',
+                settings_saved: 'Zapisano',
+                config_success: 'Konfiguracja zakończona sukcesem!',
+                save_failed: 'Nie udało się zapisać. Spróbuj ponownie.',
+                connection_failed: 'Nie udało się połączyć z Wi-Fi. Sprawdź nazwę i hasło.',
+                invalid_ssid: 'Nazwa Wi-Fi może mieć najwyżej 32 bajty.'
+            },
+            'pt-PT': {
+                title: 'Configuração de rede',
+                saved_wifi: 'Wi-Fi guardadas',
+                new_wifi: 'Nova Wi-Fi',
+                ssid: 'Nome da rede Wi-Fi:',
+                password: 'Palavra-passe:',
+                connect: 'Ligar',
+                connecting: 'A ligar...',
+                select_wifi: 'Escolha uma rede Wi-Fi de 2,4 GHz:',
+                select_wifi_5g: 'Escolha uma rede Wi-Fi:',
+                signal_strong: 'Sinal forte',
+                signal_fair: 'Sinal médio',
+                signal_weak: 'Sinal fraco',
+                signal_unknown: 'Intensidade do sinal desconhecida',
+                scanning: 'A procurar...',
+                wifi_tab: 'Configuração Wi-Fi',
+                advanced_tab: 'Avançado',
+                save: 'Guardar',
+                settings_saved: 'Guardado',
+                config_success: 'Configuração bem-sucedida!',
+                save_failed: 'Não foi possível guardar. Tente novamente.',
+                connection_failed: 'Não foi possível ligar ao Wi-Fi. Verifique o nome e a palavra-passe.',
+                invalid_ssid: 'O nome da rede Wi-Fi pode ter, no máximo, 32 bytes.'
+            },
+            'ro-RO': {
+                title: 'Configurare rețea',
+                saved_wifi: 'Wi-Fi salvate',
+                new_wifi: 'Wi-Fi nou',
+                ssid: 'Nume Wi-Fi:',
+                password: 'Parolă:',
+                connect: 'Conectare',
+                connecting: 'Se conectează...',
+                select_wifi: 'Alegeți o rețea Wi-Fi de 2,4 GHz:',
+                select_wifi_5g: 'Alegeți o rețea Wi-Fi:',
+                signal_strong: 'Semnal puternic',
+                signal_fair: 'Semnal mediu',
+                signal_weak: 'Semnal slab',
+                signal_unknown: 'Intensitate necunoscută',
+                scanning: 'Se scanează...',
+                wifi_tab: 'Configurare Wi-Fi',
+                advanced_tab: 'Avansat',
+                save: 'Salvare',
+                settings_saved: 'Salvat',
+                config_success: 'Configurare reușită!',
+                save_failed: 'Salvarea a eșuat. Încercați din nou.',
+                connection_failed: 'Conectarea la Wi-Fi a eșuat. Verificați numele și parola.',
+                invalid_ssid: 'Numele Wi-Fi poate avea cel mult 32 de octeți.'
+            },
+            'ru-RU': {
+                title: 'Настройка сети',
+                saved_wifi: 'Сохраненные Wi-Fi',
+                new_wifi: 'Новая Wi-Fi',
+                ssid: 'Имя Wi-Fi:',
+                password: 'Пароль:',
+                connect: 'Подключить',
+                connecting: 'Подключение...',
+                select_wifi: 'Выберите Wi-Fi 2,4 ГГц:',
+                select_wifi_5g: 'Выберите Wi-Fi:',
+                signal_strong: 'Сильный сигнал',
+                signal_fair: 'Средний сигнал',
+                signal_weak: 'Слабый сигнал',
+                signal_unknown: 'Уровень сигнала неизвестен',
+                scanning: 'Сканирование...',
+                wifi_tab: 'Настройка Wi-Fi',
+                advanced_tab: 'Дополнительно',
+                save: 'Сохранить',
+                settings_saved: 'Сохранено',
+                config_success: 'Настройка успешно завершена!',
+                save_failed: 'Не удалось сохранить. Повторите попытку.',
+                connection_failed: 'Не удалось подключиться к Wi-Fi. Проверьте имя и пароль.',
+                invalid_ssid: 'Имя Wi-Fi должно занимать не более 32 байт.'
+            },
+            'sk-SK': {
+                title: 'Konfigurácia siete',
+                saved_wifi: 'Uložené Wi-Fi',
+                new_wifi: 'Nové Wi-Fi',
+                ssid: 'Názov Wi-Fi:',
+                password: 'Heslo:',
+                connect: 'Pripojiť',
+                connecting: 'Pripájanie...',
+                select_wifi: 'Vyberte Wi-Fi v pásme 2,4 GHz:',
+                select_wifi_5g: 'Vyberte Wi-Fi:',
+                signal_strong: 'Silný signál',
+                signal_fair: 'Stredný signál',
+                signal_weak: 'Slabý signál',
+                signal_unknown: 'Neznáma sila signálu',
+                scanning: 'Skenovanie...',
+                wifi_tab: 'Konfigurácia Wi-Fi',
+                advanced_tab: 'Pokročilé',
+                save: 'Uložiť',
+                settings_saved: 'Uložené',
+                config_success: 'Konfigurácia bola úspešná!',
+                save_failed: 'Uloženie zlyhalo. Skúste to znova.',
+                connection_failed: 'Pripojenie k Wi-Fi zlyhalo. Skontrolujte názov a heslo.',
+                invalid_ssid: 'Názov Wi-Fi môže mať najviac 32 bajtov.'
+            },
+            'sl-SI': {
+                title: 'Konfiguracija omrežja',
+                saved_wifi: 'Shranjeni Wi-Fi',
+                new_wifi: 'Nov Wi-Fi',
+                ssid: 'Ime Wi-Fi:',
+                password: 'Geslo:',
+                connect: 'Poveži',
+                connecting: 'Povezovanje...',
+                select_wifi: 'Izberite omrežje Wi-Fi 2,4 GHz:',
+                select_wifi_5g: 'Izberite omrežje Wi-Fi:',
+                signal_strong: 'Močan signal',
+                signal_fair: 'Srednje močan signal',
+                signal_weak: 'Šibek signal',
+                signal_unknown: 'Neznana moč signala',
+                scanning: 'Iskanje...',
+                wifi_tab: 'Konfiguracija Wi-Fi',
+                advanced_tab: 'Napredno',
+                save: 'Shrani',
+                settings_saved: 'Shranjeno',
+                config_success: 'Konfiguracija uspešna!',
+                save_failed: 'Shranjevanje ni uspelo. Poskusite znova.',
+                connection_failed: 'Povezava z Wi-Fi ni uspela. Preverite ime in geslo.',
+                invalid_ssid: 'Ime Wi-Fi ima lahko največ 32 bajtov.'
+            },
+            'sr-RS': {
+                title: 'Конфигурација мреже',
+                saved_wifi: 'Сачуване Wi-Fi мреже',
+                new_wifi: 'Нова Wi-Fi мрежа',
+                ssid: 'Назив Wi-Fi мреже:',
+                password: 'Лозинка:',
+                connect: 'Повежи',
+                connecting: 'Повезивање...',
+                select_wifi: 'Изаберите Wi-Fi на 2,4 GHz:',
+                select_wifi_5g: 'Изаберите Wi-Fi:',
+                signal_strong: 'Јак сигнал',
+                signal_fair: 'Средњи сигнал',
+                signal_weak: 'Слаб сигнал',
+                signal_unknown: 'Непозната јачина сигнала',
+                scanning: 'Скенирање...',
+                wifi_tab: 'Конфигурација Wi-Fi',
+                advanced_tab: 'Напредно',
+                save: 'Сачувај',
+                settings_saved: 'Сачувано',
+                config_success: 'Конфигурација је успешна!',
+                save_failed: 'Чување није успело. Покушајте поново.',
+                connection_failed: 'Повезивање на Wi-Fi није успело. Проверите назив и лозинку.',
+                invalid_ssid: 'Назив Wi-Fi мреже може имати највише 32 бајта.'
+            },
+            'sv-SE': {
+                title: 'Nätverkskonfiguration',
+                saved_wifi: 'Sparade Wi-Fi',
+                new_wifi: 'Nytt Wi-Fi',
+                ssid: 'Wi-Fi-namn:',
+                password: 'Lösenord:',
+                connect: 'Anslut',
+                connecting: 'Ansluter...',
+                select_wifi: 'Välj ett 2,4 GHz-Wi-Fi:',
+                select_wifi_5g: 'Välj ett Wi-Fi:',
+                signal_strong: 'Stark signal',
+                signal_fair: 'Medelstark signal',
+                signal_weak: 'Svag signal',
+                signal_unknown: 'Okänd signalstyrka',
+                scanning: 'Söker...',
+                wifi_tab: 'Wi-Fi-konfiguration',
+                advanced_tab: 'Avancerat',
+                save: 'Spara',
+                settings_saved: 'Sparat',
+                config_success: 'Konfigurationen lyckades!',
+                save_failed: 'Det gick inte att spara. Försök igen.',
+                connection_failed: 'Det gick inte att ansluta till Wi-Fi. Kontrollera namn och lösenord.',
+                invalid_ssid: 'Wi-Fi-namnet får vara högst 32 byte.'
+            },
+            'th-TH': {
+                title: 'การกำหนดค่าเครือข่าย',
+                saved_wifi: 'Wi-Fi ที่บันทึกไว้',
+                new_wifi: 'Wi-Fi ใหม่',
+                ssid: 'ชื่อ Wi-Fi:',
+                password: 'รหัสผ่าน:',
+                connect: 'เชื่อมต่อ',
+                connecting: 'กำลังเชื่อมต่อ...',
+                select_wifi: 'เลือก Wi-Fi ย่าน 2.4 GHz:',
+                select_wifi_5g: 'เลือก Wi-Fi:',
+                signal_strong: 'สัญญาณแรง',
+                signal_fair: 'สัญญาณปานกลาง',
+                signal_weak: 'สัญญาณอ่อน',
+                signal_unknown: 'ไม่ทราบความแรงของสัญญาณ',
+                scanning: 'กำลังสแกน...',
+                wifi_tab: 'การกำหนดค่า Wi-Fi',
+                advanced_tab: 'ขั้นสูง',
+                save: 'บันทึก',
+                settings_saved: 'บันทึกแล้ว',
+                config_success: 'กำหนดค่าสำเร็จ!',
+                save_failed: 'บันทึกไม่สำเร็จ โปรดลองอีกครั้ง',
+                connection_failed: 'เชื่อมต่อ Wi-Fi ไม่สำเร็จ ตรวจสอบชื่อและรหัสผ่าน',
+                invalid_ssid: 'ชื่อ Wi-Fi ต้องไม่เกิน 32 ไบต์'
+            },
+            'tr-TR': {
+                title: 'Ağ Yapılandırması',
+                saved_wifi: 'Kaydedilmiş Wi-Fi',
+                new_wifi: 'Yeni Wi-Fi',
+                ssid: 'Wi-Fi adı:',
+                password: 'Şifre:',
+                connect: 'Bağlan',
+                connecting: 'Bağlanıyor...',
+                select_wifi: '2,4 GHz Wi-Fi seçin:',
+                select_wifi_5g: 'Wi-Fi seçin:',
+                signal_strong: 'Güçlü sinyal',
+                signal_fair: 'Orta sinyal',
+                signal_weak: 'Zayıf sinyal',
+                signal_unknown: 'Sinyal gücü bilinmiyor',
+                scanning: 'Taranıyor...',
+                wifi_tab: 'Wi-Fi Yapılandırması',
+                advanced_tab: 'Gelişmiş',
+                save: 'Kaydet',
+                settings_saved: 'Kaydedildi',
+                config_success: 'Yapılandırma başarılı!',
+                save_failed: 'Kaydedilemedi. Tekrar deneyin.',
+                connection_failed: 'Wi-Fi\'ye bağlanılamadı. Adı ve parolayı kontrol edin.',
+                invalid_ssid: 'Wi-Fi adı en fazla 32 bayt olmalıdır.'
+            },
+            'uk-UA': {
+                title: 'Налаштування мережі',
+                saved_wifi: 'Збережені Wi-Fi',
+                new_wifi: 'Нова Wi-Fi',
+                ssid: 'Назва Wi-Fi:',
+                password: 'Пароль:',
+                connect: 'Підключити',
+                connecting: 'Підключення...',
+                select_wifi: 'Виберіть Wi-Fi 2,4 ГГц:',
+                select_wifi_5g: 'Виберіть Wi-Fi:',
+                signal_strong: 'Сильний сигнал',
+                signal_fair: 'Середній сигнал',
+                signal_weak: 'Слабкий сигнал',
+                signal_unknown: 'Рівень сигналу невідомий',
+                scanning: 'Сканування...',
+                wifi_tab: 'Налаштування Wi-Fi',
+                advanced_tab: 'Додатково',
+                save: 'Зберегти',
+                settings_saved: 'Збережено',
+                config_success: 'Налаштування успішно завершено!',
+                save_failed: 'Не вдалося зберегти. Спробуйте ще раз.',
+                connection_failed: 'Не вдалося підключитися до Wi-Fi. Перевірте назву та пароль.',
+                invalid_ssid: 'Назва Wi-Fi має займати не більше 32 байтів.'
+            },
+            'vi-VN': {
+                title: 'Cấu hình mạng',
+                saved_wifi: 'Wi-Fi đã lưu',
+                new_wifi: 'Wi-Fi mới',
+                ssid: 'Tên Wi-Fi:',
+                password: 'Mật khẩu:',
+                connect: 'Kết nối',
+                connecting: 'Đang kết nối...',
+                select_wifi: 'Chọn Wi-Fi 2,4 GHz:',
+                select_wifi_5g: 'Chọn Wi-Fi:',
+                signal_strong: 'Tín hiệu mạnh',
+                signal_fair: 'Tín hiệu trung bình',
+                signal_weak: 'Tín hiệu yếu',
+                signal_unknown: 'Chưa rõ cường độ tín hiệu',
+                scanning: 'Đang quét...',
+                wifi_tab: 'Cấu hình Wi-Fi',
+                advanced_tab: 'Tùy chọn nâng cao',
+                save: 'Lưu',
+                settings_saved: 'Đã lưu',
+                config_success: 'Cấu hình thành công!',
+                save_failed: 'Không lưu được. Hãy thử lại.',
+                connection_failed: 'Không kết nối được Wi-Fi. Kiểm tra tên và mật khẩu.',
+                invalid_ssid: 'Tên Wi-Fi không được vượt quá 32 byte.'
+            },
+            'zh-CN': {
+                title: '网络配置',
+                saved_wifi: '已保存的 Wi-Fi',
+                new_wifi: '新的 Wi-Fi',
+                ssid: 'Wi-Fi 名称:',
+                password: '密码:',
+                connect: '连接',
+                connecting: '正在连接...',
+                select_wifi: '选择 2.4GHz Wi-Fi:',
+                select_wifi_5g: '选择 Wi-Fi:',
+                signal_strong: '信号强',
+                signal_fair: '信号中等',
+                signal_weak: '信号弱',
+                signal_unknown: '信号强度未知',
+                scanning: '扫描中...',
+                scan: '扫描',
+                scan_hidden: '扫描隐藏 WiFi',
+                wifi_tab: 'WiFi',
+                debug_tab: '调试',
+                debug_title: '调试',
+                status_tab: '状态',
+                status_title: '设备状态',
+                radio_tab: '网络播放',
+                radio_title: '网络播放',
+                st_ip: 'IP 地址',
+                st_mac: 'MAC 地址',
+                st_version: '固件版本',
+                st_time: '日期时间',
+                st_ssid: '当前网络',
+                st_rssi: 'Wi-Fi 信号',
+                st_battery: '电池电压',
+                st_playing: '播放状态',
+                st_note: '数据来自设备状态接口（开发中），当前为演示数据。',
+                np_idle: '未在播放',
+                np_state_idle: '空闲',
+                np_state_playing: '播放中',
+                np_state_paused: '已暂停',
+                np_bitrate: '码率',
+                np_codec: '编码',
+                np_signal: '信号',
+                np_url_label: '当前播放的连接：%s',
+                np_vol: '音量',
+                np_vol_value: '60',
+                radio_search_ph: '搜索电台',
+                prev: '上一个',
+                play: '播放',
+                pause: '暂停',
+                stop: '停止',
+                next: '下一个',
+                radio_note: '演示数据：中国之声为内置默认台，其余为预览演示；后端接口开发中。',
+                cat_netradio: '网络电台',
+                cat_podcast: '播客',
+                cat_netdisk: '网盘播放',
+                cat_samba: 'Samba',
+                cat_webdav: 'WebDAV',
+                cat_subsonic: 'Subsonic',
+                netdisk_empty: '网盘播放功能开发中，敬请期待。',
+                my_podcasts: '我的播客',
+                fav_podcasts: '收藏的播客',
+                fav_podcast_empty: '还没有收藏，搜索后点「☆」',
+                search: '搜索',
+                search_source: '搜索 · radio-browser.info 全球电台目录',
+                qtfm_source: '搜索 · 蜻蜓FM',
+                qtfm_search_ph: '搜索蜻蜓FM电台',
+                qtfm_search_hint: '输入关键字，搜索蜻蜓FM电台（国内直连）',
+                search_results: '搜索结果',
+                edit_stations_title: '批量编辑我的电台',
+                edit_stations_hint: '每行一个电台，格式：台名|地址（支持 m3u/txt 一次性粘贴）',
+                save_list: '保存列表',
+                favorites_title: '收藏的电台',
+                podcast_title: '播客',
+                podcast_source: '搜索 · iTunes 播客目录',
+                podcast_search_ph: '搜索播客',
+                podcast_search_hint: '输入关键字，从 iTunes 播客目录搜索',
+                podcast_empty: '还没有播客，搜索后点「添加」',
+                fav_empty: '还没有收藏，搜索后点「收藏」',
+                add_fav: '添加到收藏',
+                remove_fav: '移出收藏',
+                radio_search_hint: '输入关键字，从全球电台目录搜索（多镜像自动回退）',
+                radio_searching: '搜索中...',
+                radio_search_done: '找到 %d 个台（%m 镜像）',
+                radio_search_failed: '所有镜像均连接失败，请检查网络',
+                my_stations: '我的电台',
+                add_station: '添加到我的电台',
+                radio_empty: '还没有电台，先在上方搜索并添加',
+                ft_heap: '内部堆内存',
+                ft_psram: 'PSRAM',
+                ft_cpu: 'CPU',
+                ft_net: '网络',
+                advanced_tab: '高级',
+                save: '保存',
+                settings_saved: '已保存',
+                config_success: '配置成功！',
+                save_failed: '保存失败，请重试。',
+                connection_failed: '连接 Wi-Fi 失败，请检查名称和密码。',
+                invalid_ssid: 'Wi-Fi 名称最多为 32 字节。'
+            },
+            'zh-TW': {
+                title: '網路設定',
+                saved_wifi: '已儲存的 Wi-Fi',
+                new_wifi: '新的 Wi-Fi',
+                ssid: 'Wi-Fi 名稱:',
+                password: '密碼:',
+                connect: '連接',
+                connecting: '正在連接...',
+                select_wifi: '選擇 2.4GHz Wi-Fi:',
+                select_wifi_5g: '選擇 Wi-Fi:',
+                signal_strong: '訊號強',
+                signal_fair: '訊號中等',
+                signal_weak: '訊號弱',
+                signal_unknown: '訊號強度未知',
+                scanning: '掃描中...',
+                wifi_tab: 'Wi-Fi 設定',
+                advanced_tab: '進階選項',
+                save: '儲存',
+                settings_saved: '已儲存',
+                config_success: '設定成功！',
+                save_failed: '儲存失敗，請重試。',
+                connection_failed: '連線 Wi-Fi 失敗，請檢查名稱和密碼。',
+                invalid_ssid: 'Wi-Fi 名稱最多為 32 位元組。'
+            }
+        };
+
+        // ========== Language Mapping ==========
+        // Maps browser language codes to supported language codes
+        const languageMap = {
+            // Arabic
+            'ar': 'ar-SA', 'ar-SA': 'ar-SA', 'ar-EG': 'ar-SA', 'ar-AE': 'ar-SA',
+            // Bulgarian
+            'bg': 'bg-BG', 'bg-BG': 'bg-BG',
+            // Catalan
+            'ca': 'ca-ES', 'ca-ES': 'ca-ES',
+            // Czech
+            'cs': 'cs-CZ', 'cs-CZ': 'cs-CZ',
+            // Danish
+            'da': 'da-DK', 'da-DK': 'da-DK',
+            // German
+            'de': 'de-DE', 'de-DE': 'de-DE', 'de-AT': 'de-DE', 'de-CH': 'de-DE',
+            // Greek
+            'el': 'el-GR', 'el-GR': 'el-GR',
+            // English
+            'en': 'en-US', 'en-US': 'en-US', 'en-GB': 'en-US', 'en-CA': 'en-US', 'en-AU': 'en-US',
+            // Spanish
+            'es': 'es-ES', 'es-ES': 'es-ES', 'es-MX': 'es-ES', 'es-AR': 'es-ES',
+            // Persian
+            'fa': 'fa-IR', 'fa-IR': 'fa-IR',
+            // Finnish
+            'fi': 'fi-FI', 'fi-FI': 'fi-FI',
+            // Filipino
+            'fil': 'fil-PH', 'fil-PH': 'fil-PH', 'tl': 'fil-PH',
+            // French
+            'fr': 'fr-FR', 'fr-FR': 'fr-FR', 'fr-CA': 'fr-FR', 'fr-BE': 'fr-FR',
+            // Hebrew
+            'he': 'he-IL', 'he-IL': 'he-IL', 'iw': 'he-IL',
+            // Hindi
+            'hi': 'hi-IN', 'hi-IN': 'hi-IN',
+            // Croatian
+            'hr': 'hr-HR', 'hr-HR': 'hr-HR',
+            // Hungarian
+            'hu': 'hu-HU', 'hu-HU': 'hu-HU',
+            // Indonesian
+            'id': 'id-ID', 'id-ID': 'id-ID',
+            // Italian
+            'it': 'it-IT', 'it-IT': 'it-IT', 'it-CH': 'it-IT',
+            // Japanese
+            'ja': 'ja-JP', 'ja-JP': 'ja-JP',
+            // Korean
+            'ko': 'ko-KR', 'ko-KR': 'ko-KR',
+            // Malay
+            'ms': 'ms-MY', 'ms-MY': 'ms-MY',
+            // Norwegian
+            'nb': 'nb-NO', 'nb-NO': 'nb-NO', 'no': 'nb-NO', 'nn': 'nb-NO',
+            // Dutch
+            'nl': 'nl-NL', 'nl-NL': 'nl-NL', 'nl-BE': 'nl-NL',
+            // Polish
+            'pl': 'pl-PL', 'pl-PL': 'pl-PL',
+            // Portuguese
+            'pt': 'pt-PT', 'pt-PT': 'pt-PT', 'pt-BR': 'pt-PT',
+            // Romanian
+            'ro': 'ro-RO', 'ro-RO': 'ro-RO',
+            // Russian
+            'ru': 'ru-RU', 'ru-RU': 'ru-RU',
+            // Slovak
+            'sk': 'sk-SK', 'sk-SK': 'sk-SK',
+            // Slovenian
+            'sl': 'sl-SI', 'sl-SI': 'sl-SI',
+            // Serbian
+            'sr': 'sr-RS', 'sr-RS': 'sr-RS',
+            // Swedish
+            'sv': 'sv-SE', 'sv-SE': 'sv-SE',
+            // Thai
+            'th': 'th-TH', 'th-TH': 'th-TH',
+            // Turkish
+            'tr': 'tr-TR', 'tr-TR': 'tr-TR',
+            // Ukrainian
+            'uk': 'uk-UA', 'uk-UA': 'uk-UA',
+            // Vietnamese
+            'vi': 'vi-VN', 'vi-VN': 'vi-VN',
+            // Chinese
+            'zh': 'zh-CN', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW'
+        };
+
+        // ========== Helper Functions ==========
+
+        function translate(key) {
+            const lang = document.getElementById('language').value;
+            return (translations[lang] || {})[key] || translations['en-US'][key];
+        }
+
+        function showLocalizedMessage(id, key) {
+            const element = document.getElementById(id);
+            element.setAttribute('data-lang-message', key);
+            element.textContent = translate(key);
+        }
+
+        function clearLocalizedMessage(id) {
+            const element = document.getElementById(id);
+            element.removeAttribute('data-lang-message');
+            element.textContent = '';
+        }
+
+        function responseError(message, fallbackKey) {
+            const keys = {
+                'Invalid SSID': 'invalid_ssid'
+            };
+            const error = new Error(message || fallbackKey);
+            error.translationKey = Object.prototype.hasOwnProperty.call(keys, message) ? keys[message] : fallbackKey;
+            return error;
+        }
+        
+        /**
+         * Get supported language code from browser language
+         */
+        function getSupportedLanguage(lang) {
+            // First try exact match
+            if (languageMap[lang]) {
+                return languageMap[lang];
+            }
+            // Then try to match only the main language code
+            const mainLang = lang.split('-')[0];
+            if (languageMap[mainLang]) {
+                return languageMap[mainLang];
+            }
+            // If no match, return English
+            return 'en-US';
+        }
+
+        /**
+         * Change the page language
+         */
+        function changeLanguage() {
+            const lang = document.getElementById('language').value;
+            
+            // Check if language is valid
+            if (!translations[lang]) {
+                console.warn(`Unsupported language: ${lang}, defaulting to English`);
+                document.getElementById('language').value = 'en-US';
+                return changeLanguage();
+            }
+            
+            // Set page title
+            document.title = translations[lang].title;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = ['ar-SA', 'fa-IR', 'he-IL'].includes(lang) ? 'rtl' : 'ltr';
+            
+            // Update text content
+            document.querySelectorAll('[data-lang]').forEach(element => {
+                const key = element.getAttribute('data-lang');
+                element.textContent = translations[lang][key] || translations['en-US'][key] || element.textContent;
+            });
+
+            // Update input values
+            document.querySelectorAll('[data-lang-value]').forEach(element => {
+                const key = element.getAttribute('data-lang-value');
+                element.value = translations[lang][key] || translations['en-US'][key] || element.value;
+            });
+            document.querySelectorAll('[data-lang-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-lang-placeholder');
+                element.placeholder = translations[lang][key] || translations['en-US'][key];
+            });
+            document.querySelectorAll('[data-lang-aria-label]').forEach(element => {
+                const key = element.getAttribute('data-lang-aria-label');
+                element.setAttribute('aria-label', translations[lang][key] || translations['en-US'][key]);
+            });
+            document.querySelectorAll('[data-lang-message]').forEach(element => {
+                element.textContent = translate(element.getAttribute('data-lang-message'));
+            });
+            
+            // Update AP list text based on 5G support
+            const apList = document.getElementById('ap_list');
+            if (apList.firstChild) {
+                const selectText = support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi;
+                apList.firstChild.textContent = selectText;
+            }
+            
+            // Save language preference
+            localStorage.setItem('preferred_language', lang);
+            portalAdvanced.refreshLanguage();
+        }
+
+        // ========== Wi-Fi List Management ==========
+        
+        /**
+         * Render saved Wi-Fi list
+         */
+        let savedSsids = [];
+
+        function renderSavedList() {
+            const savedListContainer = document.getElementById('saved_list_container');
+            const savedList = document.getElementById('saved_list');
+            savedList.innerHTML = '';
+            
+            savedSsids.forEach((ssid, index) => {
+                const li = document.createElement('li');
+                let html = `<span>${ssid}</span>`;
+                
+                // Every row: both up and down arrows (boundary ones disabled)
+                html += ` <button type="button" class="move-btn" title="上移" ${index === 0 ? 'disabled' : ''} onclick="moveSavedUp(${index})">↑</button>`;
+                html += ` <button type="button" class="move-btn" title="下移" ${index === savedSsids.length - 1 ? 'disabled' : ''} onclick="moveSavedDown(${index})">↓</button>`;
+                // Delete
+                html += ` <button type="button" onclick="deleteItem(this, ${index})">❌</button>`;
+                
+                li.innerHTML = html;
+                savedList.appendChild(li);
+            });
+            
+            // Show/hide container based on whether there are saved networks
+            savedListContainer.style.display = savedSsids.length > 0 ? 'block' : 'none';
+        }
+
+        /**
+         * Move saved Wi-Fi up (manual reorder)
+         */
+        function moveSavedUp(index) {
+            if (index <= 0) return;
+            const tmp = savedSsids[index - 1];
+            savedSsids[index - 1] = savedSsids[index];
+            savedSsids[index] = tmp;
+            renderSavedList();
+        }
+
+        /**
+         * Move saved Wi-Fi down (manual reorder)
+         */
+        function moveSavedDown(index) {
+            if (index >= savedSsids.length - 1) return;
+            const tmp = savedSsids[index + 1];
+            savedSsids[index + 1] = savedSsids[index];
+            savedSsids[index] = tmp;
+            renderSavedList();
+        }
+
+        /**
+         * Delete saved Wi-Fi network
+         */
+        function deleteItem(item, index) {
+            item.disabled = true;
+            savedSsids.splice(index, 1);
+            renderSavedList();
+            fetch('/saved/delete?index=' + index)
+                .then(response => response.json())
+                .catch(() => {});
+        }
+
+        /**
+         * Set default Wi-Fi network (move to top)
+         */
+        function setDefaultItem(item, index) {
+            item.disabled = true;
+            fetch('/saved/set_default?index=' + index)
+                .then(response => response.json())
+                .then(data => {
+                    loadSavedList();
+            });
+        }
+
+        /**
+         * Load saved Wi-Fi list from server
+         */
+        function loadSavedList() {
+            fetch('/saved/list')
+                .then(response => response.json())
+                .then(data => {
+                    savedSsids = data;
+                    renderSavedList();
+                });
+        }
+
+        /**
+         * Load available Wi-Fi networks
+         */
+        function loadAPList() {
+            if (button.disabled) {
+                return;
+            }
+
+            const lang = document.getElementById('language').value;
+            const apList = document.getElementById('ap_list');
+            const scanBtn = document.getElementById('scan-btn');
+
+            // Manual scan: disable button while scanning
+            if (scanBtn) scanBtn.disabled = true;
+
+            // Check if AP list already has content
+            const hasExistingAPs = apList.querySelector('a') !== null;
+
+            // Only show scanning text if there's no existing AP list
+            if (!hasExistingAPs) {
+                apList.innerHTML = '<p class="scanning">' + translations[lang].scanning + '</p>';
+            }
+
+            // Hidden Wi-Fi networks: send hidden=1 when the checkbox is ticked
+            const scanHidden = document.getElementById('scan_hidden').checked;
+            const scanUrl = '/scan' + (scanHidden ? '?hidden=1' : '');
+
+            fetch(scanUrl)
+                .then(response => response.json())
+                .then(data => {
+                    // Update global 5G support status
+                    support5G = data.support_5g;
+                    const lang = document.getElementById('language').value;
+                    
+                    // Use select_wifi_5g if 5G is supported, otherwise use select_wifi
+                    const selectText = support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi;
+                    apList.innerHTML = '<p>' + selectText + '</p>';
+                    
+                    // Iterate through available APs
+                    data.aps.forEach(ap => {
+                        const link = document.createElement('a');
+                        link.href = '#';
+                        const name = document.createElement('span');
+                        name.className = 'ap-name';
+                        name.setAttribute('dir', 'auto');
+                        name.textContent = ap.ssid;
+                        link.appendChild(name);
+
+                        const details = document.createElement('span');
+                        details.className = 'ap-details';
+                        const signal = document.createElement('span');
+                        signal.className = 'signal-bars';
+                        const strength = Number.isFinite(ap.rssi) ? (ap.rssi >= -55 ? 3 : ap.rssi >= -70 ? 2 : 1) : 0;
+                        const signalKey = ['signal_unknown', 'signal_weak', 'signal_fair', 'signal_strong'][strength];
+                        signal.setAttribute('role', 'img');
+                        signal.setAttribute('data-lang-aria-label', signalKey);
+                        signal.setAttribute('aria-label', translations[lang][signalKey] || translations['en-US'][signalKey]);
+                        for (let i = 0; i < 3; i++) {
+                            const bar = document.createElement('span');
+                            if (i < strength) bar.className = 'active';
+                            signal.appendChild(bar);
+                        }
+                        details.appendChild(signal);
+                        const security = document.createElement('span');
+                        security.textContent = ap.authmode === 0 ? '🌐' : '🔒';
+                        details.appendChild(security);
+                        link.appendChild(details);
+                        
+                        link.addEventListener('click', event => {
+                            event.preventDefault();
+                            ssid.value = ap.ssid;
+                            ssid.setAttribute('readonly', '');
+                            ssid.blur();
+                        });
+                        
+                        apList.appendChild(link);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    if (!hasExistingAPs) {
+                        apList.innerHTML = '<p class="scanning">' + translations[lang].scanning + '</p>';
+                    }
+                })
+                .finally(() => {
+                    // Manual scan: re-enable button when done
+                    if (scanBtn) scanBtn.disabled = false;
+                });
+        }
+
+        // ========== Form Submission ==========
+        
+        /**
+         * Submit Wi-Fi connection form
+         */
+        async function submitForm(event) {
+            event.preventDefault();
+            button.disabled = true;
+            clearLocalizedMessage('error');
+
+            // Show loading animation
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('show');
+
+            const payload = {
+                ssid: ssid.value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    throw responseError(data.error, 'connection_failed');
+                }
+
+                // Connection successful, redirect to done page with localized copy.
+                button.disabled = false;
+                const lang = document.getElementById('language').value;
+                const successMessage = (translations[lang] && translations[lang].config_success) ||
+                    translations['en-US'].config_success;
+                const doneUrl = new URL('/done.html', window.location.href);
+                doneUrl.searchParams.set('lang', lang);
+                doneUrl.searchParams.set('message', successMessage);
+                window.location.href = doneUrl.pathname + doneUrl.search;
+            } catch (err) {
+                // Hide loading animation on error
+                loadingOverlay.classList.remove('show');
+                showLocalizedMessage('error', (err && err.translationKey) || 'connection_failed');
+                button.disabled = false;
+            }
+        }
+
+        // ========== UI Functions ==========
+        
+        // Valid tab names for URL routing
+        const validTabs = ['status', 'radio', 'advanced', 'wifi', 'debug'];
+
+        /**
+         * Switch between tabs
+         * @param {string} tabName - target tab
+         * @param {boolean} fromHash - true when triggered by hashchange (avoid pushing URL again)
+         */
+        function switchTab(tabName, fromHash) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Activate selected tab
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            if (tabName === 'advanced') portalAdvanced.load();
+            if (tabName === 'radio') loadRadioTab();
+
+            // Sync URL: http://<ip>/#tabName, so refresh / back-forward stays on this page
+            if (!fromHash && location.hash !== '#' + tabName) {
+                history.pushState(null, '', '#' + tabName);
+            }
+        }
+
+        // Browser back/forward or manual hash edit: switch tab accordingly
+        window.addEventListener('hashchange', () => {
+            const tabName = (location.hash || '#status').replace('#', '');
+            if (validTabs.includes(tabName)) {
+                switchTab(tabName, true);
+            } else {
+                switchTab('status', true);
+            }
+        });
+
+        // ========== Network Radio ==========
+        
+        let radioStations = [];
+        let radioCurrent = -1;   // index of currently playing station
+        let radioActive = null;   // currently highlighted control button: play/pause/stop/null
+        let radioListOpen = false;   // collapsible list open state
+        let editingIndex = -1;   // station being edited (-1 = not editing)
+
+        /**
+         * Load station list (built-in: 中国之声; user-customizable via config file)
+         */
+        function loadRadioList() {
+            fetch('/radio/list')
+                .then(response => response.json())
+                .then(data => {
+                    radioStations = data.stations || [];
+                    renderRadioList();
+                })
+                .catch(() => {
+                    // 后端接口尚未提供时保持空列表
+                });
+        }
+
+        /**
+         * Toggle my station list expand/collapse
+         */
+        function toggleRadioList() {
+            radioListOpen = !radioListOpen;
+            document.getElementById('radio-collapse-body').classList.toggle('open', radioListOpen);
+            document.getElementById('radio-collapse-head').classList.toggle('open', radioListOpen);
+        }
+
+        /**
+         * Render my station list (collapsible; each row: name + edit/delete/play)
+         */
+        function renderRadioList() {
+            const list = document.getElementById('radio-list');
+            const empty = document.getElementById('radio-empty');
+            list.innerHTML = '';
+            empty.hidden = radioStations.length > 0;
+
+            // Edit form (shown when editing a station)
+            if (editingIndex >= 0 && radioStations[editingIndex]) {
+                const station = radioStations[editingIndex];
+                const editRow = document.createElement('li');
+                editRow.className = 'radio-edit-row';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = station.name;
+                nameInput.id = 'edit-name';
+                editRow.appendChild(nameInput);
+
+                const urlInput = document.createElement('input');
+                urlInput.type = 'text';
+                urlInput.value = station.url;
+                urlInput.id = 'edit-url';
+                editRow.appendChild(urlInput);
+
+                const actions = document.createElement('div');
+                actions.className = 'edit-actions';
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'edit-save';
+                saveBtn.textContent = translations[document.getElementById('language').value].save;
+                saveBtn.addEventListener('click', saveStationEdit);
+                const cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'edit-cancel';
+                cancelBtn.textContent = translations[document.getElementById('language').value].cancel;
+                cancelBtn.addEventListener('click', () => { editingIndex = -1; renderRadioList(); });
+                actions.appendChild(saveBtn);
+                actions.appendChild(cancelBtn);
+                editRow.appendChild(actions);
+
+                list.appendChild(editRow);
+            }
+
+            radioStations.forEach((station, index) => {
+                if (index === editingIndex) return;   // being edited, shown as form above
+
+                const li = document.createElement('li');
+                li.className = 'radio-row' + (index === radioCurrent ? ' playing' : '');
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = formatTag(station.url) + ' · ' + station.name + (index === radioCurrent ? '  ♪' : '');
+                li.appendChild(name);
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'rl-act rl-edit';
+                editBtn.textContent = translations[document.getElementById('language').value].edit_station;
+                editBtn.addEventListener('click', () => { editingIndex = index; renderRadioList(); });
+                li.appendChild(editBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'rl-act rl-del';
+                delBtn.textContent = translations[document.getElementById('language').value].delete_station;
+                delBtn.addEventListener('click', () => deleteStation(index));
+                li.appendChild(delBtn);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play' + (index === radioCurrent ? ' playing' : '');
+                playBtn.textContent = index === radioCurrent ? '♪' : '▶';
+                playBtn.setAttribute('aria-label', station.name);
+                playBtn.addEventListener('click', () => playStation(index));
+                li.appendChild(playBtn);
+
+                list.appendChild(li);
+            });
+        }
+
+        /**
+         * Save station edit (takes effect immediately, syncs back to config)
+         */
+        function saveStationEdit() {
+            if (editingIndex < 0) return;
+            const name = document.getElementById('edit-name').value.trim();
+            const url = document.getElementById('edit-url').value.trim();
+            if (!name || !url) return;
+            radioStations[editingIndex] = { name: name, url: url };
+            // Backend sync in development; mock: update local list immediately
+            fetch('/radio/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ index: editingIndex, name: name, url: url })
+            }).catch(() => {});
+            editingIndex = -1;
+            renderRadioList();
+        }
+
+        /**
+         * Delete station (takes effect immediately)
+         */
+        function deleteStation(index) {
+            radioStations.splice(index, 1);
+            if (radioCurrent === index) radioCurrent = -1;
+            else if (radioCurrent > index) radioCurrent--;
+            // Backend sync in development; mock: update local list immediately
+            fetch('/radio/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ index: index })
+            }).catch(() => {});
+            renderRadioList();
+        }
+
+        /**
+         * Global radio directory search: try mirrors in order (de1→de2→nl1→pl1→fi1),
+         * first failure moves to next, nothing is delayed.
+         */
+        const radioMirrors = [
+            'https://de1.radio-browser.info',
+            'https://de2.radio-browser.info',
+            'https://nl1.radio-browser.info',
+            'https://pl1.radio-browser.info',
+            'https://fi1.radio-browser.info'
+        ];
+
+        // Instant search debounce timer (input triggers search after 350ms pause; button = immediate re-search)
+        let searchTimer = null;
+
+        async function searchStations() {
+            const keyword = (document.getElementById('radio-search').value || '').trim();
+            const status = document.getElementById('radio-search-status');
+            const resultsHead = document.getElementById('search-results-head');
+            if (!keyword) {
+                status.textContent = translations[document.getElementById('language').value].radio_search_hint;
+                document.getElementById('search-results-body').classList.remove('open');
+                resultsHead.classList.remove('open');
+                document.getElementById('radio-search-results').innerHTML = '';
+                return;
+            }
+
+            status.textContent = translations[document.getElementById('language').value].radio_searching;
+            status.removeAttribute('data-lang');
+            const btn = document.getElementById('radio-search-btn');
+            btn.disabled = true;
+
+            let done = false;
+            for (const mirror of radioMirrors) {
+                if (done) break;
+                try {
+                    const url = mirror + '/json/stations/search?name=' + encodeURIComponent(keyword) + '&limit=30&order=name';
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const data = await response.json();
+                    if (!data.stations || data.stations.length === 0) throw new Error('no result');
+                    renderSearchResults(data.stations);
+                    status.textContent = translations[document.getElementById('language').value]
+                        .radio_search_done.replace('%d', data.stations.length).replace('%m', mirror.split('.')[0]);
+                    // Search finished → auto-expand results
+                    document.getElementById('search-results-body').classList.add('open');
+                    resultsHead.classList.add('open');
+                    done = true;
+                } catch (error) {
+                    // This mirror failed → try next one, keep silent
+                    console.warn('mirror failed:', mirror, error);
+                }
+            }
+
+            if (!done) {
+                status.textContent = translations[document.getElementById('language').value].radio_search_failed;
+                document.getElementById('search-results-body').classList.remove('open');
+                resultsHead.classList.remove('open');
+                document.getElementById('radio-search-results').innerHTML = '';
+            }
+            btn.disabled = false;
+        }
+
+        /**
+         * Input box: instant search (debounced 350ms; which source is decided by the input box)
+         */
+        function searchDebounced(target) {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(target, 350);
+        }
+
+        /**
+         * Toggle search results expand/collapse
+         */
+        function toggleSearchResults() {
+            const body = document.getElementById('search-results-body');
+            const head = document.getElementById('search-results-head');
+            const open = body.classList.toggle('open');
+            head.classList.toggle('open', open);
+        }
+
+        /**
+         * Toggle favorites expand/collapse
+         */
+        function toggleFavorites() {
+            document.getElementById('fav-body').classList.toggle('open');
+            document.getElementById('fav-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle podcast expand/collapse (placeholder, feature in stage 4)
+         */
+        function togglePodcast() {
+            document.getElementById('podcast-body').classList.toggle('open');
+            document.getElementById('podcast-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle samba expand/collapse
+         */
+        function toggleSamba() {
+            document.getElementById('samba-body').classList.toggle('open');
+            document.getElementById('samba-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle webdav expand/collapse
+         */
+        function toggleWebdav() {
+            document.getElementById('webdav-body').classList.toggle('open');
+            document.getElementById('webdav-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle subsonic expand/collapse
+         */
+        function toggleSubsonic() {
+            document.getElementById('subsonic-body').classList.toggle('open');
+            document.getElementById('subsonic-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle my podcasts expand/collapse
+         */
+        function togglePodcastStations() {
+            document.getElementById('podcast-stations-body').classList.toggle('open');
+            document.getElementById('podcast-stations-head').classList.toggle('open');
+        }
+
+        /**
+         * Toggle favorited podcasts expand/collapse
+         */
+        function togglePodcastFav() {
+            document.getElementById('podcast-fav-body').classList.toggle('open');
+            document.getElementById('podcast-fav-head').classList.toggle('open');
+        }
+
+        /**
+         * Search podcasts (iTunes directory API, phone browser direct)
+         * Sort: MP3 feeds first, M4A later (probe at add time)
+         */
+        async function searchPodcasts() {
+            const keyword = (document.getElementById('podcast-search').value || '').trim();
+            const status = document.getElementById('podcast-search-status');
+            const resultsHead = document.getElementById('podcast-head');
+            if (!keyword) {
+                status.textContent = translations[document.getElementById('language').value].podcast_search_hint;
+                document.getElementById('podcast-results').innerHTML = '';
+                return;
+            }
+
+            status.textContent = translations[document.getElementById('language').value].radio_searching;
+            status.removeAttribute('data-lang');
+            const btn = document.getElementById('podcast-search-btn');
+            btn.disabled = true;
+
+            try {
+                const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(keyword) + '&media=podcast&limit=25';
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                const podcasts = (data.results || []).filter(p => p.feedUrl);
+                if (podcasts.length === 0) throw new Error('no result');
+                renderPodcastResults(podcasts);
+                status.textContent = translations[document.getElementById('language').value]
+                    .radio_search_done.replace('%d', podcasts.length).replace('%m', 'iTunes');
+                resultsHead.classList.add('open');
+                document.getElementById('podcast-body').classList.add('open');
+            } catch (error) {
+                console.warn('podcast failed:', error);
+                status.textContent = translations[document.getElementById('language').value].radio_search_failed;
+                document.getElementById('podcast-results').innerHTML = '';
+            }
+            btn.disabled = false;
+        }
+
+        /**
+         * Render podcast results (each row: name + format tag + add/play)
+         */
+        function renderPodcastResults(podcasts) {
+            const results = document.getElementById('podcast-results');
+            const empty = document.getElementById('podcast-empty');
+            results.innerHTML = '';
+            empty.hidden = podcasts.length > 0;
+
+            podcasts.forEach(podcast => {
+                    const feedUrl = podcast.feedUrl;
+                    const li = document.createElement('li');
+                    li.className = 'radio-row';
+
+                    const name = document.createElement('span');
+                    name.className = 'rl-name';
+                    name.textContent = (podcast.feedUrl && podcast.feedUrl.toLowerCase().includes('.m4a') ? 'M4A' : 'MP3') + ' · ' + podcast.trackName;
+                    li.appendChild(name);
+
+                    const tag = document.createElement('span');
+                    tag.className = 'rl-tag';
+                    tag.textContent = podcast.feedUrl.toLowerCase().includes('.m4a') ? 'm4a' : 'mp3';
+                    li.appendChild(tag);
+
+                    const favBtn = document.createElement('button');
+                    favBtn.type = 'button';
+                    favBtn.className = 'rl-act rl-fav';
+                    favBtn.textContent = '☆';
+                    favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+                    favBtn.addEventListener('click', () => {
+                        if (podcastFavorites.some(f => f.url === feedUrl)) return;
+                        podcastFavorites.push({ name: podcast.trackName, url: feedUrl });
+                        renderPodcastFavorites();
+                        favBtn.disabled = true;
+                        favBtn.textContent = '★';
+                    });
+                    li.appendChild(favBtn);
+
+                    const playBtn = document.createElement('button');
+                    playBtn.type = 'button';
+                    playBtn.className = 'rl-play';
+                    playBtn.textContent = '▶';
+                    playBtn.setAttribute('aria-label', podcast.trackName);
+                    playBtn.addEventListener('click', () => {
+                        radioStations.push({ name: podcast.trackName, url: feedUrl });
+                        fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+                        playStation(radioStations.length - 1);
+                    });
+                    li.appendChild(playBtn);
+
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'button';
+                    addBtn.className = 'rl-act rl-fav';
+                    addBtn.textContent = '＋';
+                    addBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_station);
+                    addBtn.addEventListener('click', () => {
+                        podcastStations.push({ name: podcast.trackName, url: feedUrl });
+                        renderPodcastStations();
+                        addBtn.disabled = true;
+                        addBtn.textContent = '✓';
+                    });
+                    li.appendChild(addBtn);
+
+                    results.appendChild(li);
+                });
+        }
+
+        /**
+         * Render search results (MP3 first, then others; each row: favorite / play)
+         */
+        /**
+         * 格式标签：从 URL/codec 推断（大写显示；多格式用 + 连接）
+         */
+        function formatTag(url, codec) {
+            const c = (codec || '').toLowerCase();
+            const u = url || '';
+            const tags = [];
+            if (c.includes('mp3') || u.includes('.mp3')) tags.push('MP3');
+            if (u.includes('.m3u8') || c.includes('aac')) tags.push('M3U8');
+            if (c.includes('aac') && !u.includes('.m3u8')) tags.push('AAC');
+            if (c.includes('opus')) tags.push('OPUS');
+            if (c.includes('flac')) tags.push('FLAC');
+            if (!tags.length) tags.push(u.startsWith('http') ? 'HTTP' : (c || 'HTTP'));
+            return tags.join(' + ');
+        }
+
+        function renderSearchResults(stations) {
+            const results = document.getElementById('radio-search-results');
+            results.innerHTML = '';
+
+            // MP3 first (protocol convention: MP3 decodes easily, put first; m3u8/others after)
+            const rank = s => {
+                const codec = (s.codec || '').toLowerCase();
+                const url = s.url_resolved || s.url || '';
+                if (codec.includes('mp3')) return 0;
+                if (url.includes('.m3u8')) return 2;
+                return 1;
+            };
+            const sorted = stations.slice().sort((a, b) => rank(a) - rank(b));
+
+            sorted.forEach(station => {
+                const url = station.url_resolved || station.url;
+                if (!url) return;
+
+                const li = document.createElement('li');
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = formatTag(url, station.codec) + ' · ' + station.name;
+                li.appendChild(name);
+
+                const tag = document.createElement('span');
+                tag.className = 'rl-tag';
+                tag.textContent = formatTag(url, station.codec).toLowerCase();
+                li.appendChild(tag);
+
+                const favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.className = 'rl-act rl-fav';
+                favBtn.textContent = '☆';
+                favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+                favBtn.addEventListener('click', () => {
+                    addFavorite(station.name, url);
+                    favBtn.disabled = true;
+                    favBtn.textContent = '★';
+                });
+                li.appendChild(favBtn);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play';
+                playBtn.textContent = '▶';
+                playBtn.setAttribute('aria-label', station.name);
+                playBtn.addEventListener('click', () => {
+                    radioStations.push({ name: station.name, url: url });
+                    fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+                    playStation(radioStations.length - 1);
+                });
+                li.appendChild(playBtn);
+
+                results.appendChild(li);
+            });
+        }
+
+        /**
+         * Toggle edit-stations expand/collapse
+         */
+        function toggleEditStations() {
+            document.getElementById('edit-stations-body').classList.toggle('open');
+            document.getElementById('edit-stations-head').classList.toggle('open');
+        }
+
+        /**
+         * Save station list (one-time paste: each line 台名|地址; takes effect immediately)
+         */
+        function saveStationList() {
+            const text = document.getElementById('edit-stations-text').value;
+            const lines = text.split('\n')
+                .map(l => l.trim())
+                .filter(l => l && !l.startsWith('#'));   // skip empty lines and comments
+            const stations = [];
+            lines.forEach(line => {
+                // Supports both 台名|地址 and m3u8 URL lines (name = filename)
+                const idx = line.indexOf('|');
+                if (idx > 0) {
+                    stations.push({ name: line.slice(0, idx).trim(), url: line.slice(idx + 1).trim() });
+                } else if (line.startsWith('http')) {
+                    stations.push({ name: line.split('/').pop().split('?')[0] || '电台', url: line });
+                }
+            });
+            if (stations.length === 0) return;
+
+            radioStations = stations;
+            editingIndex = -1;
+            renderRadioList();
+            // Backend sync in development; mock: replace local list immediately
+            fetch('/radio/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ stations: stations })
+            }).catch(() => {});
+        }
+
+        /**
+         * Search Qingting FM (rapi.qtfm.cn domestic direct, verified working)
+         * Play URL: http://lhttp.qtfm.cn/live/<content_id>/64k.mp3
+         */
+        async function searchQtfm() {
+            const keyword = (document.getElementById('qtfm-search').value || '').trim();
+            const status = document.getElementById('qtfm-search-status');
+            const resultsHead = document.getElementById('qtfm-results-head');
+            if (!keyword) {
+                status.textContent = translations[document.getElementById('language').value].qtfm_search_hint;
+                document.getElementById('qtfm-results-body').classList.remove('open');
+                resultsHead.classList.remove('open');
+                document.getElementById('qtfm-results').innerHTML = '';
+                return;
+            }
+
+            status.textContent = translations[document.getElementById('language').value].radio_searching;
+            status.removeAttribute('data-lang');
+            const btn = document.getElementById('qtfm-search-btn');
+            btn.disabled = true;
+
+            try {
+                const url = 'http://rapi.qtfm.cn/channels?keywords=' + encodeURIComponent(keyword) + '&pagesize=30';
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                const channels = (data.Data || []).filter(c => c.content_type === 'channel' && c.content_id);
+                if (channels.length === 0) throw new Error('no result');
+                renderQtfmResults(channels);
+                status.textContent = translations[document.getElementById('language').value]
+                    .radio_search_done.replace('%d', channels.length).replace('%m', '蜻蜓FM');
+                document.getElementById('qtfm-results-body').classList.add('open');
+                resultsHead.classList.add('open');
+            } catch (error) {
+                console.warn('qtfm failed:', error);
+                status.textContent = translations[document.getElementById('language').value].radio_search_failed;
+                document.getElementById('qtfm-results-body').classList.remove('open');
+                resultsHead.classList.remove('open');
+                document.getElementById('qtfm-results').innerHTML = '';
+            }
+            btn.disabled = false;
+        }
+
+        /**
+         * Toggle Qingting FM results expand/collapse
+         */
+        function toggleQtfmResults() {
+            const body = document.getElementById('qtfm-results-body');
+            const head = document.getElementById('qtfm-results-head');
+            const open = body.classList.toggle('open');
+            head.classList.toggle('open', open);
+        }
+
+        /**
+         * Render Qingting FM results (each row: favorite / play; play URL = live/<id>/64k.mp3)
+         */
+        function renderQtfmResults(channels) {
+            const results = document.getElementById('qtfm-results');
+            results.innerHTML = '';
+
+            channels.forEach(channel => {
+                const playUrl = 'http://lhttp.qtfm.cn/live/' + channel.content_id + '/64k.mp3';
+
+                const li = document.createElement('li');
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = 'MP3 · ' + channel.title;
+                li.appendChild(name);
+
+                const tag = document.createElement('span');
+                tag.className = 'rl-tag';
+                tag.textContent = 'qtfm';
+                li.appendChild(tag);
+
+                const favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.className = 'rl-act rl-fav';
+                favBtn.textContent = '☆';
+                favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+                favBtn.addEventListener('click', () => {
+                    addFavorite(channel.title, playUrl);
+                    favBtn.disabled = true;
+                    favBtn.textContent = '★';
+                });
+                li.appendChild(favBtn);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play';
+                playBtn.textContent = '▶';
+                playBtn.setAttribute('aria-label', channel.title);
+                playBtn.addEventListener('click', () => {
+                    radioStations.push({ name: channel.title, url: playUrl });
+                    fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+                    playStation(radioStations.length - 1);
+                });
+                li.appendChild(playBtn);
+
+                results.appendChild(li);
+            });
+        }
+
+        // ========== My Podcasts ==========
+        
+        let podcastStations = [];
+        let podcastFavorites = [];
+        let podcastEditing = -1;
+
+        /**
+         * Render my podcast list (edit/delete/play, same as my stations)
+         */
+        function renderPodcastStations() {
+            const list = document.getElementById('podcast-stations');
+            const empty = document.getElementById('podcast-stations-empty');
+            list.innerHTML = '';
+            empty.hidden = podcastStations.length > 0;
+
+            if (podcastEditing >= 0 && podcastStations[podcastEditing]) {
+                const station = podcastStations[podcastEditing];
+                const editRow = document.createElement('li');
+                editRow.className = 'radio-edit-row';
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = station.name;
+                nameInput.id = 'podcast-edit-name';
+                editRow.appendChild(nameInput);
+
+                const urlInput = document.createElement('input');
+                urlInput.type = 'text';
+                urlInput.value = station.url;
+                urlInput.id = 'podcast-edit-url';
+                editRow.appendChild(urlInput);
+
+                const actions = document.createElement('div');
+                actions.className = 'edit-actions';
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'edit-save';
+                saveBtn.textContent = translations[document.getElementById('language').value].save;
+                saveBtn.addEventListener('click', savePodcastEdit);
+                const cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'edit-cancel';
+                cancelBtn.textContent = translations[document.getElementById('language').value].cancel;
+                cancelBtn.addEventListener('click', () => { podcastEditing = -1; renderPodcastStations(); });
+                actions.appendChild(saveBtn);
+                actions.appendChild(cancelBtn);
+                editRow.appendChild(actions);
+                list.appendChild(editRow);
+            }
+
+            podcastStations.forEach((station, index) => {
+                if (index === podcastEditing) return;
+
+                const li = document.createElement('li');
+                li.className = 'radio-row';
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = formatTag(station.url) + ' · ' + station.name;
+                li.appendChild(name);
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'rl-act rl-edit';
+                editBtn.textContent = translations[document.getElementById('language').value].edit_station;
+                editBtn.addEventListener('click', () => { podcastEditing = index; renderPodcastStations(); });
+                li.appendChild(editBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'rl-act rl-del';
+                delBtn.textContent = translations[document.getElementById('language').value].delete_station;
+                delBtn.addEventListener('click', () => deletePodcastStation(index));
+                li.appendChild(delBtn);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play';
+                playBtn.textContent = '▶';
+                playBtn.setAttribute('aria-label', station.name);
+                playBtn.addEventListener('click', () => playPodcastStation(index));
+                li.appendChild(playBtn);
+
+                list.appendChild(li);
+            });
+        }
+
+        /**
+         * Save podcast edit (takes effect immediately)
+         */
+        function savePodcastEdit() {
+            if (podcastEditing < 0) return;
+            const name = document.getElementById('podcast-edit-name').value.trim();
+            const url = document.getElementById('podcast-edit-url').value.trim();
+            if (!name || !url) return;
+            podcastStations[podcastEditing] = { name: name, url: url };
+            podcastEditing = -1;
+            renderPodcastStations();
+        }
+
+        /**
+         * Delete podcast (takes effect immediately)
+         */
+        function deletePodcastStation(index) {
+            podcastStations.splice(index, 1);
+            if (podcastEditing > index) podcastEditing--;
+            renderPodcastStations();
+        }
+
+        /**
+         * Play podcast (push to device, backend API in development)
+         */
+        function playPodcastStation(index) {
+            const station = podcastStations[index];
+            if (!station) return;
+            fetch('/radio/play', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: station.name, url: station.url })
+            }).catch(() => {});
+            renderPodcastStations();
+            syncRadioState();
+        }
+
+        /**
+         * Render favorited podcasts (play + remove)
+         */
+        function renderPodcastFavorites() {
+            const list = document.getElementById('podcast-fav-list');
+            const empty = document.getElementById('podcast-fav-empty');
+            const count = document.getElementById('podcast-fav-count');
+            list.innerHTML = '';
+            empty.hidden = podcastFavorites.length > 0;
+            if (count) {
+                if (podcastFavorites.length > 2) {
+                    count.textContent = podcastFavorites.length + ' 行';
+                    count.hidden = false;
+                } else {
+                    count.hidden = true;
+                }
+            }
+
+            podcastFavorites.forEach(fav => {
+                const li = document.createElement('li');
+                li.className = 'radio-row';
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = formatTag(fav.url) + ' · ' + fav.name;
+                li.appendChild(name);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play';
+                playBtn.textContent = '▶';
+                playBtn.setAttribute('aria-label', fav.name);
+                playBtn.addEventListener('click', () => {
+                    podcastStations.push({ name: fav.name, url: fav.url });
+                    playPodcastStation(podcastStations.length - 1);
+                });
+                li.appendChild(playBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'rl-act rl-del';
+                delBtn.textContent = '＄';
+                delBtn.setAttribute('aria-label', translations[document.getElementById('language').value].remove_fav);
+                delBtn.addEventListener('click', () => {
+                    podcastFavorites = podcastFavorites.filter(f => f.url !== fav.url);
+                    renderPodcastFavorites();
+                });
+                li.appendChild(delBtn);
+
+                list.appendChild(li);
+            });
+        }
+
+        // ========== Favorites ==========
+        
+        let radioFavorites = [];
+
+        /**
+         * Add to favorites (takes effect immediately, shows in favorites box)
+         */
+        function addFavorite(name, url) {
+            if (radioFavorites.some(f => f.url === url)) return;
+            radioFavorites.push({ name: name, url: url });
+            renderFavorites();
+        }
+
+        /**
+         * Remove from favorites
+         */
+        function removeFavorite(url) {
+            radioFavorites = radioFavorites.filter(f => f.url !== url);
+            renderFavorites();
+        }
+
+        /**
+         * Render favorites box (each row: name + play + remove; over 2 rows shows a count badge)
+         */
+        function renderFavorites() {
+            const list = document.getElementById('fav-list');
+            const empty = document.getElementById('fav-empty');
+            const count = document.getElementById('fav-count');
+            list.innerHTML = '';
+            empty.hidden = radioFavorites.length > 0;
+
+            // Over 2 rows → show count badge with prominent font
+            if (count) {
+                if (radioFavorites.length > 2) {
+                    count.textContent = radioFavorites.length + ' 行';
+                    count.hidden = false;
+                } else {
+                    count.hidden = true;
+                }
+            }
+
+            radioFavorites.forEach(fav => {
+                const li = document.createElement('li');
+                li.className = 'radio-row';
+
+                const name = document.createElement('span');
+                name.className = 'rl-name';
+                name.textContent = formatTag(fav.url) + ' · ' + fav.name;
+                li.appendChild(name);
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'rl-play';
+                playBtn.textContent = '▶';
+                playBtn.setAttribute('aria-label', fav.name);
+                playBtn.addEventListener('click', () => {
+                    radioStations.push({ name: fav.name, url: fav.url });
+                    fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+                    playStation(radioStations.length - 1);
+                });
+                li.appendChild(playBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'rl-act rl-del';
+                delBtn.textContent = 'ￗ';
+                delBtn.setAttribute('aria-label', translations[document.getElementById('language').value].remove_fav);
+                delBtn.addEventListener('click', () => removeFavorite(fav.url));
+                li.appendChild(delBtn);
+
+                list.appendChild(li);
+            });
+        }
+
+        /**
+         * Click a station: push to radio and play immediately
+         */
+        function playStation(index) {
+            radioCurrent = index;
+            radioActive = 'play';
+            updateControlHighlight();
+            const station = radioStations[index];
+            if (!station) return;
+
+            // Push to device immediately (backend API in development; preview mock applies instantly)
+            fetch('/radio/play', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: station.name, url: station.url })
+            }).catch(() => {});
+
+            renderRadioList();
+            syncRadioState();   // 所有变化立即同步，不等刷新
+        }
+
+        /**
+         * Playback controls: play / pause / stop / prev / next
+         */
+        function radioControl(action) {
+            // Send control command immediately, then sync state (no refresh needed)
+            fetch('/radio/control', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: action })
+            }).catch(() => {});
+
+            if (action === 'play' && radioCurrent < 0 && radioStations.length > 0) {
+                playStation(0);
+                radioActive = 'play';
+                updateControlHighlight();
+                return;
+            }
+            if ((action === 'next' || action === 'prev') && radioStations.length > 0) {
+                playStation((radioCurrent + (action === 'next' ? 1 : -1) + radioStations.length) % radioStations.length);
+                radioActive = action;   // highlight prev/next themselves
+                updateControlHighlight();
+                return;
+            }
+            // Highlight the button that was just clicked (stop keeps its highlight)
+            radioActive = action;
+            updateControlHighlight();
+            syncRadioState();
+        }
+
+        /**
+         * Update control button highlight (active button gets accent background)
+         */
+        function updateControlHighlight() {
+            document.querySelectorAll('.radio-controls .rc-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-action') === radioActive);
+            });
+        }
+
+        /**
+         * Sync radio state immediately (state bar / dropdown marker / status tab / footer)
+         */
+        function syncRadioState() {
+            fetch('/radio/state')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.playing_name) {
+                        radioCurrent = radioStations.findIndex(s => s.name === data.playing_name);
+                        if (radioCurrent >= 0) {
+                            document.getElementById('np-name').textContent = data.playing_name;
+                            document.getElementById('np-state').textContent =
+                                translations[document.getElementById('language').value].np_state_playing;
+                        }
+                    } else {
+                        // Server confirms stopped → reset immediately (keep stop highlight if user just clicked stop)
+                        radioCurrent = -1;
+                        if (radioActive !== 'stop') {
+                            radioActive = null;
+                            updateControlHighlight();
+                        }
+                        document.getElementById('np-name').textContent =
+                            translations[document.getElementById('language').value].np_idle;
+                        document.getElementById('np-state').textContent =
+                            translations[document.getElementById('language').value].np_state_idle;
+                    }
+
+                    // Playback detail fields (bitrate / codec / signal / current connection)
+                    const npFields = {
+                        'np-bitrate': data.bitrate,
+                        'np-codec': data.codec,
+                        'np-signal': data.signal,
+                        'np-url': data.url
+                    };
+                    for (const [id, value] of Object.entries(npFields)) {
+                        const el = document.getElementById(id);
+                        if (el && value !== undefined && value !== null && value !== '') {
+                            if (id === 'np-url') {
+                                const fmt = radioStations[radioCurrent] ? formatTag(radioStations[radioCurrent].url) : '';
+                                el.textContent = translations[document.getElementById('language').value]
+                                    .np_url_label.replace('%s', (fmt ? fmt + ' \u00b7 ' : '') + value);
+                            } else {
+                                el.textContent = value;
+                            }
+                        }
+                    }
+                    renderRadioList();
+                })
+                .catch(() => {});
+            loadStatus();   // 状态 tab + 页脚一并刷新
+        }
+
+        /**
+         * Initialize tab on first activation (lazy load, avoid fetching when never visited)
+         */
+        function loadRadioTab() {
+            if (!radioStations.length && !radioTabLoaded) {
+                radioTabLoaded = true;
+                loadRadioList();
+                fetch('/radio/state')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.playing_name) {
+                            radioCurrent = (radioStations.findIndex(s => s.name === data.playing_name));
+                            if (radioCurrent >= 0) {
+                                document.getElementById('np-name').textContent = data.playing_name;
+                                document.getElementById('np-state').textContent =
+                                    translations[document.getElementById('language').value].np_state_playing;
+                            }
+                        }
+                        renderRadioList();
+                    })
+                    .catch(() => {});
+            }
+        }
+        let radioTabLoaded = false;
+
+        // ========== Device Status ==========
+        
+        /**
+         * Load device status (reference: ats-mini-cn-net web first page)
+         */
+        function loadStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    const fields = {
+                        'st-ip': data.ip,
+                        'st-mac': data.mac,
+                        'st-version': data.version,
+                        'st-time': data.time,
+                        'st-ssid': data.ssid,
+                        'st-rssi': data.rssi,
+                        'st-battery': data.battery,
+                        'st-playing': data.playing
+                    };
+                    for (const [id, value] of Object.entries(fields)) {
+                        const el = document.getElementById(id);
+                        if (el && value !== undefined && value !== null) {
+                            el.textContent = value;
+                        }
+                    }
+
+                    // Portal footer (reference: ats-mini-cn-net pageEnd)
+                    const footer = {
+                        'ft-heap': '已用 ' + (data.heap_used ?? '—') + ' KiB / 空闲 ' + (data.heap_free ?? '—') + ' KiB',
+                        'ft-psram': '已用 ' + (data.psram_used ?? '—') + ' KiB / 空闲 ' + (data.psram_free ?? '—') + ' KiB',
+                        'ft-cpu': '频率 ' + (data.cpu_mhz ?? '—') + ' MHz / 已用 ' + (data.cpu_used ?? '—') + ' % / 空闲 ' + (data.cpu_free ?? '—') + ' %',
+                        'ft-net': 'ssid ' + (data.net_ssid ?? '—') + ' / 上传 ' + (data.net_up ?? '—') + ' kb / 下载 ' + (data.net_down ?? '—') + ' kb'
+                    };
+                    for (const [id, value] of Object.entries(footer)) {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            el.textContent = value;
+                        }
+                    }
+
+                    // PSRAM row: hidden on boards without PSRAM (ESP32-C3), auto-shown when available
+                    const psramRow = document.getElementById('ft-psram').closest('div');
+                    if (psramRow) {
+                        psramRow.style.display = data.has_psram === false ? 'none' : '';
+                    }
+                })
+                .catch(() => {
+                    // 设备状态接口尚未提供时保持占位符
+                });
+        }
+
+        // ========== Initialization ==========
+        
+        /**
+         * Initialize page on DOM load
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get language setting from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const langParam = urlParams.get('lang');
+            
+            // Default to Simplified Chinese (ignore browser/WebView locale)
+            // Priority: URL parameter > local storage > zh-CN
+            const savedLang = langParam || 
+                             localStorage.getItem('preferred_language') || 
+                             'zh-CN';
+            
+            document.getElementById('language').value = savedLang;
+            changeLanguage();
+            
+            // Initialize tab from URL hash: http://<ip>/#wifi keeps the Wi-Fi page after refresh
+            const initialTab = (location.hash || '#status').replace('#', '');
+            switchTab(validTabs.includes(initialTab) ? initialTab : 'status', true);
+            
+            loadSavedList();
+            loadStatus();
+            loadRadioList();
+            renderPodcastStations();
+            renderPodcastFavorites();
+
+            // Search box: instant search on input (debounced 350ms); Enter or button = immediate re-search
+            document.getElementById('radio-search').addEventListener('input', () => searchDebounced(searchStations));
+            document.getElementById('radio-search').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(searchTimer);
+                    searchStations();
+                }
+            });
+            document.getElementById('qtfm-search').addEventListener('input', () => searchDebounced(searchQtfm));
+            document.getElementById('podcast-search').addEventListener('input', () => searchDebounced(searchPodcasts));
+            document.getElementById('qtfm-search').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(searchTimer);
+                    searchQtfm();
+                }
+            });
+
+            // Volume slider: sync number display (backend volume API in development)
+            document.getElementById('np-vol').addEventListener('input', function () {
+                document.getElementById('np-vol-num').textContent = this.value;
+                document.getElementById('np-vol-text').textContent = this.value;
+                // Volume takes effect immediately (drag → device applies right away, no refresh needed)
+                fetch('/radio/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'volume', value: this.value })
+                }).catch(() => {});
+            });
+        });
+
+        /**
+         * Handle browser back button
+         */
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                loadSavedList();
+            }
+        });
+
+        /**
+         * SSID input focus handling.
+         * The field stays readonly so the captive-portal webview cannot auto-focus it
+         * and show the on-screen keyboard before the user does anything. We only lift
+         * readonly when the user directly taps the SSID field; selecting an AP or a
+         * scan refresh must not move focus back to SSID.
+         */
+        let allowSsidFocus = false;
+        function isSsidInteraction(event) {
+            const target = event.target;
+            return target === ssid || (target.closest && target.closest('label[for="ssid"]'));
+        }
+        ['touchstart', 'mousedown', 'pointerdown'].forEach(eventName => {
+            document.addEventListener(eventName, event => {
+                allowSsidFocus = isSsidInteraction(event);
+                if (allowSsidFocus) {
+                    ssid.removeAttribute('readonly');
+                }
+            }, { capture: true });
+        });
+        ssid.addEventListener('focus', () => {
+            if (!allowSsidFocus) {
+                // Reject auto focus from captive-portal webviews or AP list refreshes.
+                ssid.blur();
+                return;
+            }
+            ssid.removeAttribute('readonly');
+        });
+        ssid.addEventListener('blur', () => {
+            allowSsidFocus = false;
+            ssid.setAttribute('readonly', '');
+        });
+    </script>
+</body>
+</html>

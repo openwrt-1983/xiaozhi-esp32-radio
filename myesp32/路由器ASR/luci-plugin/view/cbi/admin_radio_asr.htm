@@ -1,0 +1,16 @@
+<%# 
+	Copyright 2026 Radio ASR
+	Licensed under CC-BY-SA-3.0 (OpenWrt LuCI style)
+-%>
+<%-
+local cbi = require "luci.cbi"
+local maps = cbi.load("radio_asr")
+local map = maps[1]
+local state = map:parse()
+-%>
+<%= map:render({
+	firstmap = true,
+	readable = true,
+	writable = true,
+	state = state
+}) %>

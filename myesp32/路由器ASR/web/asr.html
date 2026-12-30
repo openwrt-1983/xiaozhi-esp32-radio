@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio ASR 参数设置</title>
+<style>
+  body { background:#1a1a2e; color:#e0e0e0; font-family:system-ui,sans-serif;
+         max-width:640px; margin:0 auto; padding:20px; }
+  h1 { color:#4fc3f7; font-size:20px; }
+  .card { background:#16213e; border-radius:12px; padding:16px; margin:14px 0; }
+  label { display:block; font-weight:bold; margin:14px 0 4px; }
+  .desc { color:#888; font-size:12px; margin-top:2px; }
+  .warn { color:#ff9800; font-size:12px; }
+  input, select { width:100%; padding:10px; border-radius:8px; border:none;
+                  background:#0f3460; color:#fff; box-sizing:border-box; }
+  button { background:#4fc3f7; color:#000; border:none; padding:14px 28px;
+           border-radius:10px; font-size:16px; font-weight:bold; width:100%;
+           margin-top:18px; }
+  .status { margin-top:14px; padding:10px; border-radius:8px; font-weight:bold; }
+  .status.on { background:#1b5e20; color:#a5d6a7; }
+  .status.off { background:#4a148c; color:#ce93d8; }
+  .section-title { color:#4fc3f7; font-size:14px; font-weight:bold;
+                   margin:18px 0 4px; border-bottom:1px solid #333; padding-bottom:4px; }
+</style>
+</head>
+<body>
+<h1>🎙️ Radio ASR 参数设置</h1>
+<p class="desc">whisper.cpp 本地语音识别 · 数据来自 J4125 实测，按自己硬件调</p>
+
+<div class="card">
+  <form id="f">
+    <div class="section-title">⚡ 核心速度参数</div>
+
+    <label>Beam size（束搜索宽度）</label>
+    <input type="number" name="beam" min="1" max="5" value="1">
+    <div class="desc">1 = 贪心解码（实测最快 20.9s，命令场景质量无损）；调大更准更慢</div>
+
+    <label>CPU 线程数</label>
+    <input type="number" name="threads" min="1" max="8" value="2">
+    <div class="warn">实测：2 最快；4 反而慢一倍（41.2s，J4125 多核差）——高配机器可试 4</div>
+
+    <label>音频最长秒数（说话时长限制）</label>
+    <input type="number" name="maxtime" min="0" max="30" value="5">
+    <div class="desc">实测提速关键：21s → 约 12s；0 = 不限制</div>
+
+    <div class="section-title">🎯 识别质量参数</div>
+
+    <label>识别语言</label>
+    <select name="language">
+      <option value="zh">中文</option>
+      <option value="en">英文</option>
+      <option value="auto">自动</option>
+    </select>
+
+    <label>模型路径</label>
+    <input type="text" name="model" value="/opt/asr/ggml-tiny.bin">
+    <div class="desc">base 模型：ggml-base.bin（更准更慢）；medium：J4125 跑不动</div>
+
+    <label>Temperature（采样温度）</label>
+    <input type="number" name="temperature" min="0" max="1" step="0.1" value="0">
+    <div class="desc">0 = 贪心（确定性，推荐命令场景）；调大更多样</div>
+
+    <label>Entropy threshold（终止阈值）</label>
+    <input type="number" name="entropy_thold" min="0" max="10" step="0.1" value="2.4">
+    <div class="desc">调低 = 更早停（短句更快）；调高 = 多识别（长句更全）</div>
+
+    <div class="section-title">📤 输出控制</div>
+
+    <label><input type="checkbox" name="no_timestamps" value="1" checked
+           style="width:auto"> 输出不含时间戳</label>
+    <div class="desc">命令解析不需要时间戳，省输出</div>
+
+    <label><input type="checkbox" name="translate" value="1"
+           style="width:auto"> 识别结果翻译成英文</label>
+
+    <div class="section-title">🔧 服务控制</div>
+
+    <label><input type="checkbox" name="autostart" value="1"
+           style="width:auto"> 开机自启</label>
+
+    <button type="submit">保存参数</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-title">🚀 服务操作</div>
+  <div style="display:flex; gap:10px;">
+    <button type="button" onclick="ctl('start')" style="background:#66bb6a">启动服务</button>
+    <button type="button" onclick="ctl('stop')" style="background:#ef5350; color:#fff">停止服务</button>
+    <button type="button" onclick="ctl('restart')" style="background:#4fc3f7">重启服务</button>
+  </div>
+  <div id="svc-status" style="margin-top:10px; font-size:13px;"></div>
+</div>
+
+<div id="status" class="status off">状态检测中…</div>
+
+<script>
+const $ = n => document.getElementById(n) || document.querySelector(`[name="${n}"]`);
+
+function refresh() {
+  fetch('/asr_status').then(r => r.json()).then(d => {
+    const s = $('status');
+    s.textContent = d.running ? '✅ 服务运行中 · 模型 ' + d.model : '⛔ 服务未运行';
+    s.className = 'status ' + (d.running ? 'on' : 'off');
+    const ss = $('svc-status');
+    if (ss) ss.textContent = '当前状态：' + (d.running ? '运行中' : '未运行');
+  }).catch(() => {});
+}
+refresh();
+setInterval(refresh, 10000);   // 每 10 秒自动刷新状态
+
+// 服务操作（启动/停止/重启）
+function ctl(action) {
+  fetch('/asr_ctl?action=' + action).then(r => r.json()).then(d => {
+    const ss = $('svc-status');
+    ss.textContent = action + ' → ' + (d.running ? '运行中' : '已停止');
+    setTimeout(refresh, 1500);
+  }).catch(() => {
+    $('svc-status').textContent = '操作失败';
+  });
+}
+
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const params = {};
+  for (const [k, v] of fd.entries()) {
+    // checkbox unchecked = 不提交（服务端默认处理）
+    if (v === null) continue;
+    if (k === 'autostart' || k === 'no_timestamps' || k === 'translate')
+      params[k] = v ? '1' : '0';
+    else params[k] = v;
+  }
+  const r = await fetch('/asr_save', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(params)
+  });
+  const out = await r.json();
+  const s = $('status');
+  s.textContent = out.ok ? '✅ 已保存' : '❌ ' + (out.error || '失败');
+  s.className = 'status ' + (out.ok ? 'on' : 'off');
+  setTimeout(refresh, 2000);   // 2 秒后刷新真实状态
+};
+</script>
+</body>
+</html>

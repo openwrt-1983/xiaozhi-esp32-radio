@@ -1,0 +1,75 @@
+# esp32_wroom_32u
+
+ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同无 PSRAM）照搬适配。
+目录及新建文件统一使用小写命名。
+
+## 图片确认
+
+- 模块丝印：`ESP32-WROOM-32U`。
+- 开发板可见：板载天线座（U.FL/IPEX，模块无 PCB 天线）、Micro-USB 接口、EN 与 BOOT 按键、PWR 指示灯及两侧 30 针排针（标准 ESP32 DevKit V1 引脚）。
+- 三张用户照片归档在 `myesp32/参考资料/esp32_wroom_32u/`（图片来源目录）。
+
+## 硬件与接线（默认配置，以 `config.h` 为准）
+
+模块为 classic ESP32（Xtensa LX6 双核 240MHz，520KB SRAM，无 PSRAM，默认按 4MB Flash；
+请用 `esptool flash_id` 实测确认 Flash 容量）。**U 后缀模块没有板载 PCB 天线，必须外接 U.FL 天线再上电。**
+
+外设套用 C3 板方案：INMP441 数字麦 + MAX98357A 功放（共享 BCLK/WS）+ **0.91" SSD1306 OLED（128×32，I2C 地址 0x3C）**，
+沿用小智语音助手 + 网络收音机固件（配网页、电台模块、OLED 防烧屏等全部保留）。
+
+| 信号 | GPIO | 备注 |
+|------|------|------|
+| OLED SDA | GPIO21 | 默认 I2C0，0.91" 128×32 SSD1306 |
+| OLED SCL | GPIO22 | 默认 I2C0 |
+| I2S BCLK / SCK（共享） | GPIO26 | MAX98357A BCLK + INMP441 SCK |
+| I2S LRC / WS（共享） | GPIO25 | MAX98357A LRC + INMP441 WS |
+| MAX98357A DIN（SPK DOUT） | GPIO27 | |
+| INMP441 SD（MIC DIN） | GPIO34 | 仅输入脚 |
+| 板载 LED | GPIO2 | DevKit V1 高电平点亮（与 C3 相反，已在 `single_led.cc` 区分） |
+| BOOT 键 | GPIO0 | 低电平有效 |
+
+保留脚说明：GPIO6~11 接内部 Flash、GPIO1/3 为 UART0 控制台、GPIO12/15 为 strapping 脚，均未占用。
+屏幕已按 0.91" 128×32 配置（`DISPLAY_WIDTH 128` / `DISPLAY_HEIGHT 32` /
+`DISPLAY_COLUMN_OFFSET 0` / 镜像 false,false），走 IDF 通用 SSD1306 初始化与 `SetupUI_128x32()` 布局。
+若改用 0.96" 128×64，只需把 `DISPLAY_HEIGHT` 改为 64；若显示上下/左右颠倒，用配网页「180° 反转」开关或改镜像宏。
+
+## 与 C3 板的关键差异
+
+- target `esp32`（Xtensa，UART0 控制台），不是 `esp32c3`（RISC-V，USB-Serial/JTAG）。
+- **离线唤醒词不可用**：官方 Kconfig 规定 `USE_ESP_WAKE_WORD` 仅支持 C3/C5/C6 或 (ESP32 + PSRAM)；
+  本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。蓝牙默认关闭（与 C3 一致，用热点配网），
+  不额外占用无 PSRAM 的内部堆。
+- 板载 LED 极性相反（高电平点亮），接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
+
+## 构建（独立工程，与其他板型隔离）
+
+板级目录是自包含唯一源：`main/`（含板型专属 `main/boards/aitver/myesp32/esp32_wroom_32u/`）、
+`wifi_config/`、`components/`、`partitions/`、`sdkconfig`、`dependencies.lock.esp32`。
+`build.sh` 会把官方源码复制到 `$OFFICIAL_DIR/.build/esp32_wroom_32u/project/`，再同步本板 `main/`，
+不改官方源码、不读写其他板型目录。可用 `XIAOZHI_OFFICIAL_DIR` 指定官方源码目录。
+
+> **离线组件备份（与 `s3-supermini` / C3 同机制）**：统一放在 `myesp32/组件备份/esp32_wroom_32u/`，
+> 按版型隔离，以板级 `dependencies.lock.esp32` 为唯一权威、按 `.component_hash` 校验。
+> 备份里有且 hash 与锁一致就复制到工程 `managed_components/`；缺或不符则联网下载并按锁校正、
+> 成功后自动回填备份，同时清理工程与备份里白名单外的残留组件。全量编译不清空该备份目录，
+> 因此离线可直接使用，无需每次联网。
+
+```bash
+cd /mnt/sdb1/esp32/ym/xiaozhi-esp32-radio/myesp32/esp32_wroom_32u
+./build.sh                      # 增量编译 + 验证 + 输出 + 分发
+./build_full.sh                 # 全量重编（等价 build.sh clean）
+./build.sh flash /dev/ttyUSB0   # 编译后整片烧录 0x0
+```
+
+- target: esp32，4MB Flash，无 PSRAM，分区表 `partitions/v2/4m-esp32-wroom-32u.csv`
+  （factory 3.4844MB + assets 392K + lfs 72K）
+- 产物输出到本板 `out/4MB/`，文件名带 `wroom32u` 代号和烧录地址；全量包另分发到
+  `/mnt/sdb1/esp32/666` 和 `/mnt/sdc1/xz/xiaozhi-esp32-radio`（目录不可用时告警跳过）。
+- 首次独立工程缺少托管组件时会联网下载并回填到 `myesp32/组件备份/esp32_wroom_32u/`；之后走离线策略。
+
+## 当前状态
+
+板级文件已按 C3 模板建好，屏幕改为 0.91" 128×32 SSD1306，未编译、未实测硬件。待确认：
+Flash 实际容量、麦克风与功放接线、天线连接、屏幕实际镜像方向（如颠倒可用配网页 180° 反转）。
+
+> AI生成

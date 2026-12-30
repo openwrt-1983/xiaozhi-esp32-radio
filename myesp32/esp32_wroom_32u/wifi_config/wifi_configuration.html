@@ -1,0 +1,5589 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Network Configuration</title>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="referrer no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style type="text/css">
+/* ========== Design Tokens ========== */
+:root {
+color-scheme: light dark;
+--accent: #2563eb;
+--accent-hover: #1d4ed8;
+--accent-soft: rgba(37, 99, 235, 0.10);
+--bg-grad-1: #eef2ff;
+--bg-grad-2: #e0f2fe;
+--surface: #ffffff;
+--surface-muted: #f5f7fb;
+--border: #e2e8f0;
+--border-strong: #cbd5e1;
+--text: #0f172a;
+--text-muted: #64748b;
+--danger: #dc2626;
+--success: #15803d;
+--radius: 14px;
+--radius-sm: 10px;
+--shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--accent: #60a5fa;
+--accent-hover: #93c5fd;
+--accent-soft: rgba(96, 165, 250, 0.16);
+--bg-grad-1: #0b1220;
+--bg-grad-2: #111827;
+--surface: #1e293b;
+--surface-muted: #18233a;
+--border: #334155;
+--border-strong: #475569;
+--text: #e2e8f0;
+--text-muted: #94a3b8;
+--danger: #f87171;
+--success: #4ade80;
+--shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+}
+/* ========== Base Styles ========== */
+* { box-sizing: border-box; }
+html {
+min-height: 100%;
+background-color: var(--bg-grad-2);
+}
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+margin: 0;
+padding: 12px 16px 32px;
+padding-top: max(12px, env(safe-area-inset-top));
+padding-right: max(16px, env(safe-area-inset-right));
+padding-bottom: max(32px, env(safe-area-inset-bottom));
+padding-left: max(16px, env(safe-area-inset-left));
+color: var(--text);
+background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+background-color: var(--bg-grad-2);
+background-attachment: fixed;
+-webkit-font-smoothing: antialiased;
+min-height: 100vh;
+min-height: 100dvh;
+}
+.page {
+max-width: 640px;
+margin: 0 auto;
+}
+/* ========== Header ========== */
+.app-header {
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 0 4px 10px;
+}
+.app-header .logo {
+width: 32px;
+height: 32px;
+flex: none;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 9px;
+background: var(--accent);
+color: #fff;
+box-shadow: var(--shadow);
+}
+.app-header .logo svg { width: 19px; height: 19px; }
+/* ========== Card ========== */
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+box-shadow: var(--shadow);
+overflow: hidden;
+}
+h3 {
+font-size: 14px;
+font-weight: 600;
+letter-spacing: 0.02em;
+text-transform: uppercase;
+color: var(--text-muted);
+margin: 0 0 12px;
+}
+/* ========== Form Elements ========== */
+label {
+display: block;
+margin-bottom: 6px;
+font-size: 13px;
+font-weight: 500;
+color: var(--text-muted);
+}
+input[type="text"],
+input[type="url"],
+input[type="number"],
+input[type="password"],
+select {
+width: 100%;
+padding: 11px 12px;
+font-size: 15px;
+color: var(--text);
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+outline: none;
+transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+-webkit-appearance: none;
+appearance: none;
+}
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+select:focus {
+border-color: var(--accent);
+background: var(--surface);
+box-shadow: 0 0 0 3px var(--accent-soft);
+}
+select {
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+background-repeat: no-repeat;
+background-position: right 12px center;
+padding-right: 36px;
+cursor: pointer;
+}
+form p { margin: 0 0 16px; }
+input[type="submit"] {
+width: 100%;
+background: var(--accent);
+color: #fff;
+border: none;
+border-radius: var(--radius-sm);
+padding: 13px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: background 0.15s, transform 0.05s;
+}
+input[type="submit"]:hover { background: var(--accent-hover); }
+input[type="submit"]:active { transform: translateY(1px); }
+input[type="submit"]:disabled {
+background: var(--border-strong);
+cursor: not-allowed;
+}
+.error {
+color: var(--danger);
+font-size: 13px;
+text-align: center;
+margin: 0 0 12px;
+}
+.error:empty {
+display: none;
+}
+/* ========== Language Switcher ========== */
+.language-switch {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-inline-start: auto;
+}
+.language-switch svg {
+width: 18px;
+height: 18px;
+color: var(--text-muted);
+flex: none;
+}
+.language-switch select {
+width: auto;
+padding: 7px 30px 7px 10px;
+font-size: 13px;
+background-position: right 8px center;
+}
+[dir="rtl"] select { background-position: left 12px center; padding-left: 36px; padding-right: 12px; }
+[dir="rtl"] .language-switch select { background-position: left 8px center; padding: 7px 10px 7px 30px; }
+/* ========== Tab Styles ========== */
+.tabs {
+display: flex;
+gap: 6px;
+padding: 6px;
+margin: 0;
+background: var(--surface-muted);
+border-bottom: 1px solid var(--border);
+}
+.tab {
+flex: 1;
+padding: 10px 14px;
+cursor: pointer;
+text-align: center;
+font-size: 14px;
+font-weight: 600;
+color: var(--text-muted);
+border: none;
+border-radius: 9px;
+background: transparent;
+transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+background: var(--surface);
+color: var(--accent);
+box-shadow: var(--shadow);
+}
+.tab-content {
+display: none;
+padding: 20px;
+background: var(--surface);
+}
+.tab-content.active {
+display: block;
+}
+#saved_list_container { margin-bottom: 24px; }
+/* ========== Saved Wi-Fi List ========== */
+#saved_list {
+list-style: none;
+margin: 0;
+padding: 0;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+#saved_list li {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 5px 12px;
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+font-size: 13px;
+}
+#saved_list li > span:first-child {
+font-weight: 500;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+#saved_list li button {
+border: none;
+background: transparent;
+cursor: pointer;
+font-size: 14px;
+line-height: 1;
+padding: 5px;
+border-radius: 8px;
+transition: background 0.15s;
+}
+#saved_list li button:hover { background: var(--accent-soft); }
+#saved_list li .move-btn { font-size: 12px; padding: 2px 6px; }
+#saved_list li .move-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+#saved_list li button:disabled { opacity: 0.4; cursor: not-allowed; }
+#saved_list li .saved-actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+#saved_list li .saved-priority {
+display: inline-block;
+margin-left: 6px;
+padding: 1px 6px;
+font-size: 11px;
+line-height: 1.4;
+color: var(--accent);
+background: var(--accent-soft);
+border-radius: 999px;
+vertical-align: middle;
+}
+/* ========== AP List Styles ========== */
+#ap_list {
+margin: 16px 0 0;
+padding: 16px 0 0;
+border-top: 1px solid var(--border);
+}
+#ap_list > p:first-child {
+font-size: 13px;
+color: var(--text-muted);
+margin: 0 0 4px;
+}
+#ap_list .scanning {
+display: flex;
+align-items: center;
+gap: 8px;
+font-style: normal;
+color: var(--text-muted);
+font-size: 13px;
+}
+#ap_list .scanning::before {
+content: "";
+width: 14px;
+height: 14px;
+border: 2px solid var(--border-strong);
+border-top-color: var(--accent);
+border-radius: 50%;
+animation: spin 0.8s linear infinite;
+}
+#ap_list a {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-top: 6px;
+padding: 7px 12px;
+color: var(--text);
+text-decoration: none;
+font-size: 13px;
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+transition: border-color 0.15s, background 0.15s;
+}
+#ap_list a:hover {
+border-color: var(--accent);
+background: var(--accent-soft);
+text-decoration: none;
+}
+.ap-name {
+min-width: 0;
+flex: 1;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.ap-details { display: flex; align-items: center; gap: 10px; flex: none; }
+.signal-bars {
+direction: ltr;
+display: inline-flex;
+align-items: flex-end;
+gap: 2px;
+height: 14px;
+color: var(--text-muted);
+}
+.signal-bars span { width: 4px; background: currentColor; opacity: 0.25; border-radius: 1px; }
+.signal-bars span:nth-child(1) { height: 5px; }
+.signal-bars span:nth-child(2) { height: 9px; }
+.signal-bars span:nth-child(3) { height: 14px; }
+.signal-bars span.active { opacity: 1; }
+#advanced-tab { padding-block: 0; }
+.advanced-group + .advanced-group { border-block-start: 1px solid var(--border); }
+.advanced-summary {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 14px;
+min-height: 64px;
+padding: 14px 2px;
+color: var(--text);
+font-size: 18px;
+font-weight: 650;
+line-height: 1.3;
+list-style: none;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.advanced-summary::-webkit-details-marker { display: none; }
+.advanced-summary::after {
+content: "";
+flex: none;
+width: 9px;
+height: 9px;
+margin-inline-end: 5px;
+border: solid var(--text-muted);
+border-width: 0 2px 2px 0;
+transform: rotate(-45deg);
+}
+[dir="rtl"] .advanced-summary::after { transform: rotate(135deg); }
+.advanced-group[open] > .advanced-summary::after {
+border-color: var(--accent);
+transform: rotate(45deg);
+}
+.advanced-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.advanced-group-body { padding: 0 2px 20px; }
+.advanced-group-body > .advanced-help { margin: 0 0 18px; }
+.advanced-field {
+min-width: 0;
+margin: 0;
+padding: 0;
+border: 0;
+}
+.advanced-field + .advanced-field { margin-block-start: 16px; }
+.advanced-field > label, .advanced-field > legend {
+margin: 0 0 7px;
+padding: 0;
+color: var(--text);
+font-size: 14px;
+font-weight: 550;
+}
+.advanced-field .advanced-control {
+display: block;
+width: 100%;
+min-height: 44px;
+padding: 10px 12px;
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+background-color: var(--surface-muted);
+color: var(--text);
+font: inherit;
+font-size: 16px;
+line-height: 22px;
+outline: none;
+-webkit-appearance: none;
+appearance: none;
+}
+.advanced-field select.advanced-control { padding-inline-end: 36px; }
+.advanced-field .advanced-control:focus {
+border-color: var(--accent);
+background-color: var(--surface);
+box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.advanced-control[type="number"] { -moz-appearance: textfield; }
+.advanced-control[type="number"]::-webkit-inner-spin-button,
+.advanced-control[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+textarea.advanced-control { resize: vertical; }
+textarea.advanced-control[readonly] {
+font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+font-size: 16px;
+line-height: 1.4;
+overflow-wrap: anywhere;
+}
+.advanced-switch-row:not([hidden]) {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+min-height: 44px;
+gap: 0 14px;
+}
+.advanced-switch-row > label { margin: 0; padding-block: 10px; cursor: pointer; }
+.advanced-switch-row > small { grid-column: 1 / -1; }
+.advanced-field input.advanced-switch {
+position: relative;
+width: 44px;
+height: 26px;
+padding: 0;
+margin: 0;
+border: 1px solid var(--border-strong);
+border-radius: 999px;
+background: var(--border-strong);
+-webkit-appearance: none;
+appearance: none;
+cursor: pointer;
+}
+.advanced-switch::before {
+content: "";
+position: absolute;
+top: 3px;
+inset-inline-start: 3px;
+width: 18px;
+height: 18px;
+border-radius: 50%;
+background: #fff;
+}
+.advanced-field input.advanced-switch:checked { border-color: var(--accent); background: var(--accent); }
+.advanced-switch:checked::before { inset-inline-start: 21px; }
+.advanced-switch:focus-visible, .advanced-copy:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 3px;
+}
+.advanced-choice { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.advanced-help {
+display: block;
+margin: 6px 0 0;
+color: var(--text-muted);
+font-size: 13px;
+line-height: 1.45;
+}
+.advanced-field-error, .advanced-feedback {
+margin-block-start: 6px;
+color: var(--danger);
+font-size: 13px;
+line-height: 1.4;
+}
+.advanced-field-error { display: block; }
+.advanced-feedback[data-saved] { color: var(--success); }
+.advanced-feedback:empty, .advanced-field-error:empty { display: none; }
+.advanced-field [aria-invalid="true"] { border-color: var(--danger); }
+.advanced-copy {
+min-height: 36px;
+margin-block-start: 8px;
+padding: 6px 12px;
+border: 1px solid var(--border);
+border-radius: 8px;
+background: var(--surface);
+color: var(--text);
+font: inherit;
+font-size: 13px;
+cursor: pointer;
+}
+.advanced-copy:disabled { color: var(--text-muted); cursor: default; }
+.advanced-footer {
+display: flex;
+align-items: center;
+justify-content: flex-end;
+flex-wrap: wrap;
+gap: 8px 12px;
+padding: 14px 2px;
+border-block-start: 1px solid var(--border);
+}
+.advanced-footer .advanced-feedback { margin: 0; margin-inline-end: auto; }
+.advanced-footer input[type="submit"] {
+width: auto;
+min-width: 96px;
+min-height: 42px;
+padding: 8px 18px;
+}
+.advanced-footer input[type="submit"]:disabled {
+border: 1px solid var(--border);
+background: var(--surface-muted);
+color: var(--text-muted);
+}
+.center { text-align: center; margin: 14px 0; }
+.center a { color: var(--accent); text-decoration: none; font-size: 13px; }
+.config-section { margin-top: 22px; }
+.config-note {
+color: var(--text-muted);
+font-size: 12px;
+margin: 0 0 10px;
+}
+.config-actions {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.config-actions button {
+padding: 9px 14px;
+font-size: 13px;
+font-weight: 600;
+color: #fff;
+background: var(--accent);
+border: none;
+border-radius: var(--radius-sm);
+cursor: pointer;
+}
+.config-actions button:hover { background: var(--accent-hover); }
+.config-actions input[type="file"] {
+flex: 1;
+min-width: 160px;
+font-size: 12px;
+}
+.config-preview {
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+padding: 14px 16px;
+font-size: 18px;
+line-height: 1.6;
+font-family: ui-monospace, SFMono-Regular, Consolas, "Microsoft YaHei", monospace;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+max-height: 340px;
+overflow: auto;
+margin: 12px 0 0;
+color: var(--text);
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+}
+.config-feedback {
+color: var(--success);
+font-size: 14px;
+line-height: 1.5;
+margin: 10px 0 0;
+}
+/* ========== Scan Controls ========== */
+.scan-controls {
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 14px 0 0;
+}
+.scan-controls label {
+margin: 0;
+font-size: 13px;
+cursor: pointer;
+}
+.scan-controls button {
+margin-left: auto;
+padding: 8px 18px;
+font-size: 14px;
+font-weight: 600;
+color: #fff;
+background: var(--accent);
+border: none;
+border-radius: var(--radius-sm);
+cursor: pointer;
+transition: background 0.15s, transform 0.05s;
+}
+.scan-controls button:hover { background: var(--accent-hover); }
+.scan-controls button:active { transform: translateY(1px); }
+.scan-controls button:disabled {
+background: var(--border-strong);
+cursor: not-allowed;
+}
+/* ========== Network Radio Tab ========== */
+.now-playing {
+background: var(--accent-soft);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+padding: 12px 14px;
+margin-bottom: 14px;
+}
+.now-playing-name {
+font-size: 15px;
+font-weight: 600;
+color: var(--text);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.now-playing-meta {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-top: 8px;
+font-size: 12px;
+color: var(--text-muted);
+}
+.now-playing-meta .np-sep { opacity: 0.6; }
+.now-playing-meta span { white-space: nowrap; }
+.now-playing-url {
+margin-top: 8px;
+font-size: 11px;
+color: var(--text-muted);
+word-break: break-all;
+overflow-wrap: anywhere;
+}
+.now-playing-meta input[type="range"] {
+flex: 1;
+min-width: 0;
+accent-color: var(--accent);
+}
+#np-vol-num { width: 48px; text-align: right; white-space: nowrap; }
+.brightness-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.brightness-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+#screen-brightness-num { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+#mic-gain-num { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+#led-brightness-num { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+#screen-off-min-num { width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+.flip-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.flip-switch input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.mode-switch { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2, rgba(127,127,127,0.06)); }
+.mode-switch h4 { margin: 0 0 6px; font-size: 15px; }
+.mode-options { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+.mode-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 600; }
+.mode-option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.live-val { margin-left: auto; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.debug-live-grid { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px -2px 0; font-size: 13px; line-height: 1.5; }
+.debug-live-grid > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--border); }
+.debug-live-grid strong { font-weight: 600; text-align: right; word-break: break-all; }
+.debug-log-link { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
+.debug-log-link:hover { filter: brightness(1.08); }
+.radio-search input {
+width: 100%;
+padding: 10px 12px;
+font-size: 14px;
+color: var(--text);
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+outline: none;
+}
+.radio-search input:focus {
+border-color: var(--accent);
+background: var(--surface);
+box-shadow: 0 0 0 3px var(--accent-soft);
+}
+/* ========== Collapsible Section Head (unified 17px bold) ========== */
+.radio-collapse-head {
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+cursor: pointer;
+user-select: none;
+text-align: center;
+font-size: 17px;
+font-weight: 700;
+margin: 18px 0 8px;
+}
+.radio-collapse-head.big {
+margin-top: 22px;
+padding-top: 14px;
+border-top: 1px solid var(--border);
+}
+.radio-collapse-arrow {
+position: absolute;
+right: 0;
+font-size: 13px;
+color: var(--text-muted);
+transition: transform 0.2s;
+}
+.radio-collapse-head.open .radio-collapse-arrow { transform: rotate(90deg); }
+.radio-collapse-body { display: none; }
+.radio-collapse-body.open { display: block; }
+.radio-collapse-body.radio-box {
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+background: var(--surface-muted);
+padding: 10px 12px 12px;
+}
+/* ========== Big Category Boxes (one category one box, one-character gap) ========== */
+.radio-cat {
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+background: var(--surface);
+padding: 12px 14px 14px;
+margin-bottom: 18px;   /* one Chinese character height between boxes */
+}
+.radio-cat.radio-big {
+border-width: 2px;
+background: var(--accent-soft);
+}
+.radio-cat:last-of-type { margin-bottom: 0; }
+.radio-cat-title {
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
+text-align: center;
+letter-spacing: 1px;
+padding-bottom: 10px;
+margin-bottom: 12px;
+border-bottom: 1px solid var(--border);
+}
+.radio-cat-title.radio-toggle {
+font-size: 17px;
+cursor: pointer;
+user-select: none;
+position: relative;
+}
+.radio-cat-title.radio-toggle .radio-collapse-arrow {
+position: absolute;
+right: 0;
+font-size: 13px;
+color: var(--text-muted);
+transition: transform 0.2s;
+}
+.radio-cat-title.radio-toggle.open .radio-collapse-arrow { transform: rotate(90deg); }
+.radio-list li.radio-row {
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.radio-list .rl-act {
+flex: none;
+width: 44px;
+height: 30px;
+border: 1px solid var(--border);
+border-radius: 8px;
+background: var(--surface);
+color: var(--text);
+font-size: 12px;
+cursor: pointer;
+transition: background 0.15s, border-color 0.15s;
+}
+.radio-list .rl-act:hover {
+background: var(--accent-soft);
+border-color: var(--accent);
+}
+.radio-list .rl-del:hover {
+background: var(--danger-soft);
+border-color: var(--danger);
+color: var(--danger);
+}
+.radio-list .rl-play {
+flex: none;
+width: 44px;
+height: 30px;
+border: none;
+border-radius: 8px;
+background: var(--accent);
+color: #fff;
+font-size: 12px;
+cursor: pointer;
+}
+.radio-list .rl-play:hover { background: var(--accent-hover); }
+.radio-list .rl-play.playing { background: var(--success); }
+.radio-edit-row {
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding: 10px 12px;
+margin-bottom: 6px;
+background: var(--accent-soft);
+border: 1px solid var(--accent);
+border-radius: var(--radius-sm);
+}
+.radio-edit-row input {
+width: 100%;
+padding: 8px 10px;
+font-size: 13px;
+color: var(--text);
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+outline: none;
+}
+.radio-edit-row .edit-actions {
+display: flex;
+gap: 8px;
+}
+.radio-edit-row .edit-actions button {
+flex: 1;
+height: 32px;
+border-radius: 8px;
+font-size: 13px;
+cursor: pointer;
+}
+.radio-edit-row .edit-save {
+background: var(--accent);
+border: none;
+color: #fff;
+}
+.radio-edit-row .edit-cancel {
+background: var(--surface);
+border: 1px solid var(--border);
+color: var(--text);
+}
+.radio-edit-hint {
+color: var(--text-muted);
+font-size: 12px;
+margin: 0 0 8px;
+}
+#edit-stations-text {
+width: 100%;
+box-sizing: border-box;
+padding: 10px 12px;
+font-size: 13px;
+font-family: monospace;
+color: var(--text);
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+outline: none;
+resize: vertical;
+min-height: 120px;
+}
+#edit-stations-text:focus {
+border-color: var(--accent);
+box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.radio-edit-actions {
+margin-top: 10px;
+}
+.radio-edit-actions button {
+width: 100%;
+height: 38px;
+border: none;
+border-radius: var(--radius-sm);
+background: var(--accent);
+color: #fff;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+}
+.radio-edit-actions button:hover { background: var(--accent-hover); }
+.radio-empty {
+color: var(--text-muted);
+font-size: 12px;
+margin: 8px 0 0;
+}
+.fav-count {
+display: block;
+margin-top: 10px;
+font-size: 15px;
+font-weight: 700;
+color: var(--accent);
+text-align: center;
+}
+/* ========== Mobile Portrait Adaptation (≤400px) ========== */
+@media (max-width: 400px) {
+.page { max-width: 100%; }
+.portal-footer { max-width: 100%; }
+/* Five control buttons tighten up on narrow screens */
+.radio-controls { gap: 6px; }
+.radio-controls .rc-btn { height: 38px; font-size: 14px; }
+/* Station row buttons slightly narrower, name gets more room */
+.radio-list li.radio-row { gap: 4px; padding: 9px 10px; }
+.radio-list .rl-act,
+.radio-list .rl-play { width: 40px; height: 28px; font-size: 11px; }
+/* Status table: label column narrows, values get more room */
+.status-table th { width: 32%; padding: 10px 8px 10px 0; }
+.status-table td { padding: 10px 0; }
+/* Search row: button text shortens */
+.radio-search button { padding: 10px 12px; }
+/* Tab row fits five tabs */
+.tabs { gap: 2px; }
+.tab { padding: 8px 6px; font-size: 12px; }
+}
+.radio-list {
+list-style: none;
+margin: 14px 0 0;
+padding: 0;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.radio-list li {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 12px;
+background: var(--surface-muted);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+}
+.radio-list li.playing {
+border-color: var(--accent);
+background: var(--accent-soft);
+}
+.radio-list .rl-name {
+flex: 1;
+min-width: 0;
+font-size: 14px;
+font-weight: 500;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.radio-list .rl-name.rl-copyable {
+cursor: pointer;
+}
+.radio-list .rl-name.rl-copyable:hover {
+color: var(--accent);
+}
+.radio-list .rl-tag {
+font-size: 11px;
+color: var(--text-muted);
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 2px 7px;
+flex: none;
+}
+.radio-list .rl-play {
+flex: none;
+width: 40px;
+height: 32px;
+border: none;
+border-radius: 8px;
+background: var(--accent);
+color: #fff;
+font-size: 13px;
+cursor: pointer;
+transition: background 0.15s;
+}
+.radio-list .rl-play:hover { background: var(--accent-hover); }
+.radio-list .rl-play.playing { background: var(--success); }
+.radio-list .rl-fav {
+flex: none;
+width: 32px;
+height: 32px;
+border: 1px solid var(--border);
+border-radius: 8px;
+background: var(--surface);
+color: var(--text);
+font-size: 14px;
+cursor: pointer;
+transition: background 0.15s, border-color 0.15s;
+}
+.radio-list .rl-fav:hover {
+background: var(--accent-soft);
+border-color: var(--accent);
+}
+.radio-list .rl-fav:disabled {
+color: var(--accent);
+border-color: var(--accent);
+cursor: default;
+}
+.radio-search-label {
+margin: 0 0 18px;   /* pull back from the search box by one character */
+font-size: 17px;
+font-weight: 700;
+color: var(--text);
+text-align: center;
+}
+.radio-search {
+display: flex;
+gap: 8px;
+margin-bottom: 6px;
+}
+.radio-search input { flex: 1; }
+.radio-search button {
+flex: none;
+padding: 10px 16px;
+font-size: 14px;
+font-weight: 600;
+color: #fff;
+background: var(--accent);
+border: none;
+border-radius: var(--radius-sm);
+cursor: pointer;
+}
+.radio-search button:hover { background: var(--accent-hover); }
+.radio-search button:disabled { background: var(--border-strong); cursor: not-allowed; }
+.radio-search-status {
+color: var(--text-muted);
+font-size: 12px;
+margin: 0 0 10px;
+}
+.radio-controls {
+display: flex;
+gap: 8px;
+margin-top: 16px;
+}
+.radio-controls .rc-btn {
+flex: 1;
+height: 42px;
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+background: var(--surface);
+color: var(--text);
+font-size: 16px;
+cursor: pointer;
+transition: background 0.15s, border-color 0.15s;
+}
+.radio-controls .rc-btn:hover {
+background: var(--accent-soft);
+border-color: var(--accent);
+}
+.radio-controls .rc-btn.active {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+font-weight: 700;
+}
+.radio-note {
+color: var(--text-muted);
+font-size: 12px;
+margin: 12px 0 0;
+}
+/* ========== Portal Footer (reference: ats-mini-cn-net pageEnd) ========== */
+.portal-footer {
+max-width: 640px;
+margin: 16px auto 0;
+padding: 12px 16px 0;
+text-align: center;
+color: var(--text);
+font-size: 15px;
+font-weight: 600;
+line-height: 1.9;
+border-top: 1px solid var(--border);
+}
+.portal-footer strong { color: var(--text); font-weight: 700; }
+.status-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 14px;
+}
+.status-table th {
+text-align: left;
+color: var(--text-muted);
+font-weight: 500;
+padding: 11px 12px 11px 0;
+width: 40%;
+border-bottom: 1px solid var(--border);
+white-space: nowrap;
+}
+.status-table td {
+padding: 11px 0;
+color: var(--text);
+border-bottom: 1px solid var(--border);
+}
+.status-table tr:last-child th,
+.status-table tr:last-child td { border-bottom: none; }
+input[type="checkbox"] {
+width: 20px;
+height: 20px;
+accent-color: var(--accent);
+cursor: pointer;
+flex: none;
+}
+/* ========== Loading Spinner Styles ========== */
+.loading-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.55);
+backdrop-filter: blur(2px);
+z-index: 2000;
+justify-content: center;
+align-items: center;
+}
+.loading-overlay.show { display: flex; }
+.loading-spinner {
+width: 56px;
+height: 56px;
+border: 5px solid rgba(255, 255, 255, 0.25);
+border-top-color: #ffffff;
+border-radius: 50%;
+animation: spin 1s linear infinite;
+}
+.loading-content {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 18px;
+}
+.loading-text {
+color: #fff;
+font-size: 16px;
+font-weight: 600;
+}
+@keyframes spin {
+to { transform: rotate(360deg); }
+}
+/* ========== Mobile / APK compact layout (xg120) ========== */
+body.android-app .app-header { display: none; }
+@media (max-width: 640px) {
+    body { padding: 8px 10px max(20px, env(safe-area-inset-bottom)); }
+    .tab-content { padding: 12px; }
+    .mode-switch { padding: 10px 12px; margin-bottom: 12px; }
+    .mode-switch h4 { font-size: 14px; }
+    .mode-options { gap: 16px; }
+    .mode-option { font-size: 14px; }
+    .radio-cat { padding: 10px 12px 12px; margin-bottom: 12px; }
+    .radio-cat-title { padding-bottom: 8px; margin-bottom: 10px; }
+    .radio-cat-title.radio-toggle { font-size: 15px; }
+    .radio-search-label { font-size: 14px; margin-bottom: 8px; }
+    .radio-search { gap: 6px; }
+    .radio-search input { min-width: 0; padding: 10px; font-size: 16px; }
+    .radio-search button { min-height: 42px; padding: 10px 14px; font-size: 14px; }
+    .radio-search-status { font-size: 11px; line-height: 1.45; margin-bottom: 6px; }
+    .radio-collapse-head { font-size: 15px; margin: 12px 0 6px; min-height: 34px; }
+    .radio-collapse-body.radio-box { padding: 6px 8px 8px; }
+    .radio-list li.radio-row { min-height: 44px; padding: 8px; gap: 6px; flex-wrap: wrap; }
+    .radio-list .rl-act, .radio-list .rl-play, .radio-list .rl-fav { width: 40px; height: 36px; font-size: 12px; }
+    /* xg121：台名独占一行并完整换行，按钮移到下一行，不再挤占名称宽度。 */
+    .radio-list .rl-name {
+        flex: 0 0 100%;
+        width: 100%;
+        font-size: 15px;
+        line-height: 1.4;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    .radio-list .rl-tag { font-size: 10px; padding: 2px 5px; }
+    .config-note { font-size: 12px; line-height: 1.5; }
+}
+body.android-app .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+</style>
+</head>
+<body>
+<script>
+if (new URLSearchParams(location.search).get('app') === '1') document.body.classList.add('android-app');
+</script>
+<div class="loading-overlay" id="loadingOverlay">
+<div class="loading-content">
+<div class="loading-spinner"></div>
+<div class="loading-text" data-lang="connecting">Connecting...</div>
+</div>
+</div>
+<div class="page">
+<header class="app-header">
+<span class="logo" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+<path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+<path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+<line x1="12" y1="20" x2="12.01" y2="20"/>
+</svg>
+</span>
+<div class="language-switch">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="10"/>
+<line x1="2" y1="12" x2="22" y2="12"/>
+<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+</svg>
+<select id="language" onchange="changeLanguage()">
+<option value="ar-SA">العربية</option>
+<option value="bg-BG">Български</option>
+<option value="ca-ES">Català</option>
+<option value="cs-CZ">Čeština</option>
+<option value="da-DK">Dansk</option>
+<option value="de-DE">Deutsch</option>
+<option value="el-GR">Ελληνικά</option>
+<option value="en-US">English</option>
+<option value="es-ES">Español</option>
+<option value="fa-IR">فارسی</option>
+<option value="fi-FI">Suomi</option>
+<option value="fil-PH">Filipino</option>
+<option value="fr-FR">Français</option>
+<option value="he-IL">עברית</option>
+<option value="hi-IN">हिन्दी</option>
+<option value="hr-HR">Hrvatski</option>
+<option value="hu-HU">Magyar</option>
+<option value="id-ID">Bahasa Indonesia</option>
+<option value="it-IT">Italiano</option>
+<option value="ja-JP">日本語</option>
+<option value="ko-KR">한국어</option>
+<option value="ms-MY">Bahasa Melayu</option>
+<option value="nb-NO">Norsk</option>
+<option value="nl-NL">Nederlands</option>
+<option value="pl-PL">Polski</option>
+<option value="pt-PT">Português</option>
+<option value="ro-RO">Română</option>
+<option value="ru-RU">Русский</option>
+<option value="sk-SK">Slovenčina</option>
+<option value="sl-SI">Slovenščina</option>
+<option value="sr-RS">Српски</option>
+<option value="sv-SE">Svenska</option>
+<option value="th-TH">ไทย</option>
+<option value="tr-TR">Türkçe</option>
+<option value="uk-UA">Українська</option>
+<option value="vi-VN">Tiếng Việt</option>
+<option value="zh-CN">简体中文</option>
+<option value="zh-TW">繁體中文</option>
+</select>
+</div>
+</header>
+<div class="card">
+<div class="tabs">
+<div class="tab active" onclick="switchTab('status')" data-lang="status_tab">状态</div>
+<div class="tab" onclick="switchTab('radio')" data-lang="radio_tab">网络播放</div>
+<div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">高级</div>
+<div class="tab" onclick="switchTab('wifi')" data-lang="wifi_tab">WiFi</div>
+<div class="tab" onclick="switchTab('debug')" data-lang="debug_tab">调试</div>
+</div>
+<div id="status-tab" class="tab-content active">
+<h3 data-lang="status_title">设备状态</h3>
+            <table class="status-table">
+<tr><th data-lang="st_ip">IP 地址</th><td id="st-ip">—</td></tr>
+<tr><th data-lang="st_mac">MAC 地址</th><td id="st-mac">—</td></tr>
+<tr><th data-lang="st_version">固件版本</th><td id="st-version">—</td></tr>
+<tr><th data-lang="st_time">日期时间</th><td id="st-time">—</td></tr>
+<tr><th data-lang="st_uptime">运行时间</th><td id="st-uptime">—</td></tr>
+<tr><th data-lang="st_ssid">当前网络</th><td id="st-ssid">—</td></tr>
+<tr><th data-lang="st_rssi">Wi-Fi 信号</th><td id="st-rssi">—</td></tr>
+<tr><th data-lang="st_battery">电池电压</th><td id="st-battery">—</td></tr>
+<tr><th data-lang="st_playing">播放状态</th><td id="st-playing">—</td></tr>
+</table>
+<p class="center"><a href="/screenshot.jpg" data-lang="screenshot_dl">下载屏幕截图</a></p>
+<div class="section config-section">
+<h3 data-lang="config_title">配置文件（xiaozhi-esp32-radio.txt）</h3>
+<p class="config-note" data-lang="config_note">导出：WiFi（含密码）+ 显示屏/LED 亮度 + 反转 + 熄屏保持唤醒 + 息屏时间 + 麦克风灵敏度 + 重采样 + 高级设置 + 电台/播客/收藏 + 音量。可自行编辑后导入恢复。</p>
+<div class="config-actions">
+<button type="button" id="config-export" data-lang="config_export">导出配置文件</button>
+<input type="file" id="config-import-file" accept=".txt,.TXT">
+<button type="button" id="config-import-btn" data-lang="config_import_btn">导入配置文件</button>
+</div>
+<pre id="config-preview" class="config-preview" hidden></pre>
+<p class="config-feedback" id="config-feedback" data-lang="config_ready"></p>
+</div>
+</div>
+<div id="radio-tab" class="tab-content">
+<div class="mode-switch">
+<h4 data-lang="mode_title">运行模式</h4>
+<p class="config-note" data-lang="mode_note">切换立即生效（仅本次运行，不写入导出的配置文件）；每次开机默认回到小智。选择「网络播放」后小智语音后台会全部停止（唤醒词、对话、服务器连接），资源让给网络播放。</p>
+<div class="mode-options" role="radiogroup">
+<label class="mode-option"><input type="radio" name="device-mode" id="mode-xiaozhi" value="0" checked onchange="setDeviceMode(0)"><span data-lang="mode_xiaozhi">小智</span></label>
+<label class="mode-option"><input type="radio" name="device-mode" id="mode-radio" value="1" onchange="setDeviceMode(1)"><span data-lang="mode_radio">网络播放</span></label>
+</div>
+</div>
+<h3 data-lang="radio_title">网络播放</h3>
+<div class="radio-cat">
+<div class="radio-cat-title" data-lang="cat_playing">正在播放</div>
+<div class="now-playing">
+<div class="now-playing-name" id="np-name" data-lang="np_idle">未在播放</div>
+<div class="now-playing-meta">
+<span id="np-state" data-lang="np_state_idle">空闲</span>
+</div>
+<div class="now-playing-meta">
+<span data-lang="np_bitrate">码率</span> <span id="np-bitrate">—</span>
+<span class="np-sep">ﾷ</span>
+<span data-lang="np_codec">编码</span> <span id="np-codec">—</span>
+<span class="np-sep">·</span>
+<span data-lang="np_signal">信号</span> <span id="np-signal">—</span>
+<span class="np-sep">ﾷ</span>
+<span data-lang="np_vol">音量</span> <span id="np-vol-text">60 dB</span>
+</div>
+<div class="now-playing-meta">
+<label data-lang="np_vol">音量</label>
+<input type="range" id="np-vol" min="0" max="100" value="60" data-lang-value="np_vol_value">
+<span id="np-vol-num">60 dB</span>
+</div>
+<div class="now-playing-url" id="np-url" data-lang="np_url_label">当前播放的连接：—</div>
+</div>
+<div class="radio-controls">
+<button type="button" class="rc-btn" data-action="prev" onclick="radioControl('prev')" data-lang="prev" aria-label="Previous">⏮</button>
+<button type="button" class="rc-btn" data-action="play" onclick="radioControl('play')" data-lang="play" aria-label="Play">▶</button>
+<button type="button" class="rc-btn" data-action="pause" onclick="radioControl('pause')" data-lang="pause" aria-label="Pause">⏸</button>
+<button type="button" class="rc-btn" data-action="stop" onclick="radioControl('stop')" data-lang="stop" aria-label="Stop">⏹</button>
+<button type="button" class="rc-btn" data-action="next" onclick="radioControl('next')" data-lang="next" aria-label="Next">⏭</button>
+</div>
+</div>
+<div class="radio-cat radio-big">
+<div class="radio-cat-title" data-lang="test_stream">临时测试流媒体</div>
+<p class="config-note" data-lang="test_stream_note">粘贴电台连接（URL）或「台名,连接」格式，自动分离台名和地址；点击播放即推送给设备。</p>
+<div class="radio-search">
+<input type="text" id="test-stream-input" value="http://ngcdn001.cnr.cn/live/zgzs/index.m3u8" data-lang="test_stream_ph" placeholder="粘贴连接 或 台名,连接">
+<button type="button" id="test-stream-btn" onclick="playTestStream()" data-lang="play">播放</button>
+</div>
+<p class="radio-search-status" id="test-stream-status" data-lang="test_stream_hint">粘贴电台地址后点击播放</p>
+</div>
+<div class="radio-cat radio-big">
+<div class="radio-cat-title" data-lang="cat_netradio">网络电台</div>
+<div class="radio-cat">
+<div class="radio-cat-title" data-lang="cat_search">搜索电台</div>
+<p class="radio-search-label" data-lang="search_source">搜索 · radio-browser.info 全球电台目录</p>
+<div class="radio-search">
+<input type="text" id="radio-search" data-lang="radio_search_ph" placeholder="搜索电台">
+<button type="button" id="radio-search-btn" onclick="searchStations()" data-lang="search">搜索</button>
+</div>
+<p class="radio-search-status" id="radio-search-status" data-lang="radio_search_hint">输入关键字，从全球电台目录搜索（多镜像自动回退）</p>
+<h3 class="radio-collapse-head" id="search-results-head" onclick="toggleSearchResults()">
+<span data-lang="search_results">搜索结果</span>
+<span class="radio-collapse-arrow" id="search-results-arrow">▸</span>
+</h3>
+<div id="search-results-body" class="radio-collapse-body">
+<ul id="radio-search-results" class="radio-list"></ul>
+</div>
+<p class="radio-search-label" data-lang="qtfm_source">搜索 · 蜻蜓FM</p>
+<div class="radio-search">
+<input type="text" id="qtfm-search" data-lang="qtfm_search_ph" placeholder="搜索蜻蜓FM电台">
+<button type="button" id="qtfm-search-btn" onclick="searchQtfm()" data-lang="search">搜索</button>
+</div>
+<p class="radio-search-status" id="qtfm-search-status" data-lang="qtfm_search_hint">输入关键字，搜索蜻蜓FM电台（国内直连）</p>
+<h3 class="radio-collapse-head" id="qtfm-results-head" onclick="toggleQtfmResults()">
+<span data-lang="search_results">蜻蜓FM结果</span>
+<span class="radio-collapse-arrow">▸</span>
+</h3>
+<div id="qtfm-results-body" class="radio-collapse-body">
+<ul id="qtfm-results" class="radio-list"></ul>
+</div>
+</div>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="radio-collapse-head" onclick="toggleRadioList()">
+<span data-lang="my_stations">我的电台</span>
+<span class="radio-collapse-arrow" id="radio-collapse-arrow">▸</span>
+</div>
+<div id="radio-collapse-body" class="radio-collapse-body radio-box">
+<ul id="radio-list" class="radio-list"></ul>
+<p class="radio-empty" id="radio-empty" data-lang="radio_empty" hidden>还没有电台，先在上方搜索并添加</p>
+</div>
+<h3 class="radio-collapse-head" id="edit-stations-head" onclick="toggleEditStations()">
+<span data-lang="edit_stations_title">批量编辑我的电台</span>
+<span class="radio-collapse-arrow">▸</span>
+</h3>
+<div id="edit-stations-body" class="radio-collapse-body">
+<p class="radio-edit-hint" data-lang="edit_stations_hint">每行一个电台，格式：台名=地址（支持 m3u/txt 一次性粘贴）</p>
+<textarea id="edit-stations-text" rows="6" spellcheck="false"></textarea>
+<div class="radio-edit-actions">
+<button type="button" id="edit-stations-save" onclick="saveStationList()" data-lang="save_list">保存列表</button>
+</div>
+</div>
+</div>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="fav-head" onclick="toggleFavorites()">
+<span data-lang="favorites_title">收藏的电台</span>
+<span class="radio-collapse-arrow">▸</span>
+</div>
+<div id="fav-body" class="radio-collapse-body radio-box">
+<ul id="fav-list" class="radio-list"></ul>
+<p class="radio-empty" id="fav-empty" data-lang="fav_empty" hidden>还没有收藏，搜索后点「收藏」</p>
+<span id="fav-count" class="fav-count" hidden></span>
+</div>
+</div>
+</div>
+<div class="radio-cat radio-big">
+<div class="radio-cat-title" data-lang="cat_podcast">播客</div>
+<p class="radio-search-label" data-lang="podcast_source">搜索 · iTunes 播客目录</p>
+<div class="radio-search">
+<input type="text" id="podcast-search" data-lang="podcast_search_ph" placeholder="搜索播客">
+<button type="button" id="podcast-search-btn" onclick="searchPodcasts()" data-lang="search">搜索</button>
+</div>
+<p class="radio-search-status" id="podcast-search-status" data-lang="podcast_search_hint">输入关键字，从 iTunes 播客目录搜索</p>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="podcast-head" onclick="togglePodcast()">
+<span data-lang="podcast_title">播客结果</span>
+<span class="radio-collapse-arrow">▸</span>
+</div>
+<div id="podcast-body" class="radio-collapse-body radio-box">
+<ul id="podcast-results" class="radio-list"></ul>
+<p class="radio-empty" id="podcast-empty" data-lang="podcast_empty" hidden>还没有播客，搜索后点「添加」</p>
+</div>
+</div>
+<h3 class="radio-collapse-head big" id="podcast-stations-head" onclick="togglePodcastStations()">
+<span data-lang="my_podcasts">我的播客</span>
+<span class="radio-collapse-arrow">▸</span>
+</h3>
+<div id="podcast-stations-body" class="radio-collapse-body radio-box">
+<ul id="podcast-stations" class="radio-list"></ul>
+<p class="radio-empty" id="podcast-stations-empty" data-lang="podcast_empty" hidden>还没有播客，先在上方搜索并添加</p>
+</div>
+<h3 class="radio-collapse-head" id="podcast-fav-head" onclick="togglePodcastFav()">
+<span data-lang="fav_podcasts">收藏的播客</span>
+<span class="radio-collapse-arrow">▸</span>
+</h3>
+<div id="podcast-fav-body" class="radio-collapse-body radio-box">
+<ul id="podcast-fav-list" class="radio-list"></ul>
+<p class="radio-empty" id="podcast-fav-empty" data-lang="fav_podcast_empty" hidden>还没有收藏，搜索后点「☆」</p>
+<span id="podcast-fav-count" class="fav-count" hidden></span>
+</div>
+</div>
+<div class="radio-cat radio-big">
+<div class="radio-cat-title" data-lang="cat_netdisk">网盘播放</div>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="samba-head" onclick="toggleSamba()">
+<span data-lang="cat_samba">Samba</span>
+<span class="radio-collapse-arrow">▸</span>
+</div>
+<div id="samba-body" class="radio-collapse-body radio-box">
+<p class="radio-empty" data-lang="netdisk_empty">Samba 网盘功能开发中，敬请期待。</p>
+</div>
+</div>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="webdav-head" onclick="toggleWebdav()">
+<span data-lang="cat_webdav">WebDAV</span>
+<span class="radio-collapse-arrow">▸</span>
+</div>
+<div id="webdav-body" class="radio-collapse-body radio-box">
+<p class="radio-empty" data-lang="netdisk_empty">WebDAV 网盘功能开发中，敬请期待。</p>
+</div>
+</div>
+<div class="radio-cat">
+<div class="radio-cat-title radio-toggle" id="subsonic-head" onclick="toggleSubsonic()">
+<span data-lang="cat_subsonic">Subsonic</span>
+<span class="radio-collapse-arrow">▸</span>
+</div>
+<div id="subsonic-body" class="radio-collapse-body radio-box">
+<p class="radio-empty" data-lang="netdisk_empty">Subsonic 音乐服务功能开发中，敬请期待。</p>
+</div>
+</div>
+</div>
+<p class="radio-note" data-lang="radio_note">演示数据：中国之声为内置默认台，其余为预览演示；后端接口开发中。</p>
+</div>
+<div id="advanced-tab" class="tab-content">
+<div id="advanced-load-error" class="advanced-feedback" role="status"></div>
+<form id="advanced-form" autocomplete="off" novalidate hidden>
+<div id="advanced-groups"></div>
+<div class="advanced-footer">
+<div id="advanced-feedback" class="advanced-feedback" role="status"></div>
+<input id="advanced-save" type="submit" value="Save" data-lang-value="save" disabled>
+</div>
+</form>
+</div>
+<div id="wifi-tab" class="tab-content">
+<div class="section">
+<h3 data-lang="new_wifi">New Wi-Fi</h3>
+<p class="error" id="error"></p>
+<form action="/submit" method="post" autocomplete="off" onsubmit="submitForm(event)">
+<p>
+<label for="ssid" data-lang="ssid">Wi-Fi name:</label>
+<input type="text" id="ssid" name="ssid" autocomplete="off" autocapitalize="none" spellcheck="false" dir="auto" required readonly>
+</p>
+<p>
+<label for="password" data-lang="password">Password:</label>
+<input type="password" id="password" name="password" autocomplete="off" dir="auto">
+</p>
+<p>
+<input type="submit" value="Connect" id="button" data-lang-value="connect">
+</p>
+</form>
+<div class="scan-controls">
+<input type="checkbox" id="scan_hidden">
+<label for="scan_hidden" data-lang="scan_hidden">扫描隐藏 WiFi</label>
+<button type="button" id="scan-btn" onclick="loadAPList()" data-lang-value="scan">扫描</button>
+</div>
+<div id="ap_list"></div>
+</div>
+<div class="section" id="saved_list_container" style="display: none;">
+<h3 data-lang="saved_wifi">Saved Wi-Fi</h3>
+<p class="config-note" data-lang="saved_order_note">从上到下依次尝试连接，用 ↑ / ↓ 调整顺序，排在最上面的优先连接。</p>
+<ul id="saved_list">
+<li><span>SSID</span></li>
+</ul>
+</div>
+</div>
+<div id="debug-tab" class="tab-content">
+<h3 data-lang="debug_title">调试</h3>
+<div class="section">
+<h4 data-lang="debug_logs">运行日志</h4>
+<p class="config-note" data-lang="debug_logs_note">实时查看设备运行日志（自动刷新），排查问题用。</p>
+<a class="debug-log-link" id="debug-logs-link" href="/logs" target="_blank" rel="noopener" data-lang="debug_logs_link">打开运行日志</a>
+</div>
+<div class="section">
+<h4 data-lang="debug_brightness">显示屏亮度</h4>
+<p class="config-note" data-lang="debug_brightness_note">OLED 对比度（0–255，0 最暗、255 最亮），拖动立即生效并自动保存。</p>
+<div class="brightness-row">
+<input type="range" id="screen-brightness" min="0" max="255" value="150">
+<span id="screen-brightness-num">150</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_led_brightness">LED 亮度</h4>
+<p class="config-note" data-lang="debug_led_brightness_note">板载蓝光 LED（GPIO8，低电平点亮，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 1.5 秒用于预览。</p>
+<div class="brightness-row">
+<input type="range" id="led-brightness" min="0" max="255" value="255">
+<span id="led-brightness-num">255</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_mic_gain">麦克风灵敏度</h4>
+<p class="config-note" data-lang="debug_mic_gain_note">输入增益 1.0×–2.0×（默认 1.0×），拖动立即生效并自动保存；影响唤醒词和语音识别，过大易破音。</p>
+<div class="brightness-row">
+<input type="range" id="mic-gain" min="10" max="20" step="1" value="10">
+<span id="mic-gain-num">1.0×</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_flip">显示屏 180° 反转</h4>
+<p class="config-note" data-lang="debug_flip_note">勾选后屏幕内容立即旋转 180°，自动保存，重启后保持。</p>
+<div class="brightness-row">
+<label class="flip-switch"><input type="checkbox" id="screen-flip"><span data-lang="debug_flip_label">启用 180° 反转</span></label>
+<span id="screen-flip-state" class="live-val">—</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_wake_sleep">息屏后语音唤醒</h4>
+<p class="config-note" data-lang="debug_wake_sleep_note">开启后熄屏/休眠时仍继续监听唤醒词“你好小智”，唤醒后自动亮屏；会持续占用麦克风和 CPU，耗电会多一些。关闭后熄屏即停止监听，需要按键唤醒。</p>
+<div class="brightness-row">
+<label class="flip-switch"><input type="checkbox" id="wake-on-sleep"><span data-lang="debug_wake_sleep_label">息屏之后照样可以唤醒</span></label>
+<span id="wake-on-sleep-state" class="live-val">—</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_resample">音频三次插值重采样</h4>
+<p class="config-note" data-lang="debug_resample_note">开启后电台重采样改用三次插值（Hermite），消除 44.1kHz→16kHz 线性插值的“颤抖/打哆嗦”听感。默认关闭，勾选保存后重启或切台生效。</p>
+<div class="brightness-row">
+<label class="flip-switch"><input type="checkbox" id="resample-hermite"><span data-lang="debug_resample_label">启用三次插值重采样</span></label>
+<span id="resample-hermite-state" class="live-val">—</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_heaptrace">堆统计调试钩子</h4>
+<p class="config-note" data-lang="debug_heaptrace_note">勾选后启用逐模块堆占用统计（内部堆约 +3.5KB，默认关闭）。不写 NVS / 不进配置文件导出导入；每次启动默认关闭（重启即失效）。仅调试用，查完请取消勾选。</p>
+<div class="brightness-row">
+<label class="flip-switch"><input type="checkbox" id="heaptrace-enable"><span data-lang="debug_heaptrace_label">启用堆统计调试钩子</span></label>
+<span id="heaptrace-state" class="live-val">—</span>
+</div>
+<a class="debug-log-link" id="debug-heap-link" href="/heap" target="_blank" rel="noopener" data-lang="debug_heap_link">打开堆统计报告</a>
+</div>
+<div class="section">
+<h4 data-lang="debug_screen_off">息屏时间</h4>
+<p class="config-note" data-lang="debug_screen_off_note">屏幕无操作后自动熄屏的时间（1–30 分钟，默认 5 分钟），拖动立即生效并自动保存；按键或语音唤醒后会重新计时。</p>
+<div class="brightness-row">
+<input type="range" id="screen-off-min" min="1" max="30" step="1" value="5">
+<span id="screen-off-min-num">5 分钟</span>
+</div>
+</div>
+<div class="section">
+<h4 data-lang="debug_restart">重启设备</h4>
+<p class="config-note" data-lang="debug_restart_note">点击后设备立即重启，配网页会断开连接，重启完成后重新连接即可。</p>
+<button type="button" id="debug-restart" onclick="restartDevice()" data-lang="debug_restart_btn">立即重启</button>
+</div>
+<div class="section">
+<h4 data-lang="debug_live">实时状态</h4>
+<p class="config-note" data-lang="debug_live_note">每 2 秒自动刷新，显示设备当前的实际值。</p>
+<div class="debug-live-grid">
+<div><span data-lang="debug_live_brightness">当前亮度</span><strong id="dl-brightness">—</strong></div>
+<div><span data-lang="debug_live_led">当前 LED 亮度</span><strong id="dl-led">—</strong></div>
+<div><span data-lang="debug_live_mic">当前麦克风灵敏度</span><strong id="dl-mic">—</strong></div>
+<div><span data-lang="debug_live_flip">屏幕反转</span><strong id="dl-flip">—</strong></div>
+<div><span data-lang="debug_live_wake_sleep">息屏唤醒</span><strong id="dl-wake-sleep">—</strong></div>
+<div><span data-lang="debug_live_screen_off">当前息屏时间</span><strong id="dl-screen-off">—</strong></div>
+<div><span data-lang="ft_heap">内部堆内存</span><strong id="dl-heap">—</strong></div>
+<div id="dl-psram-row" style="display:none"><span data-lang="ft_psram">PSRAM</span><strong id="dl-psram">—</strong></div>
+<div><span data-lang="ft_cpu">CPU</span><strong id="dl-cpu">—</strong></div>
+<div><span data-lang="debug_live_temp">CPU 温度</span><strong id="dl-temp">—</strong></div>
+<div><span data-lang="ft_net">网络</span><strong id="dl-net">—</strong></div>
+<div><span data-lang="st_ip">IP 地址</span><strong id="dl-ip">—</strong></div>
+<div><span data-lang="st_ssid">当前网络</span><strong id="dl-ssid">—</strong></div>
+<div><span data-lang="st_rssi">Wi-Fi 信号</span><strong id="dl-rssi">—</strong></div>
+<div><span data-lang="st_playing">播放状态</span><strong id="dl-state">—</strong></div>
+<div><span data-lang="st_uptime">运行时间</span><strong id="dl-uptime">—</strong></div>
+<div><span data-lang="st_version">固件版本</span><strong id="dl-version">—</strong></div>
+</div>
+</div>
+</div>
+</div>
+<footer class="portal-footer">
+<div><span data-lang="ft_heap">内部堆内存</span>：<strong id="ft-heap">—</strong></div>
+<div id="ft-psram-row" style="display:none"><span data-lang="ft_psram">PSRAM</span>：<strong id="ft-psram">—</strong></div>
+<div><span data-lang="ft_cpu">CPU</span>：<strong id="ft-cpu">—</strong></div>
+<div><span data-lang="ft_net">网络</span>：<strong id="ft-net">—</strong></div>
+</footer>
+</div>
+<script src="/advanced.js"></script>
+<script type="text/javascript">
+const button = document.getElementById('button');
+const ssid = document.getElementById('ssid');
+let support5G = false; // Store 5G support status
+const translations = {
+'ar-SA': {
+title: 'تكوين الشبكة',
+saved_wifi: 'Wi-Fi المحفوظة',
+new_wifi: 'Wi-Fi جديد',
+ssid: 'اسم Wi-Fi:',
+password: 'كلمة المرور:',
+connect: 'اتصال',
+connecting: 'جارٍ الاتصال...',
+select_wifi: 'اختر شبكة Wi-Fi بتردد 2.4 غيغاهرتز:',
+select_wifi_5g: 'اختر شبكة Wi-Fi:',
+signal_strong: 'إشارة قوية',
+signal_fair: 'إشارة متوسطة',
+signal_weak: 'إشارة ضعيفة',
+signal_unknown: 'قوة الإشارة غير معروفة',
+scanning: 'جارٍ المسح...',
+wifi_tab: 'تكوين Wi-Fi',
+advanced_tab: 'خيارات متقدمة',
+save: 'حفظ',
+settings_saved: 'تم الحفظ',
+config_success: 'تم التكوين بنجاح!',
+save_failed: 'تعذّر الحفظ. حاول مجددًا.',
+connection_failed: 'تعذّر الاتصال بشبكة Wi-Fi. تحقّق من الاسم وكلمة المرور.',
+invalid_ssid: 'يجب ألا يتجاوز اسم Wi-Fi ‏32 بايت.'
+},
+'bg-BG': {
+title: 'Конфигурация на мрежата',
+saved_wifi: 'Запазени Wi-Fi',
+new_wifi: 'Нов Wi-Fi',
+ssid: 'Име на Wi-Fi:',
+password: 'Парола:',
+connect: 'Свързване',
+connecting: 'Свързване...',
+select_wifi: 'Изберете Wi-Fi на 2,4 GHz:',
+select_wifi_5g: 'Изберете Wi-Fi:',
+signal_strong: 'Силен сигнал',
+signal_fair: 'Среден сигнал',
+signal_weak: 'Слаб сигнал',
+signal_unknown: 'Неизвестна сила на сигнала',
+scanning: 'Сканиране...',
+wifi_tab: 'Конфигурация на Wi-Fi',
+advanced_tab: 'Разширени',
+save: 'Запазване',
+settings_saved: 'Запазено',
+config_success: 'Конфигурацията е успешна!',
+save_failed: 'Запазването е неуспешно. Опитайте отново.',
+connection_failed: 'Няма връзка с Wi-Fi. Проверете името и паролата.',
+invalid_ssid: 'Името на Wi-Fi може да е до 32 байта.'
+},
+'ca-ES': {
+title: 'Configuració de xarxa',
+saved_wifi: 'Wi-Fi desats',
+new_wifi: 'Nou Wi-Fi',
+ssid: 'Nom del Wi-Fi:',
+password: 'Contrasenya:',
+connect: 'Connectar',
+connecting: 'Connectant...',
+select_wifi: 'Tria una xarxa Wi-Fi de 2,4 GHz:',
+select_wifi_5g: 'Tria una xarxa Wi-Fi:',
+signal_strong: 'Senyal fort',
+signal_fair: 'Senyal mitjà',
+signal_weak: 'Senyal feble',
+signal_unknown: 'Intensitat desconeguda',
+scanning: 'Escanejant...',
+wifi_tab: 'Configuració Wi-Fi',
+advanced_tab: 'Avançat',
+save: 'Desar',
+settings_saved: 'Desat',
+config_success: 'Configuració completada correctament!',
+save_failed: 'No s\'ha pogut desar. Torna-ho a provar.',
+connection_failed: 'No s\'ha pogut connectar al Wi-Fi. Comprova el nom i la contrasenya.',
+invalid_ssid: 'El nom del Wi-Fi pot tenir com a màxim 32 bytes.'
+},
+'cs-CZ': {
+title: 'Konfigurace sítě',
+saved_wifi: 'Uložené Wi-Fi',
+new_wifi: 'Nové Wi-Fi',
+ssid: 'Název Wi-Fi:',
+password: 'Heslo:',
+connect: 'Připojit',
+connecting: 'Připojování...',
+select_wifi: 'Vyberte Wi-Fi v pásmu 2,4 GHz:',
+select_wifi_5g: 'Vyberte Wi-Fi:',
+signal_strong: 'Silný signál',
+signal_fair: 'Střední signál',
+signal_weak: 'Slabý signál',
+signal_unknown: 'Síla signálu není známa',
+scanning: 'Skenování...',
+wifi_tab: 'Konfigurace Wi-Fi',
+advanced_tab: 'Pokročilé',
+save: 'Uložit',
+settings_saved: 'Uloženo',
+config_success: 'Konfigurace byla úspěšná!',
+save_failed: 'Uložení se nezdařilo. Zkuste to znovu.',
+connection_failed: 'Připojení k Wi-Fi se nezdařilo. Zkontrolujte název a heslo.',
+invalid_ssid: 'Název Wi-Fi může mít nejvýše 32 bajtů.'
+},
+'da-DK': {
+title: 'Netværkskonfiguration',
+saved_wifi: 'Gemte Wi-Fi',
+new_wifi: 'Ny Wi-Fi',
+ssid: 'Wi-Fi-navn:',
+password: 'Adgangskode:',
+connect: 'Forbind',
+connecting: 'Forbinder...',
+select_wifi: 'Vælg et 2,4 GHz Wi-Fi:',
+select_wifi_5g: 'Vælg et Wi-Fi:',
+signal_strong: 'Stærkt signal',
+signal_fair: 'Middel signal',
+signal_weak: 'Svagt signal',
+signal_unknown: 'Ukendt signalstyrke',
+scanning: 'Scanner...',
+wifi_tab: 'Wi-Fi-konfiguration',
+advanced_tab: 'Avanceret',
+save: 'Gem',
+settings_saved: 'Gemt',
+config_success: 'Konfigurationen lykkedes!',
+save_failed: 'Kunne ikke gemme. Prøv igen.',
+connection_failed: 'Kunne ikke oprette Wi-Fi-forbindelse. Kontrollér navn og adgangskode.',
+invalid_ssid: 'Wi-Fi-navnet må højst fylde 32 byte.'
+},
+'de-DE': {
+title: 'Netzwerk-Konfiguration',
+saved_wifi: 'Gespeicherte Wi-Fi-Verbindungen',
+new_wifi: 'Neue Wi-Fi-Verbindung',
+ssid: 'WLAN-Name:',
+password: 'Passwort:',
+connect: 'Verbinden',
+connecting: 'Verbindung wird hergestellt...',
+select_wifi: '2,4-GHz-WLAN auswählen:',
+select_wifi_5g: 'WLAN auswählen:',
+signal_strong: 'Starkes Signal',
+signal_fair: 'Mittleres Signal',
+signal_weak: 'Schwaches Signal',
+signal_unknown: 'Signalstärke unbekannt',
+scanning: 'Scanne...',
+wifi_tab: 'Wi-Fi-Konfiguration',
+advanced_tab: 'Erweitert',
+save: 'Speichern',
+settings_saved: 'Gespeichert',
+config_success: 'Konfiguration erfolgreich!',
+save_failed: 'Speichern fehlgeschlagen. Erneut versuchen.',
+connection_failed: 'WLAN-Verbindung fehlgeschlagen. Name und Passwort prüfen.',
+invalid_ssid: 'Der WLAN-Name darf maximal 32 Byte lang sein.'
+},
+'el-GR': {
+title: 'Διαμόρφωση δικτύου',
+saved_wifi: 'Αποθηκευμένα Wi-Fi',
+new_wifi: 'Νέο Wi-Fi',
+ssid: 'Όνομα Wi-Fi:',
+password: 'Κωδικός πρόσβασης:',
+connect: 'Σύνδεση',
+connecting: 'Σύνδεση...',
+select_wifi: 'Επιλέξτε Wi-Fi 2,4 GHz:',
+select_wifi_5g: 'Επιλέξτε Wi-Fi:',
+signal_strong: 'Ισχυρό σήμα',
+signal_fair: 'Μέτριο σήμα',
+signal_weak: 'Ασθενές σήμα',
+signal_unknown: 'Άγνωστη ισχύς σήματος',
+scanning: 'Σάρωση...',
+wifi_tab: 'Διαμόρφωση Wi-Fi',
+advanced_tab: 'Για προχωρημένους',
+save: 'Αποθήκευση',
+settings_saved: 'Αποθηκεύτηκε',
+config_success: 'Η διαμόρφωση ολοκληρώθηκε με επιτυχία!',
+save_failed: 'Η αποθήκευση απέτυχε. Δοκιμάστε ξανά.',
+connection_failed: 'Η σύνδεση Wi-Fi απέτυχε. Ελέγξτε το όνομα και τον κωδικό.',
+invalid_ssid: 'Το όνομα Wi-Fi μπορεί να έχει έως 32 byte.'
+},
+'en-US': {
+title: 'Network Configuration',
+saved_wifi: 'Saved Wi-Fi',
+saved_order_note: 'Connection priority from top to bottom: the device tries saved networks in order. Use ↑ / ↓ to change the order; the first one is preferred.',
+saved_priority: 'Preferred',
+saved_move_up: 'Move up',
+saved_move_down: 'Move down',
+saved_delete: 'Delete',
+new_wifi: 'New Wi-Fi',
+ssid: 'Wi-Fi name:',
+password: 'Password:',
+connect: 'Connect',
+connecting: 'Connecting...',
+select_wifi: 'Choose a 2.4 GHz Wi-Fi:',
+select_wifi_5g: 'Choose a Wi-Fi:',
+signal_strong: 'Strong signal',
+signal_fair: 'Fair signal',
+signal_weak: 'Weak signal',
+signal_unknown: 'Signal unavailable',
+scanning: 'Scanning...',
+scan: 'Scan',
+scan_hidden: 'Scan hidden Wi-Fi',
+wifi_tab: 'WiFi',
+debug_tab: 'Debug',
+debug_title: 'Debug',
+debug_live_temp: 'CPU temperature',
+debug_brightness: 'Display brightness',
+debug_brightness_note: 'OLED contrast (0-255; 0 dimmest, 255 brightest). Drag to change immediately; saved automatically.',
+debug_led_brightness: 'LED brightness',
+debug_led_brightness_note: 'Onboard blue LED (GPIO8, active-low, PWM dimmed) brightness 0-255 (0 = fully off, 255 = brightest). Drag to change immediately; saved automatically. A 1.5s preview lights the LED while idle.',
+debug_mic_gain: 'Microphone sensitivity',
+debug_mic_gain_note: 'Input gain 1.0x-2.0x (default 1.0x). Drag to change immediately; saved automatically. Affects wake word and speech recognition; too high may clip.',
+debug_logs: 'Runtime logs',
+debug_logs_note: 'View the device runtime log with auto refresh (useful for troubleshooting).',
+debug_logs_link: 'Open runtime logs',
+debug_heaptrace: 'Heap trace debug hook',
+debug_heaptrace_note: 'Enable per-module heap usage statistics (~+3.5KB internal heap, off by default). Not stored in NVS or config export/import; defaults off on every boot (cleared on reboot). Debug only; turn off when done.',
+debug_heaptrace_label: 'Enable heap trace hook',
+debug_heap_link: 'Open heap report',
+debug_flip: 'Display 180° flip',
+debug_flip_note: 'Check to rotate the screen content 180° immediately. Saved automatically and kept after reboot.',
+debug_flip_label: 'Enable 180° flip',
+debug_flip_on: 'On (180°)',
+debug_flip_off: 'Off',
+debug_wake_sleep: 'Wake on screen off',
+debug_wake_sleep_note: 'When enabled, the device keeps listening for the wake word after the screen turns off and lights the screen when woken. It keeps the microphone and CPU active, so power consumption is a bit higher. When disabled, listening stops after the screen turns off and only the button wakes the device.',
+debug_wake_sleep_label: 'Still wake by voice after screen off',
+debug_wake_sleep_on: 'On (slightly more power)',
+debug_wake_sleep_off: 'Off (power saving, button wake only)',
+debug_screen_off: 'Screen-off time',
+debug_screen_off_note: 'Minutes of inactivity before the screen turns off (1-30 min, default 5). Drag to change immediately; saved automatically. The countdown restarts on button press or voice wake.',
+debug_live_screen_off: 'Current screen-off time',
+debug_min_unit: 'min',
+debug_live: 'Live status',
+debug_live_note: 'Refreshes automatically every 2 seconds with the current values on the device.',
+debug_live_brightness: 'Current brightness',
+debug_live_led: 'Current LED brightness',
+debug_live_mic: 'Current mic sensitivity',
+debug_live_flip: 'Screen flip',
+debug_live_wake_sleep: 'Wake on screen off',
+debug_restart: 'Restart device',
+debug_restart_note: 'Reboots the device immediately. This page will disconnect; reconnect after it restarts.',
+debug_restart_btn: 'Restart now',
+restarting: 'Restarting…',
+status_tab: 'Status',
+status_title: 'Device Status',
+radio_tab: 'Network Radio',
+radio_title: 'Network Radio',
+mode_title: 'Runtime mode',
+mode_note: 'Switching takes effect immediately for this session only and is not written to the exported config file; every boot starts in XiaoZhi. Choosing Network Radio stops the XiaoZhi voice background (wake word, chat, server connection) to free resources for network playback.',
+mode_xiaozhi: 'XiaoZhi',
+mode_radio: 'Network Radio',
+        st_ip: 'IP address',
+        st_mac: 'MAC address',
+st_version: 'Firmware version',
+st_time: 'Date & time',
+st_uptime: 'Uptime',
+st_ssid: 'Current network',
+st_rssi: 'Wi-Fi signal',
+st_battery: 'Battery voltage',
+st_battery_none: 'Not supported (no battery detection on this board)',
+st_playing: 'Playback state',
+st_not_connected: 'Not connected',
+st_time_unsynced: 'Not synced (waiting for network time)',
+screenshot_dl: 'Download screenshot',
+config_title: 'Config file (xiaozhi-esp32-radio.txt)',
+config_note: 'Export: WiFi (with passwords) + display/LED brightness + flip + wake-on-sleep + screen-off time + mic sensitivity + resample + advanced settings + stations/podcasts/favorites + volume. Edit the file freely, then import to restore.',
+config_export: 'Export config',
+config_import_btn: 'Import config',
+config_done: 'Config exported (xiaozhi-esp32-radio.txt)',
+config_imported: 'Imported: %d stations restored, %w WiFi networks submitted',
+np_idle: 'Not playing',
+np_state_idle: 'Idle',
+np_state_playing: 'Playing',
+np_state_paused: 'Paused',
+np_bitrate: 'Bitrate',
+np_codec: 'Codec',
+np_signal: 'Signal',
+np_url_label: 'Current connection: %s',
+np_vol: 'Volume',
+np_vol_value: '60',
+radio_search_ph: 'Search stations',
+prev: 'Previous',
+play: 'Play',
+pause: 'Pause',
+stop: 'Stop',
+next: 'Next',
+radio_note: 'Demo data: China National Radio is the built-in default station; others are preview-only. Backend API in development.',
+cat_netradio: 'Network Radio',
+cat_podcast: 'Podcast',
+cat_netdisk: 'Network Drive',
+cat_samba: 'Samba',
+cat_webdav: 'WebDAV',
+cat_subsonic: 'Subsonic',
+netdisk_empty: 'Network drive playback feature in development, stay tuned.',
+my_podcasts: 'My Podcasts',
+fav_podcasts: 'Favorited Podcasts',
+fav_podcast_empty: 'No favorites yet, search then tap the star',
+search: 'Search',
+search_source: 'Search · radio-browser.info Global Radio Directory',
+qtfm_source: 'Search · Qingting FM',
+qtfm_search_ph: 'Search Qingting FM stations',
+qtfm_search_hint: 'Type a keyword to search Qingting FM (domestic direct)',
+search_results: 'Search Results',
+edit_stations_title: 'Batch Edit My Stations',
+edit_stations_hint: 'One station per line, format: name=URL (paste m3u/txt lists in one go)',
+save_list: 'Save List',
+favorites_title: 'Favorites',
+podcast_title: 'Podcast',
+podcast_source: 'Search · iTunes Podcast Directory',
+podcast_search_ph: 'Search podcasts',
+podcast_search_hint: 'Type a keyword to search the iTunes podcast directory',
+podcast_empty: 'No podcasts yet, search then tap add',
+fav_empty: 'No favorites yet, search then tap the star',
+add_fav: 'Add to favorites',
+remove_fav: 'Remove from favorites',
+radio_search_hint: 'Type a keyword to search the global radio directory (automatic mirror fallback)',
+    radio_searching: 'Searching...',
+    radio_search_done: 'Searched %d · playable %ok · failed %fail (via %m)',
+    radio_search_found: 'Found %d · click ▶ to push to device, tap name to copy link (via %m)',
+    copied_link: 'Link copied',
+    test_stream: 'Test Stream',
+    test_stream_note: 'Paste a stream URL or "name,url" format; auto-splits name and URL; click play to push to device.',
+    test_stream_ph: 'Paste URL or name,url',
+    test_stream_hint: 'Paste a stream URL then click play',
+    test_stream_empty: 'Please paste a stream URL first',
+    test_stream_invalid: 'URL is empty, check the format',
+    test_stream_failed: 'Failed to push play, check the URL',
+radio_search_failed: 'All mirrors failed to connect, please check network',
+radio_dir_unreachable: 'Global directory (overseas) unreachable; use Qingting FM search below for domestic stations',
+my_stations: 'My Stations',
+add_station: 'Add to my stations',
+radio_empty: 'No stations yet, search above and add',
+ft_heap: 'Heap (internal)',
+ft_psram: 'PSRAM',
+ft_cpu: 'CPU',
+ft_net: 'Network',
+advanced_tab: 'Advanced',
+save: 'Save',
+settings_saved: 'Saved',
+config_success: 'Configuration successful!',
+save_failed: 'Could not save. Try again.',
+scan_failed: 'Scan failed. Tap Scan to try again.',
+connection_failed: 'Could not connect to Wi-Fi. Check the name and password.',
+invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.'
+},
+'es-ES': {
+title: 'Configuración de red',
+saved_wifi: 'Wi-Fi guardados',
+new_wifi: 'Nuevo Wi-Fi',
+ssid: 'Nombre de Wi-Fi:',
+password: 'Contraseña:',
+connect: 'Conectar',
+connecting: 'Conectando...',
+select_wifi: 'Elige una red Wi-Fi de 2,4 GHz:',
+select_wifi_5g: 'Elige una red Wi-Fi:',
+signal_strong: 'Señal fuerte',
+signal_fair: 'Señal media',
+signal_weak: 'Señal débil',
+signal_unknown: 'Intensidad desconocida',
+scanning: 'Escaneando...',
+wifi_tab: 'Configuración Wi-Fi',
+advanced_tab: 'Avanzado',
+save: 'Guardar',
+settings_saved: 'Guardado',
+config_success: '¡Configuración exitosa!',
+save_failed: 'No se ha podido guardar. Inténtalo de nuevo.',
+connection_failed: 'No se ha podido conectar al Wi-Fi. Comprueba el nombre y la contraseña.',
+invalid_ssid: 'El nombre de Wi-Fi puede tener como máximo 32 bytes.'
+},
+'fa-IR': {
+title: 'پیکربندی شبکه',
+saved_wifi: 'Wi-Fi ذخیره شده',
+new_wifi: 'Wi-Fi جدید',
+ssid: 'نام Wi-Fi:',
+password: 'رمز عبور:',
+connect: 'اتصال',
+connecting: 'در حال اتصال...',
+select_wifi: 'یک شبکهٔ Wi-Fi با فرکانس 2.4 گیگاهرتز انتخاب کنید:',
+select_wifi_5g: 'یک شبکهٔ Wi-Fi انتخاب کنید:',
+signal_strong: 'سیگنال قوی',
+signal_fair: 'سیگنال متوسط',
+signal_weak: 'سیگنال ضعیف',
+signal_unknown: 'قدرت سیگنال نامشخص',
+scanning: 'در حال اسکن...',
+wifi_tab: 'پیکربندی Wi-Fi',
+advanced_tab: 'پیشرفته',
+save: 'ذخیره',
+settings_saved: 'ذخیره شد',
+config_success: 'پیکربندی با موفقیت انجام شد!',
+save_failed: 'ذخیره نشد. دوباره تلاش کنید.',
+connection_failed: 'اتصال به Wi-Fi برقرار نشد. نام و گذرواژه را بررسی کنید.',
+invalid_ssid: 'نام Wi-Fi باید حداکثر 32 بایت باشد.'
+},
+'fi-FI': {
+title: 'Verkon määritys',
+saved_wifi: 'Tallennetut Wi-Fi',
+new_wifi: 'Uusi Wi-Fi',
+ssid: 'Wi-Fi-verkon nimi:',
+password: 'Salasana:',
+connect: 'Yhdistä',
+connecting: 'Yhdistetään...',
+select_wifi: 'Valitse 2,4 GHz:n Wi-Fi-verkko:',
+select_wifi_5g: 'Valitse Wi-Fi-verkko:',
+signal_strong: 'Vahva signaali',
+signal_fair: 'Kohtalainen signaali',
+signal_weak: 'Heikko signaali',
+signal_unknown: 'Signaalin voimakkuus ei tiedossa',
+scanning: 'Etsitään...',
+wifi_tab: 'Wi-Fi-määritys',
+advanced_tab: 'Lisäasetukset',
+save: 'Tallenna',
+settings_saved: 'Tallennettu',
+config_success: 'Määritys onnistui!',
+save_failed: 'Tallennus epäonnistui. Yritä uudelleen.',
+connection_failed: 'Wi-Fi-yhteys epäonnistui. Tarkista nimi ja salasana.',
+invalid_ssid: 'Wi-Fi-verkon nimi saa olla enintään 32 tavua.'
+},
+'fil-PH': {
+title: 'Pagsasaayos ng Network',
+saved_wifi: 'Naka-save na Wi-Fi',
+new_wifi: 'Bagong Wi-Fi',
+ssid: 'Pangalan ng Wi-Fi:',
+password: 'Password:',
+connect: 'Kumonekta',
+connecting: 'Kumukonekta...',
+select_wifi: 'Pumili ng 2.4 GHz Wi-Fi:',
+select_wifi_5g: 'Pumili ng Wi-Fi:',
+signal_strong: 'Malakas na signal',
+signal_fair: 'Katamtamang signal',
+signal_weak: 'Mahinang signal',
+signal_unknown: 'Hindi alam ang lakas ng signal',
+scanning: 'Nag-scan...',
+wifi_tab: 'Pagsasaayos ng Wi-Fi',
+advanced_tab: 'Advanced',
+save: 'I-save',
+settings_saved: 'Na-save',
+config_success: 'Matagumpay ang configuration!',
+save_failed: 'Hindi na-save. Subukang muli.',
+connection_failed: 'Hindi makakonekta sa Wi-Fi. Suriin ang pangalan at password.',
+invalid_ssid: 'Hindi dapat lumampas sa 32 byte ang pangalan ng Wi-Fi.'
+},
+'fr-FR': {
+title: 'Configuration réseau',
+saved_wifi: 'Wi-Fi enregistrés',
+new_wifi: 'Nouveau Wi-Fi',
+ssid: 'Nom du Wi-Fi :',
+password: 'Mot de passe:',
+connect: 'Connecter',
+connecting: 'Connexion en cours...',
+select_wifi: 'Choisissez un Wi-Fi 2,4 GHz :',
+select_wifi_5g: 'Choisissez un Wi-Fi :',
+signal_strong: 'Signal fort',
+signal_fair: 'Signal moyen',
+signal_weak: 'Signal faible',
+signal_unknown: 'Puissance du signal inconnue',
+scanning: 'Analyse en cours...',
+wifi_tab: 'Configuration Wi-Fi',
+advanced_tab: 'Avancé',
+save: 'Enregistrer',
+settings_saved: 'Enregistré',
+config_success: 'Configuration réussie !',
+save_failed: 'Échec de l\'enregistrement. Réessayez.',
+connection_failed: 'Connexion Wi-Fi impossible. Vérifiez le nom et le mot de passe.',
+invalid_ssid: 'Le nom du Wi-Fi ne doit pas dépasser 32 octets.'
+},
+'he-IL': {
+title: 'הגדרות רשת',
+saved_wifi: 'Wi-Fi שמורים',
+new_wifi: 'Wi-Fi חדש',
+ssid: 'שם רשת Wi-Fi:',
+password: 'סיסמה:',
+connect: 'התחבר',
+connecting: 'מתחבר...',
+select_wifi: 'בחרו רשת Wi-Fi בתדר 2.4 GHz:',
+select_wifi_5g: 'בחרו רשת Wi-Fi:',
+signal_strong: 'אות חזק',
+signal_fair: 'אות בינוני',
+signal_weak: 'אות חלש',
+signal_unknown: 'עוצמת האות לא ידועה',
+scanning: 'סורק...',
+wifi_tab: 'הגדרות Wi-Fi',
+advanced_tab: 'מתקדם',
+save: 'שמור',
+settings_saved: 'נשמר',
+config_success: 'ההגדרה הושלמה בהצלחה!',
+save_failed: 'השמירה נכשלה. נסו שוב.',
+connection_failed: 'החיבור ל־Wi-Fi נכשל. בדקו את שם הרשת והסיסמה.',
+invalid_ssid: 'שם רשת ה־Wi-Fi מוגבל ל־32 בתים.'
+},
+'hi-IN': {
+title: 'नेटवर्क कॉन्फ़िगरेशन',
+saved_wifi: 'सहेजे गए Wi-Fi',
+new_wifi: 'नया Wi-Fi',
+ssid: 'Wi-Fi का नाम:',
+password: 'पासवर्ड:',
+connect: 'कनेक्ट करें',
+connecting: 'कनेक्ट हो रहा है...',
+select_wifi: '2.4 GHz Wi-Fi चुनें:',
+select_wifi_5g: 'Wi-Fi चुनें:',
+signal_strong: 'मज़बूत सिग्नल',
+signal_fair: 'मध्यम सिग्नल',
+signal_weak: 'कमज़ोर सिग्नल',
+signal_unknown: 'सिग्नल की शक्ति अज्ञात है',
+scanning: 'स्कैन कर रहा है...',
+wifi_tab: 'Wi-Fi कॉन्फ़िगरेशन',
+advanced_tab: 'उन्नत',
+save: 'सहेजें',
+settings_saved: 'सहेजा गया',
+config_success: 'कॉन्फ़िगरेशन सफल!',
+save_failed: 'सहेजा नहीं जा सका। फिर कोशिश करें।',
+connection_failed: 'Wi-Fi से कनेक्ट नहीं हो सका। नाम और पासवर्ड जाँचें।',
+invalid_ssid: 'Wi-Fi का नाम अधिकतम 32 बाइट का होना चाहिए।'
+},
+'hr-HR': {
+title: 'Konfiguracija mreže',
+saved_wifi: 'Spremljene Wi-Fi mreže',
+new_wifi: 'Nova Wi-Fi mreža',
+ssid: 'Naziv Wi-Fi mreže:',
+password: 'Lozinka:',
+connect: 'Poveži',
+connecting: 'Povezivanje...',
+select_wifi: 'Odaberite Wi-Fi na 2,4 GHz:',
+select_wifi_5g: 'Odaberite Wi-Fi:',
+signal_strong: 'Jak signal',
+signal_fair: 'Srednji signal',
+signal_weak: 'Slab signal',
+signal_unknown: 'Nepoznata jačina signala',
+scanning: 'Skeniranje...',
+wifi_tab: 'Konfiguracija Wi-Fi',
+advanced_tab: 'Napredno',
+save: 'Spremi',
+settings_saved: 'Spremljeno',
+config_success: 'Konfiguracija uspješna!',
+save_failed: 'Spremanje nije uspjelo. Pokušajte ponovno.',
+connection_failed: 'Povezivanje s Wi-Fi mrežom nije uspjelo. Provjerite naziv i lozinku.',
+invalid_ssid: 'Naziv Wi-Fi mreže može imati najviše 32 bajta.'
+},
+'hu-HU': {
+title: 'Hálózati konfiguráció',
+saved_wifi: 'Mentett Wi-Fi hálózatok',
+new_wifi: 'Új Wi-Fi hálózat',
+ssid: 'Wi-Fi-hálózat neve:',
+password: 'Jelszó:',
+connect: 'Csatlakozás',
+connecting: 'Csatlakozás...',
+select_wifi: 'Válasszon 2,4 GHz-es Wi-Fi-t:',
+select_wifi_5g: 'Válasszon Wi-Fi-t:',
+signal_strong: 'Erős jel',
+signal_fair: 'Közepes jel',
+signal_weak: 'Gyenge jel',
+signal_unknown: 'Ismeretlen jelerősség',
+scanning: 'Keresés...',
+wifi_tab: 'Wi-Fi konfiguráció',
+advanced_tab: 'Speciális',
+save: 'Mentés',
+settings_saved: 'Mentve',
+config_success: 'Sikeres konfiguráció!',
+save_failed: 'A mentés sikertelen. Próbálja újra.',
+connection_failed: 'A Wi-Fi-kapcsolat sikertelen. Ellenőrizze a nevet és a jelszót.',
+invalid_ssid: 'A Wi-Fi-hálózat neve legfeljebb 32 bájt lehet.'
+},
+'id-ID': {
+title: 'Konfigurasi Jaringan',
+saved_wifi: 'Wi-Fi Tersimpan',
+new_wifi: 'Wi-Fi Baru',
+ssid: 'Nama Wi-Fi:',
+password: 'Kata Sandi:',
+connect: 'Hubungkan',
+connecting: 'Menghubungkan...',
+select_wifi: 'Pilih Wi-Fi 2,4 GHz:',
+select_wifi_5g: 'Pilih Wi-Fi:',
+signal_strong: 'Sinyal kuat',
+signal_fair: 'Sinyal sedang',
+signal_weak: 'Sinyal lemah',
+signal_unknown: 'Kekuatan sinyal tidak diketahui',
+scanning: 'Memindai...',
+wifi_tab: 'Konfigurasi Wi-Fi',
+advanced_tab: 'Lanjutan',
+save: 'Simpan',
+settings_saved: 'Tersimpan',
+config_success: 'Konfigurasi berhasil!',
+save_failed: 'Gagal menyimpan. Coba lagi.',
+connection_failed: 'Gagal terhubung ke Wi-Fi. Periksa nama dan kata sandi.',
+invalid_ssid: 'Nama Wi-Fi maksimal 32 byte.'
+},
+'it-IT': {
+title: 'Configurazione di rete',
+saved_wifi: 'Wi-Fi salvate',
+new_wifi: 'Nuova Wi-Fi',
+ssid: 'Nome Wi-Fi:',
+password: 'Password:',
+connect: 'Connetti',
+connecting: 'Connessione in corso...',
+select_wifi: 'Scegli una rete Wi-Fi a 2,4 GHz:',
+select_wifi_5g: 'Scegli una rete Wi-Fi:',
+signal_strong: 'Segnale forte',
+signal_fair: 'Segnale medio',
+signal_weak: 'Segnale debole',
+signal_unknown: 'Intensità del segnale sconosciuta',
+scanning: 'Scansione in corso...',
+wifi_tab: 'Configurazione Wi-Fi',
+advanced_tab: 'Avanzate',
+save: 'Salva',
+settings_saved: 'Salvato',
+config_success: 'Configurazione riuscita!',
+save_failed: 'Salvataggio non riuscito. Riprova.',
+connection_failed: 'Connessione Wi-Fi non riuscita. Controlla il nome e la password.',
+invalid_ssid: 'Il nome Wi-Fi non può superare 32 byte.'
+},
+'ja-JP': {
+title: 'ネットワーク設定',
+saved_wifi: '保存済みのWi-Fi',
+new_wifi: '新しいWi-Fi',
+ssid: 'Wi-Fi 名:',
+password: 'パスワード:',
+connect: '接続',
+connecting: '接続中...',
+select_wifi: '2.4 GHz の Wi-Fi を選択:',
+select_wifi_5g: 'Wi-Fi を選択:',
+signal_strong: '電波が強い',
+signal_fair: '電波は中程度',
+signal_weak: '電波が弱い',
+signal_unknown: '電波強度が不明',
+scanning: 'スキャン中...',
+wifi_tab: 'Wi-Fi設定',
+advanced_tab: '詳細設定',
+save: '保存',
+settings_saved: '保存しました',
+config_success: '設定が完了しました！',
+save_failed: '保存できませんでした。もう一度お試しください。',
+connection_failed: 'Wi-Fi に接続できませんでした。名前とパスワードを確認してください。',
+invalid_ssid: 'Wi-Fi 名は 32 バイト以内にしてください。'
+},
+'ko-KR': {
+title: '네트워크 구성',
+saved_wifi: '저장된 Wi-Fi',
+new_wifi: '새 Wi-Fi',
+ssid: 'Wi-Fi 이름:',
+password: '비밀번호:',
+connect: '연결',
+connecting: '연결 중...',
+select_wifi: '2.4 GHz Wi-Fi 선택:',
+select_wifi_5g: 'Wi-Fi 선택:',
+signal_strong: '강한 신호',
+signal_fair: '보통 신호',
+signal_weak: '약한 신호',
+signal_unknown: '신호 세기를 알 수 없음',
+scanning: '스캔 중...',
+wifi_tab: 'Wi-Fi 구성',
+advanced_tab: '고급',
+save: '저장',
+settings_saved: '저장됨',
+config_success: '설정이 완료되었습니다!',
+save_failed: '저장하지 못했습니다. 다시 시도하세요.',
+connection_failed: 'Wi-Fi에 연결하지 못했습니다. 이름과 비밀번호를 확인하세요.',
+invalid_ssid: 'Wi-Fi 이름은 최대 32바이트여야 합니다.'
+},
+'ms-MY': {
+title: 'Konfigurasi Rangkaian',
+saved_wifi: 'Wi-Fi Tersimpan',
+new_wifi: 'Wi-Fi Baharu',
+ssid: 'Nama Wi-Fi:',
+password: 'Kata Laluan:',
+connect: 'Sambung',
+connecting: 'Menyambung...',
+select_wifi: 'Pilih Wi-Fi 2.4 GHz:',
+select_wifi_5g: 'Pilih Wi-Fi:',
+signal_strong: 'Isyarat kuat',
+signal_fair: 'Isyarat sederhana',
+signal_weak: 'Isyarat lemah',
+signal_unknown: 'Kekuatan isyarat tidak diketahui',
+scanning: 'Mengimbas...',
+wifi_tab: 'Konfigurasi Wi-Fi',
+advanced_tab: 'Lanjutan',
+save: 'Simpan',
+settings_saved: 'Disimpan',
+config_success: 'Konfigurasi berjaya!',
+save_failed: 'Gagal menyimpan. Cuba lagi.',
+connection_failed: 'Gagal menyambung ke Wi-Fi. Semak nama dan kata laluan.',
+invalid_ssid: 'Nama Wi-Fi mestilah tidak melebihi 32 bait.'
+},
+'nb-NO': {
+title: 'Nettverkskonfigurasjon',
+saved_wifi: 'Lagrede Wi-Fi',
+new_wifi: 'Nytt Wi-Fi',
+ssid: 'Wi-Fi-navn:',
+password: 'Passord:',
+connect: 'Koble til',
+connecting: 'Kobler til...',
+select_wifi: 'Velg et 2,4 GHz Wi-Fi:',
+select_wifi_5g: 'Velg et Wi-Fi:',
+signal_strong: 'Sterkt signal',
+signal_fair: 'Middels signal',
+signal_weak: 'Svakt signal',
+signal_unknown: 'Ukjent signalstyrke',
+scanning: 'Skanner...',
+wifi_tab: 'Wi-Fi-konfigurasjon',
+advanced_tab: 'Avansert',
+save: 'Lagre',
+settings_saved: 'Lagret',
+config_success: 'Konfigurasjonen var vellykket!',
+save_failed: 'Kunne ikke lagre. Prøv igjen.',
+connection_failed: 'Kunne ikke koble til Wi-Fi. Kontroller navn og passord.',
+invalid_ssid: 'Wi-Fi-navnet kan være på maksimalt 32 byte.'
+},
+'nl-NL': {
+title: 'Netwerkconfiguratie',
+saved_wifi: 'Opgeslagen Wi-Fi',
+new_wifi: 'Nieuwe Wi-Fi',
+ssid: 'Wi-Fi-naam:',
+password: 'Wachtwoord:',
+connect: 'Verbinden',
+connecting: 'Verbinden...',
+select_wifi: 'Kies een 2,4 GHz-wifinetwerk:',
+select_wifi_5g: 'Kies een wifinetwerk:',
+signal_strong: 'Sterk signaal',
+signal_fair: 'Gemiddeld signaal',
+signal_weak: 'Zwak signaal',
+signal_unknown: 'Signaalsterkte onbekend',
+scanning: 'Scannen...',
+wifi_tab: 'Wi-Fi-configuratie',
+advanced_tab: 'Geavanceerd',
+save: 'Opslaan',
+settings_saved: 'Opgeslagen',
+config_success: 'Configuratie gelukt!',
+save_failed: 'Opslaan mislukt. Probeer het opnieuw.',
+connection_failed: 'Verbinden met Wi-Fi mislukt. Controleer de naam en het wachtwoord.',
+invalid_ssid: 'De Wi-Fi-naam mag maximaal 32 bytes lang zijn.'
+},
+'pl-PL': {
+title: 'Konfiguracja sieci',
+saved_wifi: 'Zapisane Wi-Fi',
+new_wifi: 'Nowe Wi-Fi',
+ssid: 'Nazwa Wi-Fi:',
+password: 'Hasło:',
+connect: 'Połącz',
+connecting: 'Łączenie...',
+select_wifi: 'Wybierz Wi-Fi w paśmie 2,4 GHz:',
+select_wifi_5g: 'Wybierz Wi-Fi:',
+signal_strong: 'Silny sygnał',
+signal_fair: 'Średni sygnał',
+signal_weak: 'Słaby sygnał',
+signal_unknown: 'Nieznana siła sygnału',
+scanning: 'Skanowanie...',
+wifi_tab: 'Konfiguracja Wi-Fi',
+advanced_tab: 'Zaawansowane',
+save: 'Zapisz',
+settings_saved: 'Zapisano',
+config_success: 'Konfiguracja zakończona sukcesem!',
+save_failed: 'Nie udało się zapisać. Spróbuj ponownie.',
+connection_failed: 'Nie udało się połączyć z Wi-Fi. Sprawdź nazwę i hasło.',
+invalid_ssid: 'Nazwa Wi-Fi może mieć najwyżej 32 bajty.'
+},
+'pt-PT': {
+title: 'Configuração de rede',
+saved_wifi: 'Wi-Fi guardadas',
+new_wifi: 'Nova Wi-Fi',
+ssid: 'Nome da rede Wi-Fi:',
+password: 'Palavra-passe:',
+connect: 'Ligar',
+connecting: 'A ligar...',
+select_wifi: 'Escolha uma rede Wi-Fi de 2,4 GHz:',
+select_wifi_5g: 'Escolha uma rede Wi-Fi:',
+signal_strong: 'Sinal forte',
+signal_fair: 'Sinal médio',
+signal_weak: 'Sinal fraco',
+signal_unknown: 'Intensidade do sinal desconhecida',
+scanning: 'A procurar...',
+wifi_tab: 'Configuração Wi-Fi',
+advanced_tab: 'Avançado',
+save: 'Guardar',
+settings_saved: 'Guardado',
+config_success: 'Configuração bem-sucedida!',
+save_failed: 'Não foi possível guardar. Tente novamente.',
+connection_failed: 'Não foi possível ligar ao Wi-Fi. Verifique o nome e a palavra-passe.',
+invalid_ssid: 'O nome da rede Wi-Fi pode ter, no máximo, 32 bytes.'
+},
+'ro-RO': {
+title: 'Configurare rețea',
+saved_wifi: 'Wi-Fi salvate',
+new_wifi: 'Wi-Fi nou',
+ssid: 'Nume Wi-Fi:',
+password: 'Parolă:',
+connect: 'Conectare',
+connecting: 'Se conectează...',
+select_wifi: 'Alegeți o rețea Wi-Fi de 2,4 GHz:',
+select_wifi_5g: 'Alegeți o rețea Wi-Fi:',
+signal_strong: 'Semnal puternic',
+signal_fair: 'Semnal mediu',
+signal_weak: 'Semnal slab',
+signal_unknown: 'Intensitate necunoscută',
+scanning: 'Se scanează...',
+wifi_tab: 'Configurare Wi-Fi',
+advanced_tab: 'Avansat',
+save: 'Salvare',
+settings_saved: 'Salvat',
+config_success: 'Configurare reușită!',
+save_failed: 'Salvarea a eșuat. Încercați din nou.',
+connection_failed: 'Conectarea la Wi-Fi a eșuat. Verificați numele și parola.',
+invalid_ssid: 'Numele Wi-Fi poate avea cel mult 32 de octeți.'
+},
+'ru-RU': {
+title: 'Настройка сети',
+saved_wifi: 'Сохраненные Wi-Fi',
+new_wifi: 'Новая Wi-Fi',
+ssid: 'Имя Wi-Fi:',
+password: 'Пароль:',
+connect: 'Подключить',
+connecting: 'Подключение...',
+select_wifi: 'Выберите Wi-Fi 2,4 ГГц:',
+select_wifi_5g: 'Выберите Wi-Fi:',
+signal_strong: 'Сильный сигнал',
+signal_fair: 'Средний сигнал',
+signal_weak: 'Слабый сигнал',
+signal_unknown: 'Уровень сигнала неизвестен',
+scanning: 'Сканирование...',
+wifi_tab: 'Настройка Wi-Fi',
+advanced_tab: 'Дополнительно',
+save: 'Сохранить',
+settings_saved: 'Сохранено',
+config_success: 'Настройка успешно завершена!',
+save_failed: 'Не удалось сохранить. Повторите попытку.',
+connection_failed: 'Не удалось подключиться к Wi-Fi. Проверьте имя и пароль.',
+invalid_ssid: 'Имя Wi-Fi должно занимать не более 32 байт.'
+},
+'sk-SK': {
+title: 'Konfigurácia siete',
+saved_wifi: 'Uložené Wi-Fi',
+new_wifi: 'Nové Wi-Fi',
+ssid: 'Názov Wi-Fi:',
+password: 'Heslo:',
+connect: 'Pripojiť',
+connecting: 'Pripájanie...',
+select_wifi: 'Vyberte Wi-Fi v pásme 2,4 GHz:',
+select_wifi_5g: 'Vyberte Wi-Fi:',
+signal_strong: 'Silný signál',
+signal_fair: 'Stredný signál',
+signal_weak: 'Slabý signál',
+signal_unknown: 'Neznáma sila signálu',
+scanning: 'Skenovanie...',
+wifi_tab: 'Konfigurácia Wi-Fi',
+advanced_tab: 'Pokročilé',
+save: 'Uložiť',
+settings_saved: 'Uložené',
+config_success: 'Konfigurácia bola úspešná!',
+save_failed: 'Uloženie zlyhalo. Skúste to znova.',
+connection_failed: 'Pripojenie k Wi-Fi zlyhalo. Skontrolujte názov a heslo.',
+invalid_ssid: 'Názov Wi-Fi môže mať najviac 32 bajtov.'
+},
+'sl-SI': {
+title: 'Konfiguracija omrežja',
+saved_wifi: 'Shranjeni Wi-Fi',
+new_wifi: 'Nov Wi-Fi',
+ssid: 'Ime Wi-Fi:',
+password: 'Geslo:',
+connect: 'Poveži',
+connecting: 'Povezovanje...',
+select_wifi: 'Izberite omrežje Wi-Fi 2,4 GHz:',
+select_wifi_5g: 'Izberite omrežje Wi-Fi:',
+signal_strong: 'Močan signal',
+signal_fair: 'Srednje močan signal',
+signal_weak: 'Šibek signal',
+signal_unknown: 'Neznana moč signala',
+scanning: 'Iskanje...',
+wifi_tab: 'Konfiguracija Wi-Fi',
+advanced_tab: 'Napredno',
+save: 'Shrani',
+settings_saved: 'Shranjeno',
+config_success: 'Konfiguracija uspešna!',
+save_failed: 'Shranjevanje ni uspelo. Poskusite znova.',
+connection_failed: 'Povezava z Wi-Fi ni uspela. Preverite ime in geslo.',
+invalid_ssid: 'Ime Wi-Fi ima lahko največ 32 bajtov.'
+},
+'sr-RS': {
+title: 'Конфигурација мреже',
+saved_wifi: 'Сачуване Wi-Fi мреже',
+new_wifi: 'Нова Wi-Fi мрежа',
+ssid: 'Назив Wi-Fi мреже:',
+password: 'Лозинка:',
+connect: 'Повежи',
+connecting: 'Повезивање...',
+select_wifi: 'Изаберите Wi-Fi на 2,4 GHz:',
+select_wifi_5g: 'Изаберите Wi-Fi:',
+signal_strong: 'Јак сигнал',
+signal_fair: 'Средњи сигнал',
+signal_weak: 'Слаб сигнал',
+signal_unknown: 'Непозната јачина сигнала',
+scanning: 'Скенирање...',
+wifi_tab: 'Конфигурација Wi-Fi',
+advanced_tab: 'Напредно',
+save: 'Сачувај',
+settings_saved: 'Сачувано',
+config_success: 'Конфигурација је успешна!',
+save_failed: 'Чување није успело. Покушајте поново.',
+connection_failed: 'Повезивање на Wi-Fi није успело. Проверите назив и лозинку.',
+invalid_ssid: 'Назив Wi-Fi мреже може имати највише 32 бајта.'
+},
+'sv-SE': {
+title: 'Nätverkskonfiguration',
+saved_wifi: 'Sparade Wi-Fi',
+new_wifi: 'Nytt Wi-Fi',
+ssid: 'Wi-Fi-namn:',
+password: 'Lösenord:',
+connect: 'Anslut',
+connecting: 'Ansluter...',
+select_wifi: 'Välj ett 2,4 GHz-Wi-Fi:',
+select_wifi_5g: 'Välj ett Wi-Fi:',
+signal_strong: 'Stark signal',
+signal_fair: 'Medelstark signal',
+signal_weak: 'Svag signal',
+signal_unknown: 'Okänd signalstyrka',
+scanning: 'Söker...',
+wifi_tab: 'Wi-Fi-konfiguration',
+advanced_tab: 'Avancerat',
+save: 'Spara',
+settings_saved: 'Sparat',
+config_success: 'Konfigurationen lyckades!',
+save_failed: 'Det gick inte att spara. Försök igen.',
+connection_failed: 'Det gick inte att ansluta till Wi-Fi. Kontrollera namn och lösenord.',
+invalid_ssid: 'Wi-Fi-namnet får vara högst 32 byte.'
+},
+'th-TH': {
+title: 'การกำหนดค่าเครือข่าย',
+saved_wifi: 'Wi-Fi ที่บันทึกไว้',
+new_wifi: 'Wi-Fi ใหม่',
+ssid: 'ชื่อ Wi-Fi:',
+password: 'รหัสผ่าน:',
+connect: 'เชื่อมต่อ',
+connecting: 'กำลังเชื่อมต่อ...',
+select_wifi: 'เลือก Wi-Fi ย่าน 2.4 GHz:',
+select_wifi_5g: 'เลือก Wi-Fi:',
+signal_strong: 'สัญญาณแรง',
+signal_fair: 'สัญญาณปานกลาง',
+signal_weak: 'สัญญาณอ่อน',
+signal_unknown: 'ไม่ทราบความแรงของสัญญาณ',
+scanning: 'กำลังสแกน...',
+wifi_tab: 'การกำหนดค่า Wi-Fi',
+advanced_tab: 'ขั้นสูง',
+save: 'บันทึก',
+settings_saved: 'บันทึกแล้ว',
+config_success: 'กำหนดค่าสำเร็จ!',
+save_failed: 'บันทึกไม่สำเร็จ โปรดลองอีกครั้ง',
+connection_failed: 'เชื่อมต่อ Wi-Fi ไม่สำเร็จ ตรวจสอบชื่อและรหัสผ่าน',
+invalid_ssid: 'ชื่อ Wi-Fi ต้องไม่เกิน 32 ไบต์'
+},
+'tr-TR': {
+title: 'Ağ Yapılandırması',
+saved_wifi: 'Kaydedilmiş Wi-Fi',
+new_wifi: 'Yeni Wi-Fi',
+ssid: 'Wi-Fi adı:',
+password: 'Şifre:',
+connect: 'Bağlan',
+connecting: 'Bağlanıyor...',
+select_wifi: '2,4 GHz Wi-Fi seçin:',
+select_wifi_5g: 'Wi-Fi seçin:',
+signal_strong: 'Güçlü sinyal',
+signal_fair: 'Orta sinyal',
+signal_weak: 'Zayıf sinyal',
+signal_unknown: 'Sinyal gücü bilinmiyor',
+scanning: 'Taranıyor...',
+wifi_tab: 'Wi-Fi Yapılandırması',
+advanced_tab: 'Gelişmiş',
+save: 'Kaydet',
+settings_saved: 'Kaydedildi',
+config_success: 'Yapılandırma başarılı!',
+save_failed: 'Kaydedilemedi. Tekrar deneyin.',
+connection_failed: 'Wi-Fi\'ye bağlanılamadı. Adı ve parolayı kontrol edin.',
+invalid_ssid: 'Wi-Fi adı en fazla 32 bayt olmalıdır.'
+},
+'uk-UA': {
+title: 'Налаштування мережі',
+saved_wifi: 'Збережені Wi-Fi',
+new_wifi: 'Нова Wi-Fi',
+ssid: 'Назва Wi-Fi:',
+password: 'Пароль:',
+connect: 'Підключити',
+connecting: 'Підключення...',
+select_wifi: 'Виберіть Wi-Fi 2,4 ГГц:',
+select_wifi_5g: 'Виберіть Wi-Fi:',
+signal_strong: 'Сильний сигнал',
+signal_fair: 'Середній сигнал',
+signal_weak: 'Слабкий сигнал',
+signal_unknown: 'Рівень сигналу невідомий',
+scanning: 'Сканування...',
+wifi_tab: 'Налаштування Wi-Fi',
+advanced_tab: 'Додатково',
+save: 'Зберегти',
+settings_saved: 'Збережено',
+config_success: 'Налаштування успішно завершено!',
+save_failed: 'Не вдалося зберегти. Спробуйте ще раз.',
+connection_failed: 'Не вдалося підключитися до Wi-Fi. Перевірте назву та пароль.',
+invalid_ssid: 'Назва Wi-Fi має займати не більше 32 байтів.'
+},
+'vi-VN': {
+title: 'Cấu hình mạng',
+saved_wifi: 'Wi-Fi đã lưu',
+new_wifi: 'Wi-Fi mới',
+ssid: 'Tên Wi-Fi:',
+password: 'Mật khẩu:',
+connect: 'Kết nối',
+connecting: 'Đang kết nối...',
+select_wifi: 'Chọn Wi-Fi 2,4 GHz:',
+select_wifi_5g: 'Chọn Wi-Fi:',
+signal_strong: 'Tín hiệu mạnh',
+signal_fair: 'Tín hiệu trung bình',
+signal_weak: 'Tín hiệu yếu',
+signal_unknown: 'Chưa rõ cường độ tín hiệu',
+scanning: 'Đang quét...',
+wifi_tab: 'Cấu hình Wi-Fi',
+advanced_tab: 'Tùy chọn nâng cao',
+save: 'Lưu',
+settings_saved: 'Đã lưu',
+config_success: 'Cấu hình thành công!',
+save_failed: 'Không lưu được. Hãy thử lại.',
+connection_failed: 'Không kết nối được Wi-Fi. Kiểm tra tên và mật khẩu.',
+invalid_ssid: 'Tên Wi-Fi không được vượt quá 32 byte.'
+},
+'zh-CN': {
+title: '网络配置',
+saved_wifi: '已保存的 Wi-Fi',
+saved_order_note: '从上到下依次尝试连接，用 ↑ / ↓ 调整顺序，排在最上面的优先连接。',
+saved_priority: '优先',
+saved_move_up: '上移',
+saved_move_down: '下移',
+saved_delete: '删除',
+new_wifi: '新的 Wi-Fi',
+ssid: 'Wi-Fi 名称:',
+password: '密码:',
+connect: '连接',
+connecting: '正在连接...',
+select_wifi: '选择 2.4GHz Wi-Fi:',
+select_wifi_5g: '选择 Wi-Fi:',
+signal_strong: '信号强',
+signal_fair: '信号中等',
+signal_weak: '信号弱',
+signal_unknown: '信号强度未知',
+scanning: '扫描中...',
+scan: '扫描',
+scan_hidden: '扫描隐藏 WiFi',
+wifi_tab: 'WiFi',
+debug_tab: '调试',
+debug_title: '调试',
+debug_live_temp: 'CPU 温度',
+debug_brightness: '显示屏亮度',
+debug_brightness_note: 'OLED 对比度（0–255，0 最暗、255 最亮），拖动立即生效并自动保存。',
+debug_led_brightness: 'LED 亮度',
+debug_led_brightness_note: '板载蓝光 LED（GPIO8，低电平点亮，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 1.5 秒用于预览。',
+debug_mic_gain: '麦克风灵敏度',
+debug_mic_gain_note: '输入增益 1.0×–2.0×（默认 1.0×），拖动立即生效并自动保存；影响唤醒词和语音识别，过大易破音。',
+debug_logs: '运行日志',
+debug_logs_note: '实时查看设备运行日志（自动刷新），排查问题用。',
+debug_logs_link: '打开运行日志',
+debug_heaptrace: '堆统计调试钩子',
+debug_heaptrace_note: '勾选后启用逐模块堆占用统计（内部堆约 +3.5KB，默认关闭）。不写 NVS / 不进配置文件导出导入；每次启动默认关闭（重启即失效）。仅调试用，查完请取消勾选。',
+debug_heaptrace_label: '启用堆统计调试钩子',
+debug_heap_link: '打开堆统计报告',
+debug_flip: '显示屏 180° 反转',
+debug_flip_note: '勾选后屏幕内容立即旋转 180°，自动保存，重启后保持。',
+debug_flip_label: '启用 180° 反转',
+debug_flip_on: '已开启（180°）',
+debug_flip_off: '未开启',
+debug_wake_sleep: '息屏后语音唤醒',
+debug_wake_sleep_note: '开启后熄屏/休眠时仍继续监听唤醒词“你好小智”，唤醒后自动亮屏；会持续占用麦克风和 CPU，耗电会多一些。关闭后熄屏即停止监听，需要按键唤醒。',
+debug_wake_sleep_label: '息屏之后照样可以唤醒',
+debug_wake_sleep_on: '已开启（耗电略增）',
+debug_wake_sleep_off: '未开启（省电，仅按键唤醒）',
+debug_screen_off: '息屏时间',
+debug_screen_off_note: '屏幕无操作后自动熄屏的时间（1–30 分钟，默认 5 分钟），拖动立即生效并自动保存；按键或语音唤醒后会重新计时。',
+debug_live_screen_off: '当前息屏时间',
+debug_min_unit: '分钟',
+debug_live: '实时状态',
+debug_live_note: '每 2 秒自动刷新，显示设备当前的实际值。',
+debug_live_brightness: '当前亮度',
+debug_live_led: '当前 LED 亮度',
+debug_live_mic: '当前麦克风灵敏度',
+debug_live_flip: '屏幕反转',
+debug_live_wake_sleep: '息屏唤醒',
+debug_restart: '重启设备',
+debug_restart_note: '点击后设备立即重启，配网页会断开连接，重启完成后重新连接即可。',
+debug_restart_btn: '立即重启',
+restarting: '正在重启…',
+status_tab: '状态',
+status_title: '设备状态',
+radio_tab: '网络播放',
+radio_title: '网络播放',
+mode_title: '运行模式',
+mode_note: '切换立即生效（仅本次运行，不写入导出的配置文件）；每次开机默认回到小智。选择「网络播放」后小智语音后台会全部停止（唤醒词、对话、服务器连接），资源让给网络播放。',
+mode_xiaozhi: '小智',
+mode_radio: '网络播放',
+        st_ip: 'IP 地址',
+        st_mac: 'MAC 地址',
+st_version: '固件版本',
+st_time: '日期时间',
+st_uptime: '运行时间',
+st_ssid: '当前网络',
+st_rssi: 'Wi-Fi 信号',
+st_battery: '电池电压',
+st_battery_none: '不支持（本板无电池检测，USB 供电）',
+st_playing: '播放状态',
+st_not_connected: '未连接',
+st_time_unsynced: '未同步（未联网校时）',
+screenshot_dl: '下载屏幕截图',
+config_title: '配置文件（xiaozhi-esp32-radio.txt）',
+config_note: '导出：WiFi（含密码）+ 显示屏/LED 亮度 + 反转 + 熄屏保持唤醒 + 息屏时间 + 麦克风灵敏度 + 重采样 + 高级设置 + 电台/播客/收藏 + 音量。可自行编辑后导入恢复。',
+config_export: '导出配置文件',
+config_import_btn: '导入配置文件',
+config_done: '配置已导出（xiaozhi-esp32-radio.txt）',
+config_imported: '已导入：恢复 %d 个电台，%w 个 WiFi 已提交',
+np_idle: '未在播放',
+np_state_idle: '空闲',
+np_state_playing: '播放中',
+np_state_paused: '已暂停',
+np_bitrate: '码率',
+np_codec: '编码',
+np_signal: '信号',
+np_url_label: '当前播放的连接：%s',
+np_vol: '音量',
+np_vol_value: '60',
+radio_search_ph: '搜索电台',
+prev: '上一个',
+play: '播放',
+pause: '暂停',
+stop: '停止',
+next: '下一个',
+radio_note: '演示数据：中国之声为内置默认台，其余为预览演示；后端接口开发中。',
+cat_netradio: '网络电台',
+cat_podcast: '播客',
+cat_netdisk: '网盘播放',
+cat_samba: 'Samba',
+cat_webdav: 'WebDAV',
+cat_subsonic: 'Subsonic',
+netdisk_empty: '网盘播放功能开发中，敬请期待。',
+my_podcasts: '我的播客',
+fav_podcasts: '收藏的播客',
+fav_podcast_empty: '还没有收藏，搜索后点「☆」',
+search: '搜索',
+search_source: '搜索 · radio-browser.info 全球电台目录',
+qtfm_source: '搜索 · 蜻蜓FM',
+qtfm_search_ph: '搜索蜻蜓FM电台',
+qtfm_search_hint: '输入关键字，搜索蜻蜓FM电台（国内直连）',
+search_results: '搜索结果',
+edit_stations_title: '批量编辑我的电台',
+edit_stations_hint: '每行一个电台，格式：台名=地址（支持 m3u/txt 一次性粘贴）',
+save_list: '保存列表',
+favorites_title: '收藏的电台',
+podcast_title: '播客',
+podcast_source: '搜索 · iTunes 播客目录',
+podcast_search_ph: '搜索播客',
+podcast_search_hint: '输入关键字，从 iTunes 播客目录搜索',
+podcast_empty: '还没有播客，搜索后点「添加」',
+fav_empty: '还没有收藏，搜索后点「收藏」',
+add_fav: '添加到收藏',
+remove_fav: '移出收藏',
+radio_search_hint: '输入关键字，从全球电台目录搜索（多镜像自动回退）',
+    radio_searching: '搜索中...',
+    radio_search_done: '搜出 %d 个 · 可播放 %ok · 失败 %fail（%m 镜像）',
+    radio_search_found: '搜出 %d 个 · 点台名复制连接，点 ▶ 推送给设备播放（%m 镜像）',
+    copied_link: '已复制连接',
+    test_stream: '临时测试流媒体',
+    test_stream_note: '粘贴电台连接（URL）或「台名,连接」格式，自动分离台名和地址；点击播放即推送给设备。',
+    test_stream_ph: '粘贴连接 或 台名,连接',
+    test_stream_hint: '粘贴电台地址后点击播放',
+    test_stream_empty: '请先粘贴电台连接',
+    test_stream_invalid: '连接地址为空，请检查格式',
+    test_stream_failed: '推送播放失败，请检查连接',
+radio_search_failed: '所有镜像均连接失败，请检查网络',
+radio_dir_unreachable: '全球电台目录（境外）当前不可达，请使用下方「蜻蜓FM」搜索国内电台',
+my_stations: '我的电台',
+add_station: '添加到我的电台',
+radio_empty: '还没有电台，先在上方搜索并添加',
+ft_heap: '内部堆内存',
+ft_cpu: 'CPU',
+ft_net: '网络',
+advanced_tab: '高级',
+save: '保存',
+settings_saved: '已保存',
+config_success: '配置成功！',
+save_failed: '保存失败，请重试。',
+scan_failed: '扫描失败，请再点一次「扫描」。',
+connection_failed: '连接 Wi-Fi 失败，请检查名称和密码。',
+invalid_ssid: 'Wi-Fi 名称最多为 32 字节。'
+},
+'zh-TW': {
+title: '網路設定',
+saved_wifi: '已儲存的 Wi-Fi',
+new_wifi: '新的 Wi-Fi',
+ssid: 'Wi-Fi 名稱:',
+password: '密碼:',
+connect: '連接',
+connecting: '正在連接...',
+select_wifi: '選擇 2.4GHz Wi-Fi:',
+select_wifi_5g: '選擇 Wi-Fi:',
+signal_strong: '訊號強',
+signal_fair: '訊號中等',
+signal_weak: '訊號弱',
+signal_unknown: '訊號強度未知',
+scanning: '掃描中...',
+wifi_tab: 'Wi-Fi 設定',
+advanced_tab: '進階選項',
+save: '儲存',
+settings_saved: '已儲存',
+config_success: '設定成功！',
+save_failed: '儲存失敗，請重試。',
+connection_failed: '連線 Wi-Fi 失敗，請檢查名稱和密碼。',
+invalid_ssid: 'Wi-Fi 名稱最多為 32 位元組。'
+}
+};
+const languageMap = {
+'ar': 'ar-SA', 'ar-SA': 'ar-SA', 'ar-EG': 'ar-SA', 'ar-AE': 'ar-SA',
+'bg': 'bg-BG', 'bg-BG': 'bg-BG',
+'ca': 'ca-ES', 'ca-ES': 'ca-ES',
+'cs': 'cs-CZ', 'cs-CZ': 'cs-CZ',
+'da': 'da-DK', 'da-DK': 'da-DK',
+'de': 'de-DE', 'de-DE': 'de-DE', 'de-AT': 'de-DE', 'de-CH': 'de-DE',
+'el': 'el-GR', 'el-GR': 'el-GR',
+'en': 'en-US', 'en-US': 'en-US', 'en-GB': 'en-US', 'en-CA': 'en-US', 'en-AU': 'en-US',
+'es': 'es-ES', 'es-ES': 'es-ES', 'es-MX': 'es-ES', 'es-AR': 'es-ES',
+'fa': 'fa-IR', 'fa-IR': 'fa-IR',
+'fi': 'fi-FI', 'fi-FI': 'fi-FI',
+'fil': 'fil-PH', 'fil-PH': 'fil-PH', 'tl': 'fil-PH',
+'fr': 'fr-FR', 'fr-FR': 'fr-FR', 'fr-CA': 'fr-FR', 'fr-BE': 'fr-FR',
+'he': 'he-IL', 'he-IL': 'he-IL', 'iw': 'he-IL',
+'hi': 'hi-IN', 'hi-IN': 'hi-IN',
+'hr': 'hr-HR', 'hr-HR': 'hr-HR',
+'hu': 'hu-HU', 'hu-HU': 'hu-HU',
+'id': 'id-ID', 'id-ID': 'id-ID',
+'it': 'it-IT', 'it-IT': 'it-IT', 'it-CH': 'it-IT',
+'ja': 'ja-JP', 'ja-JP': 'ja-JP',
+'ko': 'ko-KR', 'ko-KR': 'ko-KR',
+'ms': 'ms-MY', 'ms-MY': 'ms-MY',
+'nb': 'nb-NO', 'nb-NO': 'nb-NO', 'no': 'nb-NO', 'nn': 'nb-NO',
+'nl': 'nl-NL', 'nl-NL': 'nl-NL', 'nl-BE': 'nl-NL',
+'pl': 'pl-PL', 'pl-PL': 'pl-PL',
+'pt': 'pt-PT', 'pt-PT': 'pt-PT', 'pt-BR': 'pt-PT',
+'ro': 'ro-RO', 'ro-RO': 'ro-RO',
+'ru': 'ru-RU', 'ru-RU': 'ru-RU',
+'sk': 'sk-SK', 'sk-SK': 'sk-SK',
+'sl': 'sl-SI', 'sl-SI': 'sl-SI',
+'sr': 'sr-RS', 'sr-RS': 'sr-RS',
+'sv': 'sv-SE', 'sv-SE': 'sv-SE',
+'th': 'th-TH', 'th-TH': 'th-TH',
+'tr': 'tr-TR', 'tr-TR': 'tr-TR',
+'uk': 'uk-UA', 'uk-UA': 'uk-UA',
+'vi': 'vi-VN', 'vi-VN': 'vi-VN',
+'zh': 'zh-CN', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW'
+};
+function translate(key) {
+const lang = document.getElementById('language').value;
+return (translations[lang] || {})[key] || translations['en-US'][key];
+}
+function showLocalizedMessage(id, key) {
+const element = document.getElementById(id);
+element.setAttribute('data-lang-message', key);
+element.textContent = translate(key);
+}
+function clearLocalizedMessage(id) {
+const element = document.getElementById(id);
+element.removeAttribute('data-lang-message');
+element.textContent = '';
+}
+function responseError(message, fallbackKey) {
+const keys = {
+'Invalid SSID': 'invalid_ssid'
+};
+const error = new Error(message || fallbackKey);
+error.translationKey = Object.prototype.hasOwnProperty.call(keys, message) ? keys[message] : fallbackKey;
+return error;
+}
+/**
+* Get supported language code from browser language
+*/
+function getSupportedLanguage(lang) {
+if (languageMap[lang]) {
+return languageMap[lang];
+}
+const mainLang = lang.split('-')[0];
+if (languageMap[mainLang]) {
+return languageMap[mainLang];
+}
+return 'en-US';
+}
+/**
+* Change the page language
+*/
+function changeLanguage() {
+const lang = document.getElementById('language').value;
+if (!translations[lang]) {
+console.warn(`Unsupported language: ${lang}, defaulting to English`);
+document.getElementById('language').value = 'en-US';
+return changeLanguage();
+}
+document.title = translations[lang].title;
+document.documentElement.lang = lang;
+document.documentElement.dir = ['ar-SA', 'fa-IR', 'he-IL'].includes(lang) ? 'rtl' : 'ltr';
+document.querySelectorAll('[data-lang]').forEach(element => {
+const key = element.getAttribute('data-lang');
+element.textContent = translations[lang][key] || translations['en-US'][key] || element.textContent;
+});
+document.querySelectorAll('[data-lang-value]').forEach(element => {
+const key = element.getAttribute('data-lang-value');
+element.value = translations[lang][key] || translations['en-US'][key] || element.value;
+});
+document.querySelectorAll('[data-lang-placeholder]').forEach(element => {
+const key = element.getAttribute('data-lang-placeholder');
+element.placeholder = translations[lang][key] || translations['en-US'][key];
+});
+document.querySelectorAll('[data-lang-aria-label]').forEach(element => {
+const key = element.getAttribute('data-lang-aria-label');
+element.setAttribute('aria-label', translations[lang][key] || translations['en-US'][key]);
+});
+document.querySelectorAll('[data-lang-message]').forEach(element => {
+element.textContent = translate(element.getAttribute('data-lang-message'));
+});
+const apList = document.getElementById('ap_list');
+if (apList.firstChild) {
+const selectText = support5G ? translations[lang].select_wifi_5g : translations[lang].select_wifi;
+apList.firstChild.textContent = selectText;
+}
+localStorage.setItem('preferred_language', lang);
+portalAdvanced.refreshLanguage();
+}
+/**
+* Render saved Wi-Fi list
+*/
+let savedSsids = [];
+function renderSavedList() {
+const savedListContainer = document.getElementById('saved_list_container');
+const savedList = document.getElementById('saved_list');
+savedList.innerHTML = '';
+savedSsids.forEach((ssid, index) => {
+const li = document.createElement('li');
+const name = document.createElement('span');
+name.textContent = ssid;
+if (index === 0) {
+const tag = document.createElement('span');
+tag.className = 'saved-priority';
+tag.textContent = translate('saved_priority');
+name.appendChild(tag);
+}
+li.appendChild(name);
+const actions = document.createElement('span');
+actions.className = 'saved-actions';
+const up = document.createElement('button');
+up.type = 'button';
+up.className = 'move-btn';
+up.textContent = '↑';
+up.title = translate('saved_move_up');
+up.disabled = index === 0;
+up.onclick = () => moveSavedUp(index);
+const down = document.createElement('button');
+down.type = 'button';
+down.className = 'move-btn';
+down.textContent = '↓';
+down.title = translate('saved_move_down');
+down.disabled = index === savedSsids.length - 1;
+down.onclick = () => moveSavedDown(index);
+const del = document.createElement('button');
+del.type = 'button';
+del.textContent = '❌';
+del.title = translate('saved_delete');
+del.onclick = () => deleteItem(del, index);
+actions.append(up, down, del);
+li.appendChild(actions);
+savedList.appendChild(li);
+});
+savedListContainer.style.display = savedSsids.length > 0 ? 'block' : 'none';
+}
+/**
+* 提交顺序调整到设备（顺序即连接优先级，第一项优先）
+*/
+function moveSaved(index, dir) {
+fetch('/saved/move?index=' + index + '&dir=' + dir, { cache: 'no-store' })
+.then(response => response.json())
+.then(() => loadSavedList())
+.catch(() => loadSavedList());
+}
+/**
+* Move saved Wi-Fi up (manual reorder)
+*/
+function moveSavedUp(index) {
+if (index <= 0) return;
+moveSaved(index, 'up');
+}
+/**
+* Move saved Wi-Fi down (manual reorder)
+*/
+function moveSavedDown(index) {
+if (index >= savedSsids.length - 1) return;
+moveSaved(index, 'down');
+}
+/**
+* Delete saved Wi-Fi network
+*/
+function deleteItem(item, index) {
+item.disabled = true;
+savedSsids.splice(index, 1);
+renderSavedList();
+fetch('/saved/delete?index=' + index)
+.then(response => response.json())
+.catch(() => {});
+}
+/**
+* Set default Wi-Fi network (move to top)
+*/
+function setDefaultItem(item, index) {
+item.disabled = true;
+fetch('/saved/set_default?index=' + index)
+.then(response => response.json())
+.then(data => {
+loadSavedList();
+});
+}
+/**
+* Load saved Wi-Fi list from server
+*/
+function loadSavedList() {
+fetch('/saved/list')
+.then(response => response.json())
+.then(data => {
+savedSsids = data;
+renderSavedList();
+});
+}
+/**
+* Load available Wi-Fi networks
+*/
+function loadAPList() {
+const apList = document.getElementById('ap_list');
+const scanBtn = document.getElementById('scan-btn');
+if ((scanBtn && scanBtn.disabled) || (typeof button !== 'undefined' && button && button.disabled)) {
+return;
+}
+const lang = document.getElementById('language').value;
+if (scanBtn) scanBtn.disabled = true;
+const hasExistingAPs = apList.querySelector('a') !== null;
+if (!hasExistingAPs) {
+apList.innerHTML = '<p class="scanning">' + translations[lang].scanning + '</p>';
+}
+const scanHidden = document.getElementById('scan_hidden').checked;
+const scanUrl = '/scan' + (scanHidden ? '?hidden=1' : '');
+// 【xg3】扫描时 AP 会短暂离开信道：单次请求 8 秒超时 + 失败自动重试 1 次，
+// 避免请求挂死后页面永远停在“扫描中…”；仍失败则提示并可再次点击扫描。
+const fetchScanOnce = () => {
+const ctrl = new AbortController();
+const timer = setTimeout(() => ctrl.abort(), 8000);
+return fetch(scanUrl, { cache: 'no-store', signal: ctrl.signal })
+.finally(() => clearTimeout(timer))
+.then(response => {
+if (!response.ok) throw new Error('HTTP ' + response.status);
+return response.json();
+});
+};
+(async () => {
+let data;
+try {
+data = await fetchScanOnce();
+} catch (e1) {
+try {
+await new Promise(r => setTimeout(r, 400));
+data = await fetchScanOnce();
+} catch (e2) {
+console.error('Error:', e2);
+if (!hasExistingAPs) {
+apList.innerHTML = '<p class="scanning">' + (translate('scan_failed') || '扫描失败，请重试。') + '</p>';
+}
+if (scanBtn) scanBtn.disabled = false;
+return;
+}
+}
+support5G = data.support_5g;
+const lang2 = document.getElementById('language').value;
+const selectText = support5G ? translations[lang2].select_wifi_5g : translations[lang2].select_wifi;
+apList.innerHTML = '<p>' + selectText + '</p>';
+data.aps.forEach(ap => {
+const link = document.createElement('a');
+link.href = '#';
+const name = document.createElement('span');
+name.className = 'ap-name';
+name.setAttribute('dir', 'auto');
+name.textContent = ap.ssid;
+link.appendChild(name);
+const details = document.createElement('span');
+details.className = 'ap-details';
+const signal = document.createElement('span');
+signal.className = 'signal-bars';
+const strength = Number.isFinite(ap.rssi) ? (ap.rssi >= -55 ? 3 : ap.rssi >= -70 ? 2 : 1) : 0;
+const signalKey = ['signal_unknown', 'signal_weak', 'signal_fair', 'signal_strong'][strength];
+signal.setAttribute('role', 'img');
+signal.setAttribute('data-lang-aria-label', signalKey);
+signal.setAttribute('aria-label', translations[lang2][signalKey] || translations['en-US'][signalKey]);
+for (let i = 0; i < 3; i++) {
+const bar = document.createElement('span');
+if (i < strength) bar.className = 'active';
+signal.appendChild(bar);
+}
+details.appendChild(signal);
+const security = document.createElement('span');
+security.textContent = ap.authmode === 0 ? '🌐' : '🔒';
+details.appendChild(security);
+link.appendChild(details);
+link.addEventListener('click', event => {
+event.preventDefault();
+ssid.value = ap.ssid;
+ssid.setAttribute('readonly', '');
+ssid.blur();
+});
+apList.appendChild(link);
+});
+if (scanBtn) scanBtn.disabled = false;
+})();
+}
+/**
+* Submit Wi-Fi connection form
+*/
+async function submitForm(event) {
+event.preventDefault();
+button.disabled = true;
+clearLocalizedMessage('error');
+const loadingOverlay = document.getElementById('loadingOverlay');
+loadingOverlay.classList.add('show');
+const payload = {
+ssid: ssid.value,
+password: document.getElementById('password').value
+};
+try {
+const response = await fetch('/submit', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(payload)
+});
+const data = await response.json();
+if (!data.success) {
+throw responseError(data.error, 'connection_failed');
+}
+button.disabled = false;
+const lang = document.getElementById('language').value;
+const successMessage = (translations[lang] && translations[lang].config_success) ||
+translations['en-US'].config_success;
+const doneUrl = new URL('/done.html', window.location.href);
+doneUrl.searchParams.set('lang', lang);
+doneUrl.searchParams.set('message', successMessage);
+window.location.href = doneUrl.pathname + doneUrl.search;
+} catch (err) {
+loadingOverlay.classList.remove('show');
+showLocalizedMessage('error', (err && err.translationKey) || 'connection_failed');
+button.disabled = false;
+}
+}
+const validTabs = ['status', 'radio', 'advanced', 'wifi', 'debug'];
+/**
+* Switch between tabs
+* @param {string} tabName - target tab
+* @param {boolean} fromHash - true when triggered by hashchange (avoid pushing URL again)
+*/
+function switchTab(tabName, fromHash) {
+document.querySelectorAll('.tab-content').forEach(content => {
+content.classList.remove('active');
+});
+document.querySelectorAll('.tab').forEach(tab => {
+tab.classList.remove('active');
+});
+document.getElementById(tabName + '-tab').classList.add('active');
+document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+if (tabName === 'advanced') portalAdvanced.load();
+if (tabName === 'radio') loadRadioTab();
+if (tabName === 'debug') { loadScreenBrightness(); loadLedBrightness(); loadMicGain(); loadScreenFlip(); loadWakeSleep(); loadScreenOffMinutes(); loadResample(); loadHeapTrace(); startDebugPolling(); }
+if (!fromHash && location.hash !== '#' + tabName) {
+history.pushState(null, '', '#' + tabName);
+}
+}
+window.addEventListener('hashchange', () => {
+const tabName = (location.hash || '#status').replace('#', '');
+if (validTabs.includes(tabName)) {
+switchTab(tabName, true);
+} else {
+switchTab('status', true);
+}
+});
+/**
+* 显示屏亮度：拖动即时生效（同一时刻只有一个请求，后续值合并为最新值再发）
+*/
+let screenBrightnessInFlight = false;
+let screenBrightnessPending = null;
+
+function applyBrightnessValue(value) {
+const slider = document.getElementById('screen-brightness');
+const num = document.getElementById('screen-brightness-num');
+if (slider) slider.value = value;
+if (num) num.textContent = value;
+}
+
+async function sendScreenBrightness(value, persist) {
+if (screenBrightnessInFlight) {
+if (screenBrightnessPending !== null) {
+screenBrightnessPending.value = value;
+screenBrightnessPending.persist = screenBrightnessPending.persist || !!persist;
+} else {
+screenBrightnessPending = { value: value, persist: !!persist };
+}
+return;
+}
+screenBrightnessInFlight = true;
+try {
+await fetch('/screen/brightness', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value, persist: persist ? 1 : 0 })
+});
+} catch (e) {}
+screenBrightnessInFlight = false;
+if (screenBrightnessPending !== null) {
+const next = screenBrightnessPending;
+screenBrightnessPending = null;
+sendScreenBrightness(next.value, next.persist);
+}
+}
+
+function loadScreenBrightness() {
+fetch('/screen/brightness', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyBrightnessValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* LED 亮度：拖动即时生效（同一时刻只有一个请求，后续值合并为最新值再发）
+*/
+let ledBrightnessInFlight = false;
+let ledBrightnessPending = null;
+let lastLedTouch = 0;
+
+function applyLedBrightnessValue(value) {
+const slider = document.getElementById('led-brightness');
+const num = document.getElementById('led-brightness-num');
+if (slider) slider.value = value;
+if (num) num.textContent = value;
+}
+
+async function sendLedBrightness(value, persist) {
+if (ledBrightnessInFlight) {
+if (ledBrightnessPending !== null) {
+ledBrightnessPending.value = value;
+ledBrightnessPending.persist = ledBrightnessPending.persist || !!persist;
+} else {
+ledBrightnessPending = { value: value, persist: !!persist };
+}
+return;
+}
+ledBrightnessInFlight = true;
+try {
+await fetch('/led/brightness', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value, persist: persist ? 1 : 0 })
+});
+} catch (e) {}
+ledBrightnessInFlight = false;
+if (ledBrightnessPending !== null) {
+const next = ledBrightnessPending;
+ledBrightnessPending = null;
+sendLedBrightness(next.value, next.persist);
+}
+}
+
+function loadLedBrightness() {
+fetch('/led/brightness', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyLedBrightnessValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* 麦克风灵敏度：拖动即时生效（同一时刻只有一个请求，后续值合并为最新值再发）
+* 后端 value 为增益 x10（10..20 对应 1.0x..2.0x）
+*/
+let micGainInFlight = false;
+let micGainPending = null;
+
+function applyMicGainValue(value) {
+const slider = document.getElementById('mic-gain');
+const num = document.getElementById('mic-gain-num');
+if (slider) slider.value = value;
+if (num) num.textContent = (value / 10).toFixed(1) + '×';
+}
+
+async function sendMicGain(value, persist) {
+if (micGainInFlight) {
+if (micGainPending !== null) {
+micGainPending.value = value;
+micGainPending.persist = micGainPending.persist || !!persist;
+} else {
+micGainPending = { value: value, persist: !!persist };
+}
+return;
+}
+micGainInFlight = true;
+try {
+await fetch('/mic/gain', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value, persist: persist ? 1 : 0 })
+});
+} catch (e) {}
+micGainInFlight = false;
+if (micGainPending !== null) {
+const next = micGainPending;
+micGainPending = null;
+sendMicGain(next.value, next.persist);
+}
+}
+
+function loadMicGain() {
+fetch('/mic/gain', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyMicGainValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* 显示屏 180° 反转：勾选立即生效（value 0/1）
+*/
+let flipInFlight = false;
+let flipPending = null;
+let lastFlipTouch = 0;
+let lastBrightnessTouch = 0;
+let lastMicTouch = 0;
+
+function applyFlipValue(value) {
+const box = document.getElementById('screen-flip');
+const state = document.getElementById('screen-flip-state');
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (box) box.checked = !!value;
+if (state) state.textContent = value ? (lang.debug_flip_on || 'On (180°)') : (lang.debug_flip_off || 'Off');
+}
+
+async function sendFlip(value) {
+if (flipInFlight) {
+flipPending = value;
+return;
+}
+flipInFlight = true;
+try {
+await fetch('/screen/flip', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value ? 1 : 0 })
+});
+} catch (e) {}
+flipInFlight = false;
+if (flipPending !== null) {
+const next = flipPending;
+flipPending = null;
+sendFlip(next);
+}
+}
+
+function loadScreenFlip() {
+fetch('/screen/flip', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyFlipValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* 熄屏后语音唤醒开关（value 0/1）：开启后熄屏仍监听唤醒词（耗电略增）
+*/
+let wakeSleepInFlight = false;
+let wakeSleepPending = null;
+let lastWakeSleepTouch = 0;
+
+function applyWakeSleepValue(value) {
+const box = document.getElementById('wake-on-sleep');
+const state = document.getElementById('wake-on-sleep-state');
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (box) box.checked = !!value;
+if (state) state.textContent = value ? (lang.debug_wake_sleep_on || 'On') : (lang.debug_wake_sleep_off || 'Off');
+}
+
+async function sendWakeSleep(value) {
+if (wakeSleepInFlight) {
+wakeSleepPending = value;
+return;
+}
+wakeSleepInFlight = true;
+try {
+await fetch('/screen/wake_on_sleep', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value ? 1 : 0 })
+});
+} catch (e) {}
+wakeSleepInFlight = false;
+if (wakeSleepPending !== null) {
+const next = wakeSleepPending;
+wakeSleepPending = null;
+sendWakeSleep(next);
+}
+}
+
+function loadWakeSleep() {
+fetch('/screen/wake_on_sleep', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyWakeSleepValue(data.value);
+})
+.catch(() => {});
+}
+
+/**
+* 三次插值重采样开关（默认关，勾选保存后重启/切台生效）：串行防并发占满 socket
+*/
+let resampleInFlight = false;
+let resamplePending = null;
+let lastResampleTouch = 0;
+
+function applyResampleValue(value) {
+const el = document.getElementById('resample-hermite');
+const st = document.getElementById('resample-hermite-state');
+if (el) el.checked = !!value;
+if (st) st.textContent = value ? '已启用（重启生效）' : '关闭';
+}
+
+function sendResample(value) {
+if (resampleInFlight) {
+resamplePending = value;
+return Promise.resolve();
+}
+resampleInFlight = true;
+const p = fetch('/audio/resample_hermite', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value ? 1 : 0 })
+}).finally(() => { resampleInFlight = false; });
+if (resamplePending !== null) {
+const next = resamplePending;
+resamplePending = null;
+p.then(() => sendResample(next));
+}
+return p.catch(() => {});
+}
+
+const resampleBox = document.getElementById('resample-hermite');
+if (resampleBox) {
+resampleBox.addEventListener('change', function () {
+// 重启才生效的配置项：勾选本地立即保持（不被轮询弹回），POST 写 NVS
+applyResampleValue(this.checked);
+document.getElementById('resample-hermite-state').textContent = '保存中…';
+sendResample(this.checked).then(() => {
+document.getElementById('resample-hermite-state').textContent = this.checked ? '已保存，重启生效' : '已保存（关闭）';
+}).catch(() => {
+document.getElementById('resample-hermite-state').textContent = this.checked ? '已保存，重启生效' : '已保存（关闭）';
+});
+});
+}
+
+function loadResample() {
+fetch('/audio/resample_hermite', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyResampleValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* 堆统计调试钩子（RTC 临时区开关，默认关，勾选立即生效+重启保持）：串行防并发占满 socket
+*/
+let heapTraceInFlight = false;
+let heapTracePending = null;
+
+function applyHeapTraceValue(value) {
+const el = document.getElementById('heaptrace-enable');
+const st = document.getElementById('heaptrace-state');
+if (el) el.checked = !!value;
+if (st) st.textContent = value ? '已启用' : '关闭';
+}
+
+function sendHeapTrace(value) {
+if (heapTraceInFlight) {
+heapTracePending = value;
+return Promise.resolve();
+}
+heapTraceInFlight = true;
+const p = fetch('/debug/heaptrace', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value ? 1 : 0 })
+}).finally(() => { heapTraceInFlight = false; });
+if (heapTracePending !== null) {
+const next = heapTracePending;
+heapTracePending = null;
+p.then(() => sendHeapTrace(next));
+}
+return p.catch(() => {});
+}
+
+const heapTraceBox = document.getElementById('heaptrace-enable');
+if (heapTraceBox) {
+heapTraceBox.addEventListener('change', function () {
+applyHeapTraceValue(this.checked);
+document.getElementById('heaptrace-state').textContent = '保存中…';
+sendHeapTrace(this.checked).then(() => {
+document.getElementById('heaptrace-state').textContent = this.checked ? '已启用' : '已关闭';
+}).catch(() => {
+document.getElementById('heaptrace-state').textContent = this.checked ? '已启用' : '已关闭';
+});
+});
+}
+
+function loadHeapTrace() {
+fetch('/debug/heaptrace', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyHeapTraceValue(data.value);
+})
+.catch(() => {});
+}
+/**
+* 息屏时间（分钟 1..30）：拖动立即生效（同一时刻只有一个请求，后续值合并为最新值再发）
+*/
+let screenOffInFlight = false;
+let screenOffPending = null;
+let lastScreenOffTouch = 0;
+
+function applyScreenOffValue(value) {
+const slider = document.getElementById('screen-off-min');
+const num = document.getElementById('screen-off-min-num');
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (slider) slider.value = value;
+if (num) num.textContent = value + ' ' + (lang.debug_min_unit || 'min');
+}
+
+async function sendScreenOffMinutes(value, persist) {
+if (screenOffInFlight) {
+if (screenOffPending !== null) {
+screenOffPending.value = value;
+screenOffPending.persist = screenOffPending.persist || !!persist;
+} else {
+screenOffPending = { value: value, persist: !!persist };
+}
+return;
+}
+screenOffInFlight = true;
+try {
+await fetch('/screen/off_minutes', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: value, persist: persist ? 1 : 0 })
+});
+} catch (e) {}
+screenOffInFlight = false;
+if (screenOffPending !== null) {
+const next = screenOffPending;
+screenOffPending = null;
+sendScreenOffMinutes(next.value, next.persist);
+}
+}
+
+function loadScreenOffMinutes() {
+fetch('/screen/off_minutes', { cache: 'no-store' })
+.then(response => response.json())
+.then(data => {
+if (data && typeof data.value === 'number') applyScreenOffValue(data.value);
+})
+.catch(() => {});
+}
+
+/**
+* 调试页实时状态：每 2 秒刷新一次，把设备当前实际值实时显示出来
+*/
+let debugPollTimer = null;
+let debugPolling = false;
+function isDebugTabActive() {
+const tab = document.getElementById('debug-tab');
+return !!tab && tab.classList.contains('active');
+}
+async function refreshDebugLive() {
+if (!isDebugTabActive()) return;
+const getJson = (url) => fetch(url, { cache: 'no-store' })
+.then(r => (r.ok ? r.json() : null)).catch(() => null);
+const now = Date.now();
+// 串行请求：设备 lwIP socket 总数只有 10 个，并发 5~6 个请求会占满导致新连接被拒（页面打不开）
+const status = await getJson('/status');
+const brightness = await getJson('/screen/brightness');
+const ledBrightness = await getJson('/led/brightness');
+const mic = await getJson('/mic/gain');
+const flip = await getJson('/screen/flip');
+const wakeSleep = await getJson('/screen/wake_on_sleep');
+const screenOff = await getJson('/screen/off_minutes');
+if (brightness && typeof brightness.value === 'number') {
+// 正在拖动时不用旧值把滑块拉回去
+if (!screenBrightnessInFlight && screenBrightnessPending === null && now - lastBrightnessTouch > 1200) {
+applyBrightnessValue(brightness.value);
+}
+const el = document.getElementById('dl-brightness');
+if (el) el.textContent = brightness.value + ' / 255';
+}
+if (ledBrightness && typeof ledBrightness.value === 'number') {
+if (!ledBrightnessInFlight && ledBrightnessPending === null && now - lastLedTouch > 1200) {
+applyLedBrightnessValue(ledBrightness.value);
+}
+const el = document.getElementById('dl-led');
+if (el) el.textContent = ledBrightness.value + ' / 255';
+}
+if (mic && typeof mic.value === 'number') {
+if (!micGainInFlight && micGainPending === null && now - lastMicTouch > 1200) {
+applyMicGainValue(mic.value);
+}
+const el = document.getElementById('dl-mic');
+if (el) el.textContent = (mic.value / 10).toFixed(1) + '×';
+}
+if (flip && typeof flip.value === 'number') {
+if (!flipInFlight && flipPending === null && now - lastFlipTouch > 1200) {
+applyFlipValue(flip.value);
+}
+const el = document.getElementById('dl-flip');
+const on = flip.value ? true : false;
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (el) el.textContent = on ? (lang.debug_flip_on || 'On (180°)') : (lang.debug_flip_off || 'Off');
+}
+if (wakeSleep && typeof wakeSleep.value === 'number') {
+if (now - lastWakeSleepTouch > 1200) applyWakeSleepValue(wakeSleep.value);
+const el = document.getElementById('dl-wake-sleep');
+const on = wakeSleep.value ? true : false;
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (el) el.textContent = on ? (lang.debug_wake_sleep_on || 'On') : (lang.debug_wake_sleep_off || 'Off');
+}
+if (screenOff && typeof screenOff.value === 'number') {
+if (!screenOffInFlight && screenOffPending === null && now - lastScreenOffTouch > 1200) {
+applyScreenOffValue(screenOff.value);
+}
+const el = document.getElementById('dl-screen-off');
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (el) el.textContent = screenOff.value + ' ' + (lang.debug_min_unit || 'min');
+}
+if (status) {
+const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+set('dl-heap', '已用 ' + (status.heap_used ?? '—') + ' KiB / 空闲 ' + (status.heap_free ?? '—') + ' KiB');
+set('dl-psram', '已用 ' + (status.psram_used ?? '—') + ' KiB / 空闲 ' + (status.psram_free ?? '—') + ' KiB');
+const psramRow = document.getElementById('dl-psram-row');
+if (psramRow) psramRow.style.display = status.has_psram === true ? '' : 'none';
+set('dl-cpu', '频率 ' + (status.cpu_mhz ?? '—') + ' MHz / 已用 ' + (status.cpu_used ?? '—') + ' % / 空闲 ' + (status.cpu_free ?? '—') + ' %');
+set('dl-temp', status.has_cpu_temp === true && typeof status.cpu_temp === 'number' ? status.cpu_temp.toFixed(1) + ' °C' : '—');
+        set('dl-net', status.ssid ? ('已连接 ' + status.ssid + ' / 信号 ' + status.rssi + ' dBm') : translate('st_not_connected'));
+        set('dl-ip', (status.ip ?? '—') + (status.mode ? ' (' + status.mode + ')' : ''));
+        set('dl-ssid', status.ssid || translate('st_not_connected'));
+        set('dl-rssi', statusSignalText(status));
+        set('dl-state', deviceStateText(status.playing));
+set('dl-uptime', formatUptime(status.uptime));
+set('dl-version', status.version || '—');
+}
+}
+function startDebugPolling() {
+if (debugPollTimer) return;
+refreshDebugLive();
+debugPollTimer = setInterval(() => {
+if (isDebugTabActive()) refreshDebugLive();
+}, 2000);
+}
+/**
+* 导出配置：WiFi（含密码）+ 显示/息屏/重采样 + 高级设置 + 电台 + 播客 + 收藏 + 音量 → txt 下载
+* 【xg47】heaptrace 调试钩子属临时状态（不写 NVS），刻意不导出
+*/
+async function exportConfig() {
+const feedback = document.getElementById('config-feedback');
+const preview = document.getElementById('config-preview');
+feedback.textContent = '';
+try {
+let wifiLines = [];
+try {
+const resp = await fetch('/saved/list?with_password=1', { cache: 'no-store' });
+const list = await resp.json();
+if (Array.isArray(list)) {
+wifiLines = list.map(w => (w.ssid || '') + '=' + (w.password || ''));
+}
+} catch (e) {}
+let brightness = 150;
+try {
+const resp = await fetch('/screen/brightness', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') brightness = data.value;
+} catch (e) {}
+let ledBrightness = 255;
+try {
+const resp = await fetch('/led/brightness', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') ledBrightness = data.value;
+} catch (e) {}
+let micGain = 10;
+try {
+const resp = await fetch('/mic/gain', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') micGain = data.value;
+} catch (e) {}
+let flip180 = 0;
+try {
+const resp = await fetch('/screen/flip', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') flip180 = data.value ? 1 : 0;
+} catch (e) {}
+// 【xg47】调试页 3 个 NVS 持久化项补进导出（heaptrace 钩子是临时状态，刻意不导出）
+let wakeOnSleep = 1;
+try {
+const resp = await fetch('/screen/wake_on_sleep', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') wakeOnSleep = data.value ? 1 : 0;
+} catch (e) {}
+let resampleHermite = 0;
+try {
+const resp = await fetch('/audio/resample_hermite', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') resampleHermite = data.value ? 1 : 0;
+} catch (e) {}
+let screenOffMin = 5;
+try {
+const resp = await fetch('/screen/off_minutes', { cache: 'no-store' });
+const data = await resp.json();
+if (data && typeof data.value === 'number') screenOffMin = data.value;
+} catch (e) {}
+// 高级设置：OTA / 睡眠 / Tavily / Firecrawl / WiFi 等全部分组、全部字段逐条导出
+const advancedLines = [];
+const advResp = await fetch('/advanced/config?lang=zh-CN', { cache: 'no-store' });
+if (!advResp.ok) throw new Error('读取高级设置失败 HTTP ' + advResp.status);
+const groups = await advResp.json();
+if (!Array.isArray(groups)) throw new Error('高级设置返回格式异常');
+let secrets = {};
+let secretsLoaded = false;
+try {
+const sresp = await fetch('/config/secrets', { cache: 'no-store' });
+if (sresp.ok) {
+secrets = await sresp.json();
+secretsLoaded = true;
+}
+} catch (e) {}
+const secretKeys = { tavily: 'tavily_api_key', firecrawl: 'firecrawl_key' };
+for (const group of groups) {
+const values = group.values || {};
+for (const field of (group.fields || [])) {
+let value = values[field.id];
+if (value === null || value === undefined) value = '';
+if (typeof value === 'boolean') value = value ? '1' : '0';
+else if (Array.isArray(value)) value = value.join(',');
+else if (typeof value === 'object') value = JSON.stringify(value);
+// 下拉选项字段按页面显示的数字导出（如 max_tx_power 页面显示“20 dBm”，
+// 配置文件里只写数字 20，不带单位字母；也不是设备内部的 0.25 dBm 单位值 80），
+// 导入时再映射回原始值
+else if ((field.options || []).length) {
+const opt = field.options.find(o => String(o.value) === String(value));
+if (opt) {
+const label = String(opt.label);
+const numMatch = label.match(/^\s*[-+]?\d+(?:\.\d+)?/);
+value = numMatch ? numMatch[0].trim() : label;
+}
+}
+// 密钥字段导出真实值（不导出占位符 ••••••••）
+if (secretKeys[group.id] && field.id === 'api_key' && secretsLoaded) {
+value = secrets[secretKeys[group.id]] || '';
+}
+advancedLines.push(group.id + '.' + field.id + '=' + value);
+}
+}
+if (!advancedLines.length) throw new Error('高级设置为空');
+const lines = [
+'# xiaozhi-esp32-radio 配置文件',
+'# 导出时间：' + new Date().toLocaleString(),
+'# 格式：[段名] + 每行 字段=值；可直接编辑本文件，保存后在页面点「导入配置文件」恢复',
+'# WiFi 每行：SSID=密码（第 1 条为默认优先连接；开放网络密码留空）',
+'# [显示] brightness=0-255、flip180=0 或 1、led_brightness=0-255、wake_on_sleep=0 或 1、screen_off_min=1-30',
+'# [音频] mic_gain=1.0-2.0、resample_hermite=0 或 1（重启生效）',
+'# [高级] 段为 分组.字段=值，下拉项只导出数字（如 wifi.max_tx_power=20）',
+'# [音量] volume=0-100（只写数字，0 静音，100 最大，如 60）',
+'',
+'[网络]',
+...wifiLines,
+'',
+'[显示]',
+'brightness=' + brightness,
+'flip180=' + flip180,
+'led_brightness=' + ledBrightness,
+'wake_on_sleep=' + wakeOnSleep,
+'screen_off_min=' + screenOffMin,
+'',
+'[音频]',
+'mic_gain=' + (micGain / 10).toFixed(1),
+'resample_hermite=' + resampleHermite,
+'',
+'[高级]',
+...advancedLines,
+'',
+'[电台]',
+...radioStations.map(s => s.name + '=' + s.url),
+'',
+'[播客]',
+...podcastStations.map(s => s.name + '=' + s.url),
+'',
+'[收藏]',
+...radioFavorites.map(f => f.name + '=' + f.url),
+...podcastFavorites.map(f => f.name + '=' + f.url),
+'',
+'[音量]',
+'volume=' + (document.getElementById('np-vol') ? document.getElementById('np-vol').value : '60')
+];
+const text = lines.join('\n');
+preview.textContent = text;
+preview.hidden = false;
+const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'xiaozhi-esp32-radio.txt';
+a.click();
+URL.revokeObjectURL(a.href);
+feedback.textContent = translations[document.getElementById('language').value].config_done;
+} catch (e) {
+feedback.textContent = '导出失败：' + e.message;
+}
+}
+/** POST JSON 并校验业务成功；失败抛异常（用于导入完整性检测） */
+async function postJsonChecked(url, body) {
+const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+if (!resp.ok) throw new Error(url + ' HTTP ' + resp.status);
+const data = await resp.json().catch(() => ({}));
+if (data && data.success === false) throw new Error(data.error || (url + ' failed'));
+return data;
+}
+/** 重启设备（调试页按钮 & 导入完成后自动重启用） */
+let deviceRestarting = false;
+async function restartDevice() {
+if (deviceRestarting) return;
+deviceRestarting = true;
+const btn = document.getElementById('debug-restart');
+const lang = translations[document.getElementById('language').value] || translations['en-US'];
+if (btn) { btn.disabled = true; btn.textContent = lang.restarting || '正在重启…'; }
+const fb = document.getElementById('config-feedback');
+if (fb) fb.textContent = '已向设备发送重启请求（/restart），等待设备重启…';
+// 【xg9】原来的标志置 true 后永不复位：一旦某次重启没成功，之后点“立即重启”或导入后的
+// 自动重启都会直接 return 什么都不做。这里 6 秒后若页面还在（设备没重启）就恢复可点。
+setTimeout(() => {
+deviceRestarting = false;
+if (btn) btn.disabled = false;
+}, 6000);
+try {
+const resp = await fetch('/restart', { cache: 'no-store' });
+console.log('[restart] GET /restart ->', resp.status);
+if (!resp.ok) throw new Error('HTTP ' + resp.status);
+} catch (e) {
+// 设备重启会立刻断开连接，fetch 抛 TypeError 属正常；6 秒后标志复位，可再点重试
+console.warn('[restart] fetch ended:', e);
+deviceRestarting = false;
+if (btn) btn.disabled = false;
+if (fb) fb.textContent = '重启请求已发出（连接被断开，可能正在重启）；若设备没有重启，请再点一次。';
+}
+}
+let importDone = false;
+let importSeq = 0;
+/**
+* 导入完成检测：未完全导入就一直等待；只有完全导入(importDone=true)后
+* 再等 2 秒才重启设备。若期间开始新的导入，则放弃旧的等待。
+*/
+async function waitImportDoneThenRestart(seq) {
+while (seq === importSeq && !importDone) {
+await new Promise(r => setTimeout(r, 200));
+}
+if (seq !== importSeq || !importDone) return;
+await new Promise(r => setTimeout(r, 2000));
+if (seq !== importSeq) return;
+const fb = document.getElementById('config-feedback');
+if (fb) fb.textContent = '导入完成，正在重启设备…';
+restartDevice();
+}
+/**
+* 导入高级设置：按 [高级]（兼容旧文件 [高级设置]）段的 group.field|value 还原
+* 返回 true 表示全部保存成功，false 表示有失败（用于阻止未完成即重启）
+*/
+async function restoreAdvancedSettings(settingLines) {
+if (!settingLines.length) return true;
+let groups = [];
+try {
+const resp = await fetch('/advanced/config?lang=zh-CN', { cache: 'no-store' });
+if (!resp.ok) return false;
+groups = await resp.json();
+} catch (e) {
+return false;
+}
+if (!Array.isArray(groups)) return false;
+const byGroup = {};
+for (const line of settingLines) {
+const pair = splitConfigPair(line);
+if (!pair) continue;
+const key = pair[0];
+const raw = pair[1];
+const dot = key.indexOf('.');
+if (dot <= 0) continue;
+const gid = key.slice(0, dot);
+const fid = key.slice(dot + 1);
+if (!byGroup[gid]) byGroup[gid] = {};
+byGroup[gid][fid] = raw;
+}
+for (const gid of Object.keys(byGroup)) {
+const group = groups.find(g => g.id === gid);
+if (!group) continue;
+const rawValues = byGroup[gid];
+const values = {};
+for (const field of (group.fields || [])) {
+if (!Object.prototype.hasOwnProperty.call(rawValues, field.id)) continue;
+const raw = rawValues[field.id];
+// 下拉选项字段：【xg11】导出写的是标签开头的数字（如 max_tx_power 页面“20 dBm”→ 20），
+// 但内部值同样是数字（80=20dBm，而内部值 20=5 dBm！）。旧逻辑先按内部值匹配，raw="20"
+// 先命中 value=20 → 把 20dBm 悄悄改成 5dBm，造成 AP/STA 发射功率骤降、连得费劲、网页很慢。
+// 现在：数字优先按“标签数字”匹配，其次完整标签，最后才按内部值（兼容手写 80 这类原始值）。
+if ((field.options || []).length) {
+const trimmed = String(raw).trim();
+const num = (trimmed !== '' && !isNaN(Number(trimmed))) ? Number(trimmed) : null;
+let opt = null;
+if (num !== null) {
+opt = field.options.find(o => {
+const m = String(o.label ?? '').match(/^\s*[-+]?\d+(?:\.\d+)?/);
+return m && Number(m[0]) === num;
+}) || null;
+}
+if (!opt) opt = field.options.find(o => String(o.label ?? '').trim() === trimmed) || null;
+if (!opt) opt = field.options.find(o => String(o.value) === trimmed) || null;
+if (opt) values[field.id] = opt.value;
+continue;
+}
+if (field.type === 'boolean') {
+if (raw === '1' || raw === 'true') values[field.id] = true;
+else if (raw === '0' || raw === 'false') values[field.id] = false;
+} else if (field.type === 'integer') {
+if (raw === '') {
+// 空值表示恢复默认（后端只允许非必填、非下拉的整型字段传 null）
+if (!field.required && !(field.options || []).length) values[field.id] = null;
+} else if (!isNaN(parseInt(raw, 10))) {
+values[field.id] = parseInt(raw, 10);
+}
+} else if (field.type === 'string[]') {
+values[field.id] = raw === '' ? [] : raw.split(',');
+} else {
+// 文本字段空值也要提交，才能清空 OTA 地址 / API 密钥等已有配置
+values[field.id] = raw;
+}
+}
+if (!Object.keys(values).length) continue;
+try {
+await postJsonChecked('/advanced/submit', { id: gid, values: values });
+} catch (e) {
+return false;
+}
+}
+return true;
+}
+/**
+* 导入配置：解析 txt → 恢复 WiFi（含密码）/显示亮度/高级设置/电台/播客/收藏/音量
+*/
+function importConfig(file) {
+const feedback = document.getElementById('config-feedback');
+const preview = document.getElementById('config-preview');
+const reader = new FileReader();
+reader.onload = async ev => {
+const text = ev.target.result;
+preview.textContent = text;
+preview.hidden = false;
+const seq = ++importSeq;
+importDone = false;
+feedback.textContent = '正在导入配置，请勿关闭页面…';
+const sections = { '[网络]': 'wifi', '[显示]': 'display', '[音频]': 'audio', '[高级]': 'advanced', '[高级设置]': 'advanced', '[电台]': 'stations', '[播客]': 'podcasts', '[收藏]': 'favs', '[音量]': 'vol' };
+let current = null;
+const wifiLines = [];
+const displayLines = [];
+const audioLines = [];
+const advancedLines = [];
+const stationLines = [];
+const podcastLines = [];
+const favLines = [];
+let volLine = '60';
+text.split('\n').forEach(ln => {
+const t = ln.trim();
+if (t.startsWith('#') || t === '') return;
+if (sections[t]) { current = sections[t]; return; }
+if (current === 'wifi') wifiLines.push(t);
+else if (current === 'display') displayLines.push(t);
+else if (current === 'audio') audioLines.push(t);
+else if (current === 'advanced') advancedLines.push(t);
+else if (current === 'stations') stationLines.push(t);
+else if (current === 'podcasts') podcastLines.push(t);
+else if (current === 'favs') favLines.push(t);
+else if (current === 'vol') volLine = t;
+});
+radioStations = stationLines.map(l => {
+const p = splitConfigPair(l);
+return p ? { name: p[0], url: p[1] } : null;
+}).filter(Boolean);
+podcastStations = podcastLines.map(l => {
+const p = splitConfigPair(l);
+return p ? { name: p[0], url: p[1] } : null;
+}).filter(Boolean);
+radioFavorites = favLines.map(l => {
+const p = splitConfigPair(l);
+return p ? { name: p[0], url: p[1] } : null;
+}).filter(Boolean);
+podcastFavorites = favLines.map(l => {
+const p = splitConfigPair(l);
+return p ? { name: p[0], url: p[1] } : null;
+}).filter(Boolean);
+renderRadioList();
+renderPodcastStations();
+renderPodcastFavorites();
+renderFavorites();
+const volPair = splitConfigPair(volLine);
+const volText = (volPair && volPair[0] === 'volume') ? volPair[1] : volLine;
+const vol = parseInt(volText, 10);
+if (!isNaN(vol)) {
+const clamped = Math.max(0, Math.min(100, vol));
+const volEl = document.getElementById('np-vol');
+if (volEl) {
+volEl.value = clamped;
+document.getElementById('np-vol-text').textContent = clamped + ' dB';
+document.getElementById('np-vol-num').textContent = clamped + ' dB';
+}
+try {
+await postJsonChecked('/volume', { value: clamped });
+} catch (e) {
+feedback.textContent = '导入未完成（音量保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+const networks = wifiLines.map(l => {
+const p = splitConfigPair(l);
+const ssid = p ? p[0] : l;
+const password = p ? p[1] : '';
+return { ssid: ssid, password: password };
+}).filter(n => n.ssid);
+let importedWifi = 0;
+try {
+const data = await postJsonChecked('/saved/import', { networks: networks });
+importedWifi = data.count || 0;
+loadSavedList();
+} catch (e) {
+feedback.textContent = '导入未完成（WiFi 保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+let brightness = null;
+let flip180 = null;
+let ledBrightness = null;
+let wakeOnSleep = null;
+let screenOffMin = null;
+for (const l of displayLines) {
+const p = splitConfigPair(l);
+if (!p) continue;
+if (p[0] === 'brightness') {
+const v = parseInt(p[1], 10);
+if (!isNaN(v)) brightness = v;
+} else if (p[0] === 'flip180') {
+const raw = p[1].trim().toLowerCase();
+flip180 = (raw === '1' || raw === 'true' || raw === 'on') ? 1 : 0;
+} else if (p[0] === 'led_brightness') {
+const v = parseInt(p[1], 10);
+if (!isNaN(v)) ledBrightness = Math.max(0, Math.min(255, v));
+} else if (p[0] === 'wake_on_sleep') {
+const raw = p[1].trim().toLowerCase();
+wakeOnSleep = (raw === '1' || raw === 'true' || raw === 'on') ? 1 : 0;
+} else if (p[0] === 'screen_off_min') {
+const v = parseInt(p[1], 10);
+if (!isNaN(v)) screenOffMin = Math.max(1, Math.min(30, v));
+}
+}
+if (brightness !== null) {
+applyBrightnessValue(brightness);
+try {
+await postJsonChecked('/screen/brightness', { value: brightness });
+} catch (e) {
+feedback.textContent = '导入未完成（亮度保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (flip180 !== null) {
+applyFlipValue(flip180);
+try {
+await postJsonChecked('/screen/flip', { value: flip180 });
+} catch (e) {
+feedback.textContent = '导入未完成（屏幕反转保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (ledBrightness !== null) {
+applyLedBrightnessValue(ledBrightness);
+try {
+await postJsonChecked('/led/brightness', { value: ledBrightness });
+} catch (e) {
+feedback.textContent = '导入未完成（LED 亮度保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (wakeOnSleep !== null) {
+applyWakeSleepValue(wakeOnSleep);
+try {
+await postJsonChecked('/screen/wake_on_sleep', { value: wakeOnSleep });
+} catch (e) {
+feedback.textContent = '导入未完成（熄屏保持唤醒保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (screenOffMin !== null) {
+applyScreenOffValue(screenOffMin);
+try {
+await postJsonChecked('/screen/off_minutes', { value: screenOffMin });
+} catch (e) {
+feedback.textContent = '导入未完成（息屏时间保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+let micGain = null;
+let resampleHermite = null;
+for (const l of audioLines) {
+const p = splitConfigPair(l);
+if (!p) continue;
+if (p[0] === 'mic_gain') {
+const v = parseFloat(p[1]);
+if (!isNaN(v)) micGain = Math.max(10, Math.min(20, Math.round(v * 10)));
+} else if (p[0] === 'resample_hermite') {
+const raw = p[1].trim().toLowerCase();
+resampleHermite = (raw === '1' || raw === 'true' || raw === 'on') ? 1 : 0;
+}
+}
+if (micGain !== null) {
+applyMicGainValue(micGain);
+try {
+await postJsonChecked('/mic/gain', { value: micGain });
+} catch (e) {
+feedback.textContent = '导入未完成（麦克风灵敏度保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (resampleHermite !== null) {
+applyResampleValue(resampleHermite);
+try {
+await postJsonChecked('/audio/resample_hermite', { value: resampleHermite });
+} catch (e) {
+feedback.textContent = '导入未完成（重采样开关保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+}
+if (!await restoreAdvancedSettings(advancedLines)) {
+feedback.textContent = '导入未完成（高级设置保存失败），已取消重启，请检查后重试';
+return;
+}
+// 【xg23】导入的 [电台]/[播客]/[收藏] 一次性落盘到 /lfs/radio.json
+try {
+await postJsonChecked('/library/save', {
+stations: radioStations,
+podcasts: podcastStations,
+favs: radioFavorites,
+podcast_favs: podcastFavorites
+});
+} catch (e) {
+feedback.textContent = '导入未完成（电台/播客/收藏保存失败）：' + e.message + '，已取消重启，请重试';
+return;
+}
+// 所有部分都已成功写入，标记为完全导入 → 等 2 秒后自动重启
+importDone = true;
+feedback.textContent = '已全部导入：' + importedWifi + ' 个 WiFi、' + (radioStations.length + podcastStations.length) + ' 个电台；2 秒后自动重启…';
+waitImportDoneThenRestart(seq);
+};
+reader.readAsText(file);
+}
+let radioStations = [];
+let radioCurrent = -1;   // index of currently playing station
+let radioActive = null;   // currently highlighted control button: play/pause/stop/null
+let radioListOpen = false;   // collapsible list open state
+let editingIndex = -1;   // station being edited (-1 = not editing)
+/**
+* Load station list (built-in: 中国之声; user-customizable via config file)
+*/
+let deviceModeBusy = false;
+function applyDeviceModeValue(radio) {
+const xz = document.getElementById('mode-xiaozhi');
+const rd = document.getElementById('mode-radio');
+if (xz) xz.checked = !radio;
+if (rd) rd.checked = !!radio;
+}
+function loadDeviceMode() {
+fetch('/mode', { cache: 'no-store' })
+.then(r => r.json())
+.then(d => { if (!deviceModeBusy) applyDeviceModeValue(d && d.radio ? 1 : 0); })
+.catch(() => {});
+}
+function setDeviceMode(radio) {
+if (deviceModeBusy) return;
+deviceModeBusy = true;
+applyDeviceModeValue(radio ? 1 : 0);
+fetch('/mode', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ radio: radio ? 1 : 0 })
+})
+.then(r => r.json())
+.then(d => { if (d && d.success) applyDeviceModeValue(d.radio ? 1 : 0); })
+.catch(() => {})
+.finally(() => { deviceModeBusy = false; });
+}
+/**
+* 【xg23】统一保存 4 类列表到 /lfs/radio.json（后端 /library/save）。
+* part = 'stations' | 'podcasts' | 'favs' | 'podcast_favs' | 'all'；
+* 未提交的类别在后端保持原值。
+*/
+function saveLibrary(part) {
+const body = {};
+if (part === 'stations' || part === 'all') body.stations = radioStations;
+if (part === 'podcasts' || part === 'all') body.podcasts = podcastStations;
+if (part === 'favs' || part === 'all') body.favs = radioFavorites;
+if (part === 'podcast_favs' || part === 'all') body.podcast_favs = podcastFavorites;
+return fetch('/library/save', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(body)
+}).catch(() => {});
+}
+function loadRadioList() {
+fetch('/library/get')
+.then(response => response.json())
+.then(data => {
+if (!data) return;
+radioStations = data.stations || [];
+podcastStations = data.podcasts || [];
+radioFavorites = data.favs || [];
+podcastFavorites = data.podcast_favs || [];
+renderRadioList();
+renderPodcastStations();
+renderPodcastFavorites();
+renderFavorites();
+})
+.catch(() => {
+});
+}
+/**
+* Toggle my station list expand/collapse
+*/
+function toggleRadioList() {
+radioListOpen = !radioListOpen;
+document.getElementById('radio-collapse-body').classList.toggle('open', radioListOpen);
+document.getElementById('radio-collapse-head').classList.toggle('open', radioListOpen);
+}
+/**
+* Render my station list (collapsible; each row: name + edit/delete/play)
+*/
+function renderRadioList() {
+const list = document.getElementById('radio-list');
+const empty = document.getElementById('radio-empty');
+list.innerHTML = '';
+empty.hidden = radioStations.length > 0;
+if (editingIndex >= 0 && radioStations[editingIndex]) {
+const station = radioStations[editingIndex];
+const editRow = document.createElement('li');
+editRow.className = 'radio-edit-row';
+const nameInput = document.createElement('input');
+nameInput.type = 'text';
+nameInput.value = station.name;
+nameInput.id = 'edit-name';
+editRow.appendChild(nameInput);
+const urlInput = document.createElement('input');
+urlInput.type = 'text';
+urlInput.value = station.url;
+urlInput.id = 'edit-url';
+editRow.appendChild(urlInput);
+const actions = document.createElement('div');
+actions.className = 'edit-actions';
+const saveBtn = document.createElement('button');
+saveBtn.type = 'button';
+saveBtn.className = 'edit-save';
+saveBtn.textContent = translations[document.getElementById('language').value].save;
+saveBtn.addEventListener('click', saveStationEdit);
+const cancelBtn = document.createElement('button');
+cancelBtn.type = 'button';
+cancelBtn.className = 'edit-cancel';
+cancelBtn.textContent = translations[document.getElementById('language').value].cancel;
+cancelBtn.addEventListener('click', () => { editingIndex = -1; renderRadioList(); });
+actions.appendChild(saveBtn);
+actions.appendChild(cancelBtn);
+editRow.appendChild(actions);
+list.appendChild(editRow);
+}
+radioStations.forEach((station, index) => {
+if (index === editingIndex) return;   // being edited, shown as form above
+const li = document.createElement('li');
+li.className = 'radio-row' + (index === radioCurrent ? ' playing' : '');
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = formatTag(station.url) + ' · ' + station.name + (index === radioCurrent ? '  ♪' : '');
+li.appendChild(name);
+const editBtn = document.createElement('button');
+editBtn.type = 'button';
+editBtn.className = 'rl-act rl-edit';
+editBtn.textContent = translations[document.getElementById('language').value].edit_station;
+editBtn.addEventListener('click', () => { editingIndex = index; renderRadioList(); });
+li.appendChild(editBtn);
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'rl-act rl-del';
+delBtn.textContent = translations[document.getElementById('language').value].delete_station;
+delBtn.addEventListener('click', () => deleteStation(index));
+li.appendChild(delBtn);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play' + (index === radioCurrent ? ' playing' : '');
+playBtn.textContent = index === radioCurrent ? '♪' : '▶';
+playBtn.setAttribute('aria-label', station.name);
+playBtn.addEventListener('click', () => playStation(index));
+li.appendChild(playBtn);
+list.appendChild(li);
+});
+}
+/**
+* Save station edit (takes effect immediately, syncs back to config)
+*/
+function saveStationEdit() {
+if (editingIndex < 0) return;
+const name = document.getElementById('edit-name').value.trim();
+const url = document.getElementById('edit-url').value.trim();
+if (!name || !url) return;
+radioStations[editingIndex] = { name: name, url: url };
+fetch('/radio/save', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ index: editingIndex, name: name, url: url })
+}).catch(() => {});
+editingIndex = -1;
+renderRadioList();
+}
+/**
+* Delete station (takes effect immediately)
+*/
+function deleteStation(index) {
+radioStations.splice(index, 1);
+if (radioCurrent === index) radioCurrent = -1;
+else if (radioCurrent > index) radioCurrent--;
+fetch('/radio/delete', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ index: index })
+}).catch(() => {});
+renderRadioList();
+}
+/**
+* Global radio directory search: official current *.api.radio-browser.info mirrors
+* (old de1/de2/nl1/pl1/fi1.radio-browser.info domains are retired/unreachable).
+* Try in order, first failure moves to next, nothing is delayed.
+*/
+const radioMirrors = [
+    'https://de1.api.radio-browser.info',
+    'https://de2.api.radio-browser.info',
+    'https://fi1.api.radio-browser.info',
+    'https://at1.api.radio-browser.info'
+];
+let searchTimer = null;
+/**
+* 探测播放源（Audio 元素真探测，手机浏览器/WebView 通用，无 CORS 限制）
+* 直播是无限流，canplaythrough 可能永远不触发；以 canplay（已足够起播）为准。
+*/
+function probeAudio(url, timeoutMs) {
+    return new Promise(resolve => {
+        const a = new Audio();
+        a.preload = 'auto';
+        let done = false;
+        const finish = ok => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            a.oncanplay = null;
+            a.oncanplaythrough = null;
+            a.onerror = null;
+            a.src = '';
+            resolve(ok);
+        };
+        const timer = setTimeout(() => finish(false), timeoutMs || 6000);
+        a.oncanplay = () => finish(true);
+        a.oncanplaythrough = () => finish(true);
+        a.onerror = () => finish(false);
+        a.src = url;
+    });
+}
+/**
+ * 探测可达性（播客 feed：fetch no-cors，只测通不通）
+ */
+function probeFetchOk(url, timeoutMs) {
+    return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(false), timeoutMs || 4000);
+        fetch(url, { mode: 'no-cors' })
+            .then(() => { clearTimeout(timer); resolve(true); })
+            .catch(() => { clearTimeout(timer); resolve(false); });
+    });
+}
+async function searchStations() {
+    const keyword = (document.getElementById('radio-search').value || '').trim();
+    const status = document.getElementById('radio-search-status');
+    const resultsHead = document.getElementById('search-results-head');
+    if (!keyword) {
+        status.textContent = translations[document.getElementById('language').value].radio_search_hint;
+        document.getElementById('search-results-body').classList.remove('open');
+        resultsHead.classList.remove('open');
+        document.getElementById('radio-search-results').innerHTML = '';
+        return;
+    }
+    status.textContent = translations[document.getElementById('language').value].radio_searching;
+    status.removeAttribute('data-lang');
+    const btn = document.getElementById('radio-search-btn');
+    btn.disabled = true;
+    let done = false;
+    for (const mirror of radioMirrors) {
+        if (done) break;
+        try {
+            const url = mirror + '/json/stations/search?name=' + encodeURIComponent(keyword) + '&limit=30&order=name';
+            const controller = new AbortController();
+            const fetchTimer = setTimeout(() => controller.abort(), 8000);
+            let response;
+            try {
+                response = await fetch(url, { signal: controller.signal });
+            } finally {
+                clearTimeout(fetchTimer);
+            }
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const data = await response.json();
+            // Official API returns a top-level array; keep legacy {stations:[]} fallback
+            const stations = Array.isArray(data) ? data : (data.stations || []);
+            if (stations.length === 0) throw new Error('no result');
+            // Browser only lists results; clicking ▶ pushes the URL to C3 (browser never probes/plays)
+            renderSearchResults(stations);
+            const mirrorName = mirror.replace('https://', '').split('.')[0];
+            status.textContent = translations[document.getElementById('language').value]
+                .radio_search_found.replace('%d', stations.length).replace('%m', mirrorName);
+            document.getElementById('search-results-body').classList.add('open');
+            resultsHead.classList.add('open');
+            done = true;
+        } catch (error) {
+            console.warn('mirror failed:', mirror, error);
+        }
+    }
+    if (!done) {
+        status.textContent = translations[document.getElementById('language').value].radio_dir_unreachable;
+        document.getElementById('search-results-body').classList.remove('open');
+        resultsHead.classList.remove('open');
+        document.getElementById('radio-search-results').innerHTML = '';
+    }
+    btn.disabled = false;
+}
+/**
+* Input box: instant search (debounced 350ms; which source is decided by the input box)
+*/
+function searchDebounced(target) {
+clearTimeout(searchTimer);
+searchTimer = setTimeout(target, 350);
+}
+/**
+* Toggle search results expand/collapse
+*/
+function toggleSearchResults() {
+const body = document.getElementById('search-results-body');
+const head = document.getElementById('search-results-head');
+const open = body.classList.toggle('open');
+head.classList.toggle('open', open);
+}
+/**
+* Toggle favorites expand/collapse
+*/
+function toggleFavorites() {
+document.getElementById('fav-body').classList.toggle('open');
+document.getElementById('fav-head').classList.toggle('open');
+}
+/**
+* Toggle podcast expand/collapse (placeholder, feature in stage 4)
+*/
+function togglePodcast() {
+document.getElementById('podcast-body').classList.toggle('open');
+document.getElementById('podcast-head').classList.toggle('open');
+}
+/**
+* Toggle samba expand/collapse
+*/
+function toggleSamba() {
+document.getElementById('samba-body').classList.toggle('open');
+document.getElementById('samba-head').classList.toggle('open');
+}
+/**
+* Toggle webdav expand/collapse
+*/
+function toggleWebdav() {
+document.getElementById('webdav-body').classList.toggle('open');
+document.getElementById('webdav-head').classList.toggle('open');
+}
+/**
+* Toggle subsonic expand/collapse
+*/
+function toggleSubsonic() {
+document.getElementById('subsonic-body').classList.toggle('open');
+document.getElementById('subsonic-head').classList.toggle('open');
+}
+/**
+* Toggle my podcasts expand/collapse
+*/
+function togglePodcastStations() {
+document.getElementById('podcast-stations-body').classList.toggle('open');
+document.getElementById('podcast-stations-head').classList.toggle('open');
+}
+/**
+* Toggle favorited podcasts expand/collapse
+*/
+function togglePodcastFav() {
+document.getElementById('podcast-fav-body').classList.toggle('open');
+document.getElementById('podcast-fav-head').classList.toggle('open');
+}
+/**
+* Search podcasts (iTunes directory API, phone browser direct)
+* Sort: MP3 feeds first, M4A later (probe at add time)
+*/
+async function searchPodcasts() {
+const keyword = (document.getElementById('podcast-search').value || '').trim();
+const status = document.getElementById('podcast-search-status');
+const resultsHead = document.getElementById('podcast-head');
+if (!keyword) {
+status.textContent = translations[document.getElementById('language').value].podcast_search_hint;
+document.getElementById('podcast-results').innerHTML = '';
+return;
+}
+status.textContent = translations[document.getElementById('language').value].radio_searching;
+status.removeAttribute('data-lang');
+const btn = document.getElementById('podcast-search-btn');
+btn.disabled = true;
+try {
+const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(keyword) + '&media=podcast&limit=25';
+const response = await fetch(url);
+if (!response.ok) throw new Error('HTTP ' + response.status);
+const data = await response.json();
+const podcasts = (data.results || []).filter(p => p.feedUrl);
+if (podcasts.length === 0) throw new Error('no result');
+status.textContent = translations[document.getElementById('language').value].radio_searching;   // 探测中
+const probed = await Promise.all(podcasts.map(async p => {
+return { pod: p, ok: await probeFetchOk(p.feedUrl) };
+}));
+const okList = probed.filter(p => p.ok).map(p => p.pod);
+renderPodcastResults(okList);
+status.textContent = translations[document.getElementById('language').value]
+.radio_search_done.replace('%d', probed.length).replace('%m', 'iTunes')
+.replace('%ok', okList.length).replace('%fail', probed.length - okList.length);
+resultsHead.classList.add('open');
+document.getElementById('podcast-body').classList.add('open');
+} catch (error) {
+console.warn('podcast failed:', error);
+status.textContent = translations[document.getElementById('language').value].radio_search_failed;
+document.getElementById('podcast-results').innerHTML = '';
+}
+btn.disabled = false;
+}
+/**
+* Render podcast results (each row: name + format tag + add/play)
+*/
+function renderPodcastResults(podcasts) {
+const results = document.getElementById('podcast-results');
+const empty = document.getElementById('podcast-empty');
+results.innerHTML = '';
+empty.hidden = podcasts.length > 0;
+podcasts.forEach(podcast => {
+const feedUrl = podcast.feedUrl;
+const li = document.createElement('li');
+li.className = 'radio-row';
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = (podcast.feedUrl && podcast.feedUrl.toLowerCase().includes('.m4a') ? 'M4A' : 'MP3') + ' · ' + podcast.trackName;
+li.appendChild(name);
+const tag = document.createElement('span');
+tag.className = 'rl-tag';
+tag.textContent = podcast.feedUrl.toLowerCase().includes('.m4a') ? 'm4a' : 'mp3';
+li.appendChild(tag);
+const favBtn = document.createElement('button');
+favBtn.type = 'button';
+favBtn.className = 'rl-act rl-fav';
+favBtn.textContent = '☆';
+favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+favBtn.addEventListener('click', () => {
+if (podcastFavorites.some(f => f.url === feedUrl)) return;
+podcastFavorites.push({ name: podcast.trackName, url: feedUrl });
+renderPodcastFavorites();
+saveLibrary('podcast_favs');
+favBtn.disabled = true;
+favBtn.textContent = '★';
+});
+li.appendChild(favBtn);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', podcast.trackName);
+playBtn.addEventListener('click', () => {
+radioStations.push({ name: podcast.trackName, url: feedUrl });
+fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+playStation(radioStations.length - 1);
+});
+li.appendChild(playBtn);
+const addBtn = document.createElement('button');
+addBtn.type = 'button';
+addBtn.className = 'rl-act rl-fav';
+addBtn.textContent = '＋';
+addBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_station);
+addBtn.addEventListener('click', () => {
+podcastStations.push({ name: podcast.trackName, url: feedUrl });
+renderPodcastStations();
+addBtn.disabled = true;
+addBtn.textContent = '✓';
+});
+li.appendChild(addBtn);
+results.appendChild(li);
+});
+}
+/**
+* Render search results (MP3 first, then others; each row: favorite / play)
+*/
+/**
+* 格式标签：从 URL/codec 推断（大写显示；多格式用 + 连接）
+*/
+function formatTag(url, codec) {
+const c = (codec || '').toLowerCase();
+const u = url || '';
+const tags = [];
+if (c.includes('mp3') || u.includes('.mp3')) tags.push('MP3');
+if (u.includes('.m3u8') || c.includes('aac')) tags.push('M3U8');
+if (c.includes('aac') && !u.includes('.m3u8')) tags.push('AAC');
+if (c.includes('opus')) tags.push('OPUS');
+if (c.includes('flac')) tags.push('FLAC');
+if (!tags.length) tags.push(u.startsWith('http') ? 'HTTP' : (c || 'HTTP'));
+return tags.join(' + ');
+}
+/**
+* 从 URL 取主机名（如 ngcdn001.cnr.cn），用于搜索结果里标明电台来源网站
+*/
+function urlHost(url) {
+try { return new URL(url).hostname; } catch (e) { return ''; }
+}
+/**
+* 点击电台名称复制该台完整连接（局域网 HTTP 非安全上下文下 clipboard API 可能不可用，回退 execCommand）
+*/
+function copyStationLink(url, el) {
+if (!url) return;
+const done = () => {
+if (!el._copyTimer) el.dataset.origText = el.textContent;
+el.textContent = '✓ ' + (translations[document.getElementById('language').value].copied_link || '已复制连接');
+clearTimeout(el._copyTimer);
+el._copyTimer = setTimeout(() => { el.textContent = el.dataset.origText; el._copyTimer = null; }, 1200);
+};
+const fallback = () => {
+const ta = document.createElement('textarea');
+ta.value = url;
+ta.style.position = 'fixed';
+ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.focus();
+ta.select();
+try { document.execCommand('copy'); done(); } catch (_) {}
+document.body.removeChild(ta);
+};
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(url).then(done).catch(fallback);
+} else {
+fallback();
+}
+}
+function renderSearchResults(stations) {
+const results = document.getElementById('radio-search-results');
+results.innerHTML = '';
+const rank = s => {
+const codec = (s.codec || '').toLowerCase();
+const url = s.url_resolved || s.url || '';
+if (url.includes('.m3u8')) return 0;
+if (codec.includes('mp3')) return 2;
+return 1;
+};
+const sorted = stations.slice().sort((a, b) => rank(a) - rank(b));
+sorted.forEach(station => {
+const url = station.url_resolved || station.url;
+if (!url) return;
+const li = document.createElement('li');
+const host = urlHost(url);
+const name = document.createElement('span');
+name.className = 'rl-name rl-copyable';
+name.textContent = station.name + (host ? ' ' + host : '');
+name.title = url;
+name.addEventListener('click', () => copyStationLink(url, name));
+li.appendChild(name);
+const tag = document.createElement('span');
+tag.className = 'rl-tag';
+tag.textContent = formatTag(url, station.codec).toLowerCase();
+li.appendChild(tag);
+const favBtn = document.createElement('button');
+favBtn.type = 'button';
+favBtn.className = 'rl-act rl-fav';
+favBtn.textContent = '☆';
+favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+favBtn.addEventListener('click', () => {
+addFavorite(station.name, url);
+favBtn.disabled = true;
+favBtn.textContent = '★';
+});
+li.appendChild(favBtn);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', station.name);
+playBtn.addEventListener('click', () => {
+radioStations.push({ name: station.name, url: url });
+fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+playStation(radioStations.length - 1);
+});
+li.appendChild(playBtn);
+results.appendChild(li);
+});
+}
+/**
+* Toggle edit-stations expand/collapse
+*/
+function toggleEditStations() {
+document.getElementById('edit-stations-body').classList.toggle('open');
+document.getElementById('edit-stations-head').classList.toggle('open');
+}
+/**
+* Save station list (one-time paste: each line 台名=地址; also accepts old 台名|地址)
+*/
+function saveStationList() {
+const text = document.getElementById('edit-stations-text').value;
+const lines = text.split('\n')
+.map(l => l.trim())
+.filter(l => l && !l.startsWith('#'));   // skip empty lines and comments
+const stations = [];
+lines.forEach(line => {
+const p = splitConfigPair(line);
+if (p) {
+stations.push({ name: p[0], url: p[1].trim() });
+} else if (line.startsWith('http')) {
+stations.push({ name: line.split('/').pop().split('?')[0] || '电台', url: line });
+}
+});
+if (stations.length === 0) return;
+radioStations = stations;
+editingIndex = -1;
+renderRadioList();
+fetch('/radio/save', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ stations: stations })
+}).catch(() => {});
+}
+/**
+* Search Qingting FM (rapi.qtfm.cn domestic direct)
+* Play URL: https://lhttp.qingting.fm/live/<content_id>/64k.mp3
+* 旧 lhttp.qtfm.cn 域名部分节点空响应/400；蜻蜓并发探测限制为 4 路。
+*/
+function qtfmPlayUrl(contentId) {
+    return 'https://lhttp.qingting.fm/live/' + encodeURIComponent(contentId) + '/64k.mp3';
+}
+async function searchQtfm() {
+const keyword = (document.getElementById('qtfm-search').value || '').trim();
+const status = document.getElementById('qtfm-search-status');
+const resultsHead = document.getElementById('qtfm-results-head');
+if (!keyword) {
+status.textContent = translations[document.getElementById('language').value].qtfm_search_hint;
+document.getElementById('qtfm-results-body').classList.remove('open');
+resultsHead.classList.remove('open');
+document.getElementById('qtfm-results').innerHTML = '';
+return;
+}
+status.textContent = translations[document.getElementById('language').value].radio_searching;
+status.removeAttribute('data-lang');
+const btn = document.getElementById('qtfm-search-btn');
+btn.disabled = true;
+try {
+const url = 'http://rapi.qtfm.cn/channels?keywords=' + encodeURIComponent(keyword) + '&pagesize=30';
+const response = await fetch(url);
+if (!response.ok) throw new Error('HTTP ' + response.status);
+const data = await response.json();
+const channels = (data.Data || []).filter(c => c.content_type === 'channel' && c.content_id);
+if (channels.length === 0) throw new Error('no result');
+status.textContent = translations[document.getElementById('language').value].radio_searching;   // 探测中
+        // 30 路同时拉直播会触发蜻婷/WAF 限流；固定 4 路分批，完成后按原顺序汇总。
+        const probed = new Array(channels.length);
+        let nextIndex = 0;
+        await Promise.all(Array.from({ length: Math.min(4, channels.length) }, async () => {
+            while (nextIndex < channels.length) {
+                const index = nextIndex++;
+                const channel = channels[index];
+                const url = qtfmPlayUrl(channel.content_id);
+                probed[index] = { ch: channel, ok: await probeAudio(url) };
+            }
+        }));
+const okList = probed.filter(p => p.ok).map(p => p.ch);
+renderQtfmResults(okList);
+status.textContent = translations[document.getElementById('language').value]
+.radio_search_done.replace('%d', probed.length).replace('%m', '蜻蜓FM')
+.replace('%ok', okList.length).replace('%fail', probed.length - okList.length);
+document.getElementById('qtfm-results-body').classList.add('open');
+resultsHead.classList.add('open');
+} catch (error) {
+console.warn('qtfm failed:', error);
+status.textContent = translations[document.getElementById('language').value].radio_search_failed;
+document.getElementById('qtfm-results-body').classList.remove('open');
+resultsHead.classList.remove('open');
+document.getElementById('qtfm-results').innerHTML = '';
+}
+btn.disabled = false;
+}
+/**
+* Toggle Qingting FM results expand/collapse
+*/
+function toggleQtfmResults() {
+const body = document.getElementById('qtfm-results-body');
+const head = document.getElementById('qtfm-results-head');
+const open = body.classList.toggle('open');
+head.classList.toggle('open', open);
+}
+/**
+* Render Qingting FM results (each row: favorite / play; play URL = live/<id>/64k.mp3)
+*/
+function renderQtfmResults(channels) {
+const results = document.getElementById('qtfm-results');
+results.innerHTML = '';
+channels.forEach(channel => {
+const playUrl = qtfmPlayUrl(channel.content_id);
+const li = document.createElement('li');
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = 'MP3 · ' + channel.title;
+li.appendChild(name);
+const tag = document.createElement('span');
+tag.className = 'rl-tag';
+tag.textContent = 'qtfm';
+li.appendChild(tag);
+const favBtn = document.createElement('button');
+favBtn.type = 'button';
+favBtn.className = 'rl-act rl-fav';
+favBtn.textContent = '☆';
+favBtn.setAttribute('aria-label', translations[document.getElementById('language').value].add_fav);
+favBtn.addEventListener('click', () => {
+addFavorite(channel.title, playUrl);
+favBtn.disabled = true;
+favBtn.textContent = '★';
+});
+li.appendChild(favBtn);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', channel.title);
+playBtn.addEventListener('click', () => {
+radioStations.push({ name: channel.title, url: playUrl });
+fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+playStation(radioStations.length - 1);
+});
+li.appendChild(playBtn);
+results.appendChild(li);
+});
+}
+let podcastStations = [];
+let podcastFavorites = [];
+let podcastEditing = -1;
+/**
+* Render my podcast list (edit/delete/play, same as my stations)
+*/
+function renderPodcastStations() {
+const list = document.getElementById('podcast-stations');
+const empty = document.getElementById('podcast-stations-empty');
+list.innerHTML = '';
+empty.hidden = podcastStations.length > 0;
+if (podcastEditing >= 0 && podcastStations[podcastEditing]) {
+const station = podcastStations[podcastEditing];
+const editRow = document.createElement('li');
+editRow.className = 'radio-edit-row';
+const nameInput = document.createElement('input');
+nameInput.type = 'text';
+nameInput.value = station.name;
+nameInput.id = 'podcast-edit-name';
+editRow.appendChild(nameInput);
+const urlInput = document.createElement('input');
+urlInput.type = 'text';
+urlInput.value = station.url;
+urlInput.id = 'podcast-edit-url';
+editRow.appendChild(urlInput);
+const actions = document.createElement('div');
+actions.className = 'edit-actions';
+const saveBtn = document.createElement('button');
+saveBtn.type = 'button';
+saveBtn.className = 'edit-save';
+saveBtn.textContent = translations[document.getElementById('language').value].save;
+saveBtn.addEventListener('click', savePodcastEdit);
+const cancelBtn = document.createElement('button');
+cancelBtn.type = 'button';
+cancelBtn.className = 'edit-cancel';
+cancelBtn.textContent = translations[document.getElementById('language').value].cancel;
+cancelBtn.addEventListener('click', () => { podcastEditing = -1; renderPodcastStations(); });
+actions.appendChild(saveBtn);
+actions.appendChild(cancelBtn);
+editRow.appendChild(actions);
+list.appendChild(editRow);
+}
+podcastStations.forEach((station, index) => {
+if (index === podcastEditing) return;
+const li = document.createElement('li');
+li.className = 'radio-row';
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = formatTag(station.url) + ' · ' + station.name;
+li.appendChild(name);
+const editBtn = document.createElement('button');
+editBtn.type = 'button';
+editBtn.className = 'rl-act rl-edit';
+editBtn.textContent = translations[document.getElementById('language').value].edit_station;
+editBtn.addEventListener('click', () => { podcastEditing = index; renderPodcastStations(); });
+li.appendChild(editBtn);
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'rl-act rl-del';
+delBtn.textContent = translations[document.getElementById('language').value].delete_station;
+delBtn.addEventListener('click', () => deletePodcastStation(index));
+li.appendChild(delBtn);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', station.name);
+playBtn.addEventListener('click', () => playPodcastStation(index));
+li.appendChild(playBtn);
+list.appendChild(li);
+});
+}
+/**
+* Save podcast edit (takes effect immediately)
+*/
+function savePodcastEdit() {
+if (podcastEditing < 0) return;
+const name = document.getElementById('podcast-edit-name').value.trim();
+const url = document.getElementById('podcast-edit-url').value.trim();
+if (!name || !url) return;
+podcastStations[podcastEditing] = { name: name, url: url };
+podcastEditing = -1;
+renderPodcastStations();
+saveLibrary('podcasts');
+}
+/**
+* Delete podcast (takes effect immediately)
+*/
+function deletePodcastStation(index) {
+podcastStations.splice(index, 1);
+if (podcastEditing > index) podcastEditing--;
+renderPodcastStations();
+saveLibrary('podcasts');
+}
+/**
+* Play podcast (push to device, backend API in development)
+*/
+function playPodcastStation(index) {
+const station = podcastStations[index];
+if (!station) return;
+fetch('/radio/play', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ name: station.name, url: station.url })
+}).then(() => syncRadioState()).catch(() => {});
+renderPodcastStations();
+}
+/**
+* Render favorited podcasts (play + remove)
+*/
+function renderPodcastFavorites() {
+const list = document.getElementById('podcast-fav-list');
+const empty = document.getElementById('podcast-fav-empty');
+const count = document.getElementById('podcast-fav-count');
+list.innerHTML = '';
+empty.hidden = podcastFavorites.length > 0;
+if (count) {
+if (podcastFavorites.length > 2) {
+count.textContent = podcastFavorites.length + ' 行';
+count.hidden = false;
+} else {
+count.hidden = true;
+}
+}
+podcastFavorites.forEach(fav => {
+const li = document.createElement('li');
+li.className = 'radio-row';
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = formatTag(fav.url) + ' · ' + fav.name;
+li.appendChild(name);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', fav.name);
+playBtn.addEventListener('click', () => {
+podcastStations.push({ name: fav.name, url: fav.url });
+saveLibrary('podcasts');
+playPodcastStation(podcastStations.length - 1);
+});
+li.appendChild(playBtn);
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'rl-act rl-del';
+delBtn.textContent = '＄';
+delBtn.setAttribute('aria-label', translations[document.getElementById('language').value].remove_fav);
+delBtn.addEventListener('click', () => {
+podcastFavorites = podcastFavorites.filter(f => f.url !== fav.url);
+renderPodcastFavorites();
+saveLibrary('podcast_favs');
+});
+li.appendChild(delBtn);
+list.appendChild(li);
+});
+}
+let radioFavorites = [];
+/**
+* Add to favorites (takes effect immediately, shows in favorites box)
+*/
+function addFavorite(name, url) {
+if (radioFavorites.some(f => f.url === url)) return;
+radioFavorites.push({ name: name, url: url });
+renderFavorites();
+saveLibrary('favs');
+}
+/**
+* Remove from favorites
+*/
+function removeFavorite(url) {
+radioFavorites = radioFavorites.filter(f => f.url !== url);
+renderFavorites();
+saveLibrary('favs');
+}
+/**
+* Render favorites box (each row: name + play + remove; over 2 rows shows a count badge)
+*/
+function renderFavorites() {
+const list = document.getElementById('fav-list');
+const empty = document.getElementById('fav-empty');
+const count = document.getElementById('fav-count');
+list.innerHTML = '';
+empty.hidden = radioFavorites.length > 0;
+if (count) {
+if (radioFavorites.length > 2) {
+count.textContent = radioFavorites.length + ' 行';
+count.hidden = false;
+} else {
+count.hidden = true;
+}
+}
+radioFavorites.forEach(fav => {
+const li = document.createElement('li');
+li.className = 'radio-row';
+const name = document.createElement('span');
+name.className = 'rl-name';
+name.textContent = formatTag(fav.url) + ' · ' + fav.name;
+li.appendChild(name);
+const playBtn = document.createElement('button');
+playBtn.type = 'button';
+playBtn.className = 'rl-play';
+playBtn.textContent = '▶';
+playBtn.setAttribute('aria-label', fav.name);
+playBtn.addEventListener('click', () => {
+radioStations.push({ name: fav.name, url: fav.url });
+fetch("/radio/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stations: radioStations }) }).catch(() => {});
+playStation(radioStations.length - 1);
+});
+li.appendChild(playBtn);
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'rl-act rl-del';
+delBtn.textContent = 'ￗ';
+delBtn.setAttribute('aria-label', translations[document.getElementById('language').value].remove_fav);
+delBtn.addEventListener('click', () => removeFavorite(fav.url));
+li.appendChild(delBtn);
+list.appendChild(li);
+});
+}
+/**
+* Click a station: push to radio and play immediately
+*/
+function playStation(index) {
+    radioCurrent = index;
+    radioActive = 'play';
+    updateControlHighlight();
+    const station = radioStations[index];
+    if (!station) return;
+    // 等 /radio/play 落定 s_radio_playing_name 后再查 /radio/state，消除竞态
+    // （旧的立即 syncRadioState 可能与 /radio/play 乱序，查到空名字导致显示"未在播放"）
+    fetch('/radio/play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: station.name, url: station.url })
+    }).then(() => syncRadioState()).catch(() => {});
+    renderRadioList();
+}
+/**
+ * 临时测试流媒体：粘贴 URL 或「台名,连接」，自动分离，先杀旧流再播新流
+ */
+function playTestStream() {
+    const input = document.getElementById('test-stream-input');
+    const status = document.getElementById('test-stream-status');
+    const button = document.getElementById('test-stream-btn');
+    const raw = (input.value || '').trim();
+    if (!raw) {
+        status.textContent = translations[document.getElementById('language').value].test_stream_empty;
+        return;
+    }
+    // 同时支持中英文逗号；纯 URL 时台名显示为“网络电台”。
+    let name, url;
+    const separator = raw.search(/[,，]/);
+    if (separator >= 0) {
+        name = raw.slice(0, separator).trim() || '网络电台';
+        url = raw.slice(separator + 1).trim();
+    } else {
+        url = raw;
+        name = '网络电台';
+    }
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('unsupported');
+    } catch (_) {
+        status.textContent = translations[document.getElementById('language').value].test_stream_invalid;
+        return;
+    }
+    button.disabled = true;
+    status.textContent = '正在推送到设备并连接电台…';
+    // 新播放请求会直接取消旧流，无需先发 stop，避免两个请求竞争。
+    fetch('/radio/play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, url: url })
+    }).then(response => {
+        if (!response.ok) throw new Error('device rejected');
+        status.textContent = name + ' · 已下发，设备正在连接并缓冲…';
+    }).catch(() => {
+        status.textContent = translations[document.getElementById('language').value].test_stream_failed;
+    }).finally(() => {
+        button.disabled = false;
+        syncRadioState();   // 等 /radio/play 落定后再查 /radio/state，避免竞态显示空节目名
+    });
+    radioActive = 'play';
+    updateControlHighlight();
+}
+/**
+* Playback controls: play / pause / stop / prev / next
+*/
+function radioControl(action) {
+const ctrlFetch = fetch('/radio/control', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: action })
+}).catch(() => {});
+if (action === 'play' && radioCurrent < 0 && radioStations.length > 0) {
+playStation(0);
+radioActive = 'play';
+updateControlHighlight();
+return;
+}
+if ((action === 'next' || action === 'prev') && radioStations.length > 0) {
+playStation((radioCurrent + (action === 'next' ? 1 : -1) + radioStations.length) % radioStations.length);
+radioActive = action;   // highlight prev/next themselves
+updateControlHighlight();
+return;
+}
+radioActive = action;
+updateControlHighlight();
+ctrlFetch.then(() => syncRadioState());
+}
+/**
+* Update control button highlight (active button gets accent background)
+*/
+function updateControlHighlight() {
+document.querySelectorAll('.radio-controls .rc-btn').forEach(btn => {
+btn.classList.toggle('active', btn.getAttribute('data-action') === radioActive);
+});
+}
+/**
+* Sync radio state immediately (state bar / dropdown marker / status tab / footer)
+*/
+function syncRadioState() {
+fetch('/radio/state')
+.then(response => response.json())
+.then(data => {
+if (data.playing_name) {
+radioCurrent = radioStations.findIndex(s => s.name === data.playing_name);
+// 节目名直接显示，不依赖能否在电台列表里匹配到（临时测试流/播客/收藏同样显示）
+document.getElementById('np-name').textContent = data.playing_name;
+document.getElementById('np-state').textContent =
+translations[document.getElementById('language').value].np_state_playing;
+} else {
+radioCurrent = -1;
+if (radioActive !== 'stop') {
+radioActive = null;
+updateControlHighlight();
+}
+document.getElementById('np-name').textContent =
+translations[document.getElementById('language').value].np_idle;
+document.getElementById('np-state').textContent =
+translations[document.getElementById('language').value].np_state_idle;
+}
+const npFields = {
+'np-bitrate': (typeof data.bitrate === 'number' && data.bitrate > 0) ? data.bitrate + ' kbps' : null,
+'np-codec': data.codec || null,
+'np-signal': (typeof data.signal === 'number') ? data.signal + ' dBm' : null,
+'np-url': data.url || null
+};
+for (const [id, value] of Object.entries(npFields)) {
+const el = document.getElementById(id);
+if (!el) continue;
+if (value !== undefined && value !== null && value !== '') {
+if (id === 'np-url') {
+const fmt = radioStations[radioCurrent] ? formatTag(radioStations[radioCurrent].url) : '';
+el.textContent = translations[document.getElementById('language').value]
+.np_url_label.replace('%s', (fmt ? fmt + ' \u00b7 ' : '') + value);
+} else {
+el.textContent = value;
+}
+} else if (id === 'np-url') {
+el.textContent = translations[document.getElementById('language').value]
+.np_url_label.replace('%s', '—');
+} else {
+el.textContent = '—';   // 停止/未取到时清掉旧值，避免残留上一首的码率/编码/信号
+}
+}
+renderRadioList();
+})
+.catch(() => {});
+loadStatus();   // 状态 tab + 页脚一并刷新
+}
+/**
+* Initialize tab on first activation (lazy load, avoid fetching when never visited)
+*/
+function loadRadioTab() {
+radioTabLoaded = true;
+// 每次切进网络播放 tab 都同步一次「正在播放」节目名/状态；
+// 旧条件 !radioStations.length 被首屏 loadRadioList 填满的列表挡掉，导致永不执行
+syncRadioState();
+}
+let radioTabLoaded = false;
+/**
+* 配置文件“字段=值”解析：按第一个 = 分割（新格式），兼容旧文件的 | 分隔
+*/
+function splitConfigPair(line) {
+const eq = line.indexOf('=');
+const pipe = line.indexOf('|');
+let i;
+if (eq >= 0 && (pipe < 0 || eq < pipe)) i = eq;
+else i = pipe;
+if (i <= 0) return null;
+return [line.slice(0, i).trim(), line.slice(i + 1)];
+}
+/**
+* 运行时间 / 设备状态 / 信号格式化（状态页与调试页实时状态共用）
+*/
+function formatUptime(sec) {
+if (typeof sec !== 'number' || sec < 0) return '—';
+const d = Math.floor(sec / 86400);
+const h = Math.floor((sec % 86400) / 3600);
+const m = Math.floor((sec % 3600) / 60);
+const s = Math.floor(sec % 60);
+const pad = n => String(n).padStart(2, '0');
+const hms = pad(h) + ':' + pad(m) + ':' + pad(s);
+if (d > 0) {
+const lang = document.getElementById('language').value;
+const dayWord = lang === 'en-US' ? 'd ' : ' 天 ';
+return d + dayWord + hms;
+}
+return hms;
+}
+function deviceStateText(key) {
+const labels = {
+'zh-CN': {
+starting: '启动中', wifi_configuring: '配网中', idle: '空闲', connecting: '连接中',
+listening: '聆听中', speaking: '说话中', notifying: '通知中', upgrading: '升级中',
+activating: '激活中', audio_testing: '音频测试', fatal_error: '错误', unknown: '未知'
+},
+'zh-TW': {
+starting: '啟動中', wifi_configuring: '配網中', idle: '閒置', connecting: '連線中',
+listening: '聆聽中', speaking: '說話中', notifying: '通知中', upgrading: '升級中',
+activating: '啟用中', audio_testing: '音訊測試', fatal_error: '錯誤', unknown: '未知'
+},
+'en-US': {
+starting: 'Starting', wifi_configuring: 'Wi-Fi configuring', idle: 'Idle', connecting: 'Connecting',
+listening: 'Listening', speaking: 'Speaking', notifying: 'Notifying', upgrading: 'Upgrading',
+activating: 'Activating', audio_testing: 'Audio testing', fatal_error: 'Error', unknown: 'Unknown'
+}
+};
+if (!key) return '—';
+const lang = document.getElementById('language').value;
+const table = labels[lang] || labels['en-US'];
+return table[key] || key;
+}
+function statusSignalText(data) {
+    if (!data.ssid) return translate('st_not_connected');
+    return data.rssi + ' dBm';
+}
+/**
+ * 流量速率格式化：字节/秒 → 自动 KB/s、MB/s
+ */
+function fmtSpeed(bytesPerSec) {
+    if (typeof bytesPerSec !== 'number' || !Number.isFinite(bytesPerSec) || bytesPerSec < 0) return '—';
+    if (bytesPerSec >= 1024 * 1024) return (bytesPerSec / 1024 / 1024).toFixed(2) + ' MB/s';
+    if (bytesPerSec >= 1024) {
+        const kb = bytesPerSec / 1024;
+        return (kb >= 100 ? Math.round(kb) : kb.toFixed(1)) + ' KB/s';
+    }
+    return Math.round(bytesPerSec) + ' B/s';
+}
+/**
+* Load device status (reference: ats-mini-cn-net web first page)
+*/
+function loadStatus() {
+fetch('/status')
+.then(response => response.json())
+.then(data => {
+const setText = (id, text) => {
+const el = document.getElementById(id);
+if (el) el.textContent = text;
+};
+        setText('st-ip', (data.ip ?? '—') + (data.mode ? ' (' + data.mode + ')' : ''));
+        setText('st-mac', data.mac ?? '—');
+        setText('st-version', data.version || '—');
+        setText('st-time', data.time || translate('st_time_unsynced'));
+        setText('st-uptime', formatUptime(data.uptime));
+        setText('st-ssid', data.ssid || translate('st_not_connected'));
+        setText('st-rssi', statusSignalText(data));
+setText('st-battery', data.battery ? data.battery : translate('st_battery_none'));
+setText('st-playing', deviceStateText(data.playing));
+// 语音切换运行模式后，跟随已有 2 秒状态轮询自动选中 Web 单选，不额外增加 HTTP 请求。
+if (typeof data.radio === 'number' && !deviceModeBusy) applyDeviceModeValue(data.radio ? 1 : 0);
+const footer = {
+'ft-heap': '已用 ' + (data.heap_used ?? '—') + ' KiB / 空闲 ' + (data.heap_free ?? '—') + ' KiB',
+'ft-psram': '已用 ' + (data.psram_used ?? '—') + ' KiB / 空闲 ' + (data.psram_free ?? '—') + ' KiB',
+        'ft-cpu': '频率 ' + (data.cpu_mhz ?? '—') + ' MHz / 已用 ' + (data.cpu_used ?? '—') + ' % / 空闲 ' + (data.cpu_free ?? '—') + ' %',
+        'ft-net': '当前 ' + (data.ssid || translate('st_not_connected')) + ' / 上传 ' + fmtSpeed(data.up_speed) + ' / 下载 ' + fmtSpeed(data.down_speed)
+    };
+for (const [id, value] of Object.entries(footer)) {
+const el = document.getElementById(id);
+if (el) {
+el.textContent = value;
+}
+}
+const psramRow = document.getElementById('ft-psram-row') || document.getElementById('ft-psram').closest('div');
+if (psramRow) {
+psramRow.style.display = data.has_psram === true ? '' : 'none';
+}
+})
+.catch(() => {
+});
+}
+/** 轻提示 */
+function feedbackHint(msg) {
+const fb = document.getElementById('config-feedback');
+if (fb) { fb.textContent = msg; setTimeout(() => { fb.textContent = ''; }, 2500); }
+}
+/**
+* Initialize page on DOM load
+*/
+document.addEventListener('DOMContentLoaded', () => {
+const urlParams = new URLSearchParams(window.location.search);
+const langParam = urlParams.get('lang');
+const browserLang = navigator.language || navigator.userLanguage;
+const savedLang = langParam ||
+localStorage.getItem('preferred_language') ||
+getSupportedLanguage(browserLang);
+document.getElementById('language').value = savedLang;
+changeLanguage();
+const initialTab = (location.hash || '#status').replace('#', '');
+switchTab(validTabs.includes(initialTab) ? initialTab : 'status', true);
+// 【xg80】首屏 6 个 GET 阶梯错峰（每 120ms 一个）：小智待机时内部堆仅 ~7KB、
+// max_open_sockets=4，6 路并发会瞬间打满 httpd 会话槽并抬高 lwIP/TCP 堆峰值，
+// 是"浏览器 IP 打不开/很慢"的诱因之一。错峰后任意时刻仅 1~2 个在途请求，
+// 总耗时仅增约 0.6s、用户无感，且完全不影响电台播放与唤醒词。
+const bootFetch = (fn, ms) => setTimeout(fn, ms);
+bootFetch(loadSavedList, 0);
+bootFetch(loadStatus, 120);
+bootFetch(loadDeviceMode, 240);
+bootFetch(() => {
+fetch('/volume', { cache: 'no-store' })
+.then(r => r.json())
+.then(d => {
+if (typeof d.value === 'number') {
+const volEl = document.getElementById('np-vol');
+if (volEl) {
+volEl.value = d.value;
+document.getElementById('np-vol-text').textContent = d.value + ' dB';
+document.getElementById('np-vol-num').textContent = d.value + ' dB';
+}
+}
+}).catch(() => {});
+}, 360);
+bootFetch(loadRadioList, 480);
+bootFetch(syncRadioState, 600);   // 首屏即从 /radio/state 拉取当前节目名，避免设备已在播却显示"未在播放"
+setInterval(loadStatus, 2000);   // 页脚/状态每 2 秒刷新（CPU 占用、堆、信号等），与调试页实时状态一致
+renderPodcastStations();
+renderPodcastFavorites();
+document.getElementById('radio-search').addEventListener('input', () => searchDebounced(searchStations));
+document.getElementById('config-export').addEventListener('click', exportConfig);
+document.getElementById('config-import-btn').addEventListener('click', () => {
+const f = document.getElementById('config-import-file');
+if (f.files && f.files[0]) importConfig(f.files[0]);
+else feedbackHint('请先选择 txt 文件');
+});
+document.getElementById('config-import-file').addEventListener('change', function () {
+if (this.files && this.files[0]) importConfig(this.files[0]);
+});
+document.getElementById('radio-search').addEventListener('keydown', function (e) {
+if (e.key === 'Enter') {
+e.preventDefault();
+clearTimeout(searchTimer);
+searchStations();
+}
+});
+document.getElementById('qtfm-search').addEventListener('input', () => searchDebounced(searchQtfm));
+document.getElementById('podcast-search').addEventListener('input', () => searchDebounced(searchPodcasts));
+document.getElementById('qtfm-search').addEventListener('keydown', function (e) {
+if (e.key === 'Enter') {
+e.preventDefault();
+clearTimeout(searchTimer);
+searchQtfm();
+}
+});
+// 音量滑块：拖动中 input 每 100ms 节流下发 persist=0（只改增益不写 NVS，立即生效），
+// 松手 change 立即下发 persist=1 持久化。允许最多 2 个在途请求：拖动跟手、中间值不被
+// 单个慢请求吞掉，同时不撑爆 httpd 的 max_open_sockets=4，不影响电台播放。
+let npVolInFlight = 0;
+let npVolPending = null;
+let npVolTimer = null;
+
+function npVolFlush() {
+npVolTimer = null;
+if (npVolPending === null || npVolInFlight >= 2) return;
+const task = npVolPending;
+npVolPending = null;
+npVolInFlight++;
+fetch('/volume', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ value: task.value, persist: task.persist ? 1 : 0 }),
+cache: 'no-store'
+}).catch(() => {}).finally(() => {
+npVolInFlight--;
+if (npVolPending !== null) npVolFlush();
+});
+}
+
+function sendNpVolume(value, persist) {
+npVolPending = { value: value, persist: (npVolPending && npVolPending.persist) || !!persist };
+if (npVolTimer !== null) return;
+npVolTimer = setTimeout(npVolFlush, persist ? 0 : 100);
+}
+
+function applyNpVolumeText(value) {
+const v = parseInt(value, 10);
+document.getElementById('np-vol-num').textContent = v + ' dB';
+document.getElementById('np-vol-text').textContent = v + ' dB';
+}
+
+let npVolSlider = document.getElementById('np-vol');
+if (npVolSlider) {
+npVolSlider.addEventListener('input', function () {
+applyNpVolumeText(this.value);
+sendNpVolume(parseInt(this.value, 10), false);
+});
+npVolSlider.addEventListener('change', function () {
+applyNpVolumeText(this.value);
+sendNpVolume(parseInt(this.value, 10), true);
+});
+}
+const brightnessSlider = document.getElementById('screen-brightness');
+if (brightnessSlider) {
+brightnessSlider.addEventListener('input', function () {
+const value = parseInt(this.value, 10);
+lastBrightnessTouch = Date.now();
+document.getElementById('screen-brightness-num').textContent = value;
+sendScreenBrightness(value, false);
+});
+brightnessSlider.addEventListener('change', function () {
+const value = parseInt(this.value, 10);
+lastBrightnessTouch = Date.now();
+document.getElementById('screen-brightness-num').textContent = value;
+sendScreenBrightness(value, true);
+});
+}
+const ledBrightnessSlider = document.getElementById('led-brightness');
+if (ledBrightnessSlider) {
+ledBrightnessSlider.addEventListener('input', function () {
+const value = parseInt(this.value, 10);
+lastLedTouch = Date.now();
+document.getElementById('led-brightness-num').textContent = value;
+sendLedBrightness(value, false);
+});
+ledBrightnessSlider.addEventListener('change', function () {
+const value = parseInt(this.value, 10);
+lastLedTouch = Date.now();
+document.getElementById('led-brightness-num').textContent = value;
+sendLedBrightness(value, true);
+});
+}
+const micGainSlider = document.getElementById('mic-gain');
+if (micGainSlider) {
+micGainSlider.addEventListener('input', function () {
+const value = parseInt(this.value, 10);
+lastMicTouch = Date.now();
+document.getElementById('mic-gain-num').textContent = (value / 10).toFixed(1) + '×';
+sendMicGain(value, false);
+});
+micGainSlider.addEventListener('change', function () {
+const value = parseInt(this.value, 10);
+lastMicTouch = Date.now();
+document.getElementById('mic-gain-num').textContent = (value / 10).toFixed(1) + '×';
+sendMicGain(value, true);
+});
+}
+const flipBox = document.getElementById('screen-flip');
+if (flipBox) {
+flipBox.addEventListener('change', function () {
+lastFlipTouch = Date.now();
+const value = this.checked ? 1 : 0;
+applyFlipValue(value);
+sendFlip(value);
+});
+}
+const wakeSleepBox = document.getElementById('wake-on-sleep');
+if (wakeSleepBox) {
+wakeSleepBox.addEventListener('change', function () {
+lastWakeSleepTouch = Date.now();
+const value = this.checked ? 1 : 0;
+applyWakeSleepValue(value);
+sendWakeSleep(value);
+});
+}
+const screenOffSlider = document.getElementById('screen-off-min');
+if (screenOffSlider) {
+screenOffSlider.addEventListener('input', function () {
+const value = parseInt(this.value, 10);
+lastScreenOffTouch = Date.now();
+applyScreenOffValue(value);
+sendScreenOffMinutes(value, false);
+});
+screenOffSlider.addEventListener('change', function () {
+const value = parseInt(this.value, 10);
+lastScreenOffTouch = Date.now();
+applyScreenOffValue(value);
+sendScreenOffMinutes(value, true);
+});
+}
+});
+/**
+* Handle browser back button
+*/
+window.addEventListener('pageshow', (event) => {
+if (event.persisted) {
+loadSavedList();
+}
+});
+/**
+* SSID input focus handling.
+* The field stays readonly so the captive-portal webview cannot auto-focus it
+* and show the on-screen keyboard before the user does anything. We only lift
+* readonly when the user directly taps the SSID field; selecting an AP or a
+* scan refresh must not move focus back to SSID.
+*/
+let allowSsidFocus = false;
+function isSsidInteraction(event) {
+const target = event.target;
+return target === ssid || (target.closest && target.closest('label[for="ssid"]'));
+}
+['touchstart', 'mousedown', 'pointerdown'].forEach(eventName => {
+document.addEventListener(eventName, event => {
+allowSsidFocus = isSsidInteraction(event);
+if (allowSsidFocus) {
+ssid.removeAttribute('readonly');
+}
+}, { capture: true });
+});
+ssid.addEventListener('focus', () => {
+if (!allowSsidFocus) {
+ssid.blur();
+return;
+}
+ssid.removeAttribute('readonly');
+});
+ssid.addEventListener('blur', () => {
+allowSsidFocus = false;
+ssid.setAttribute('readonly', '');
+});
+</script>
+</body>
+</html>

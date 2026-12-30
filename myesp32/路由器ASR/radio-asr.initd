@@ -1,0 +1,34 @@
+#!/bin/sh /etc/rc.common
+# Radio ASR: 部署网页到 uhttpd（80 端口）+ ASR 执行脚本
+
+DEPLOY_WEB() {
+    # 网页和 CGI 放到 uhttpd 的 /www/ 目录（80 端口直接托管）
+    cp /opt/asr/web/asr.html /www/asr.html
+    cp /opt/asr/web/asr_status.cgi /opt/asr/web/asr_save.cgi /www/cgi-bin/
+    chmod +x /www/cgi-bin/asr_*.cgi
+}
+
+START() {
+    DEPLOY_WEB
+    # ASR 执行脚本（读配置 → 跑 whisper-cli）
+    cat > /opt/asr/run_asr.sh <<'RUNEOF'
+#!/bin/sh
+. /etc/config/radio_asr 2>/dev/null
+MODEL="${model:-/opt/asr/ggml-tiny.bin}"
+BEAM="${beam:-1}"
+THREADS="${threads:-2}"
+MAXTIME="${maxtime:-5}"
+LANG="${language:-zh}"
+# 音频截断到 maxtime 秒（sox 或 ffmpeg 截断；没有就整段喂）
+FILTER=""
+[ "$MAXTIME" -gt 0 ] 2>/dev/null && FILTER="-t $MAXTIME"
+exec /opt/asr/whisper-cli -m "$MODEL" -f "${1:-/dev/stdin}" -l "$LANG" \
+    -bs "$BEAM" -t "$THREADS" $FILTER
+RUNEOF
+    chmod +x /opt/asr/run_asr.sh
+    touch /var/run/radio_asr.pid
+}
+
+STOP() {
+    rm -f /var/run/radio_asr.pid
+}
