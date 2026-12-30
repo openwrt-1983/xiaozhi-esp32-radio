@@ -1689,11 +1689,14 @@ setInterval(pull, 1500);
             // 【xg14】空闲量必须只算内部 RAM：esp_get_free_heap_size() 走 MALLOC_CAP_DEFAULT，
             // 有 PSRAM 时把 1MB 多外部空闲一起算进来（593KB > 内部堆总量），导致
             // heap_total - heap_free 为负 → 页面显示“已用 0 KiB / 空闲 593 KiB”。
-            // 【classic ESP32】不能加 MALLOC_CAP_8BIT：本芯片 IRAM 堆（约 130 KiB，仅
-            // MALLOC_CAP_32BIT|EXEC，无 8BIT）也属于内部 RAM 堆，加了 8BIT 会把它整个
-            // 排除，total 只剩 DRAM/DIRAM 的 ~265 KiB（页面 已用174/空闲91 对不上芯片
-            // 520KB SRAM，也和串口 free sram 不同口径）。统一用 MALLOC_CAP_INTERNAL，
-            // 与 SystemInfo::PrintHeapStats 的 free sram 同口径。
+            // 【classic ESP32】不能加 MALLOC_CAP_8BIT：本芯片 IRAM 堆（本固件
+            // 0x4008FAD0~0x400A0000 约 65 KiB，仅 MALLOC_CAP_32BIT|EXEC，无 8BIT）
+            // 也属于内部 RAM 堆，加了 8BIT 会把它整个排除，total 只剩 DRAM/DIRAM 的
+            // ~266 KiB（页面 已用174/空闲91 就是这样来的），和串口 free sram 不同口径。
+            // 统一用 MALLOC_CAP_INTERNAL 后 total = ~331 KiB（266 DRAM + 65 IRAM），
+            // 与 SystemInfo::PrintHeapStats 的 free sram 同口径。注意总 SRAM 520KB
+            // 不等于堆：双核 I-cache 64KB、IRAM 代码 ~63KB、静态 data/bss ~58KB、
+            // ROM 保留 ~4KB 都不在堆里（64+63+58+4+331 ≈ 520）。
             size_t heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL);
             size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
             uint32_t heap_used = (heap_total > heap_free) ? (uint32_t)((heap_total - heap_free) / 1024) : 0;

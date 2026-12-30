@@ -42,10 +42,12 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
   本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。蓝牙默认关闭（与 C3 一致，用热点配网），
   不额外占用无 PSRAM 的内部堆。
 - 板载 LED 同样低电平点亮（阳极经电阻接 3V3，阴极接 GPIO2；按高电平配会常亮不闪，已改正）；接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
-- **内部堆统计口径**：classic ESP32 的 IRAM 堆（约 130 KiB，仅 32 位访问、无 `MALLOC_CAP_8BIT`）
-  也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、`free sram`
-  统一用 `MALLOC_CAP_INTERNAL` 统计（含 IRAM 堆），不再用 `INTERNAL|8BIT`（那样只算 DRAM/DIRAM
-  约 265 KiB，与 520KB SRAM 和串口日志都对不上）。
+- **内部堆统计口径**：classic ESP32 的 IRAM 堆（本固件 `0x4008FAD0~0x400A0000` 约 65 KiB，仅 32 位访问、
+  无 `MALLOC_CAP_8BIT`）也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、
+  `free sram` 统一用 `MALLOC_CAP_INTERNAL` 统计（含 IRAM 堆），不再用 `INTERNAL|8BIT`（那样只算 DRAM/DIRAM
+  约 266 KiB）。本固件堆总量约 **331 KiB**（266 DRAM + 65 IRAM）；芯片 520KB SRAM 的其余部分是
+  双核 I-cache 64KB、IRAM 代码约 63KB、静态 data/bss 约 58KB、ROM 保留约 4KB，本就不属于堆。
+  另：`0x40070000~0x40080000` 的 64KB 是 PRO/APP 指令缓存，不是堆。
 
 ## 构建（独立工程，与其他板型隔离）
 
