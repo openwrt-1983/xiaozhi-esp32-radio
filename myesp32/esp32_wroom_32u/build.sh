@@ -875,8 +875,12 @@ if [[ "${1:-}" == "flash" ]]; then
         error "请指定串口: ./build.sh flash /dev/ttyUSB0"
         exit 1
     fi
-    info "烧录全量包到 $PORT (0x0 整片) ..."
-    idf.py -p "$PORT" write_flash 0x0 "$OUT_FW_DIR/$MERGED_NAME"
+    # 高波特率（idf.py 默认 921600，实际常协商到 912600）切速后易失联：
+    # "Unable to verify flash chip connection (No more data to read from the serial port)"。
+    # 已实测 460800 烧录成功，作为默认值；如需更稳可用 FLASH_BAUD=115200 覆盖。
+    FLASH_BAUD="${FLASH_BAUD:-460800}"
+    info "烧录全量包到 $PORT (0x0 整片, baud=$FLASH_BAUD) ..."
+    idf.py -p "$PORT" -b "$FLASH_BAUD" write_flash 0x0 "$OUT_FW_DIR/$MERGED_NAME"
     info "烧录完成！"
 fi
 

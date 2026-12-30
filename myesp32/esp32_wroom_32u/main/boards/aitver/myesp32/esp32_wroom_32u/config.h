@@ -17,10 +17,10 @@
 //   GPIO34/35/36/39 = input-only (GPIO34 is fine for I2S mic data)
 //   GPIO0/2/15  = strapping pins (GPIO0 = BOOT button, GPIO2 = onboard LED)
 //   GPIO1/3     = UART0 console / USB-UART bridge
-//   GPIO21/22   = default I2C0 SDA/SCL
+//   GPIO12/13   = display I2C0 SCL/SDA (per user wiring: SCL=12, SDA=13)
 // All selected pins are broken out on the 30-pin DevKit V1 header.
-#define DISPLAY_I2C_SDA_PIN GPIO_NUM_21
-#define DISPLAY_I2C_SCL_PIN GPIO_NUM_22
+#define DISPLAY_I2C_SDA_PIN GPIO_NUM_13
+#define DISPLAY_I2C_SCL_PIN GPIO_NUM_12
 
 // INMP441: SCK->GPIO26, WS->GPIO25, SD->GPIO34, L/R->GND (left channel)
 // MAX98357A: BCLK->GPIO26, LRC->GPIO25, DIN->GPIO27
