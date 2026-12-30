@@ -29,6 +29,7 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 
+#include "driver/gpio.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -41,7 +42,11 @@
 
 #include "audio_codec.h"
 #include "board.h"
+#include "config.h"
+#include "display.h"
 #include "settings.h"
+
+#include <string>
 
 #define TAG "BtAudio"
 
@@ -1270,4 +1275,129 @@ void BtAudioStart() {
     PostEvent(EV_SET_MODE, static_cast<uint8_t>(saved));
     ESP_LOGI(TAG, "BtAudio started (saved mode=%d, free_heap=%u)", saved,
              (unsigned)esp_get_free_heap_size());
+}
+
+// ---------------------------------------------------------------- 纯蓝牙模式
+int BtAudioSavedMode() {
+    int saved = 0;
+    {
+        Settings st("bt", false);
+        saved = st.GetInt("mode", 0);
+    }
+    if (saved < 0 || saved > 2) saved = 0;
+    return saved;
+}
+
+static bool BtNameIsPrintableAscii(const char* s) {
+    if (!s || !s[0]) return false;
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(s); *p; ++p) {
+        if (*p < 0x20 || *p >= 0x7f) return false;
+    }
+    return true;
+}
+
+void BtAudioRunStandalone() {
+    const int role = BtAudioSavedMode();
+    ESP_LOGW(TAG,
+             "Standalone BT mode %d: WiFi/xiaozhi cloud disabled (classic BT ~90KB cannot coexist "
+             "with WiFi+cloud+LVGL on 4MB no-PSRAM ESP32). Hold BOOT 3s to return to WiFi mode.",
+             role);
+
+    auto& board = Board::GetInstance();   // 构造板级：显示、音频 codec、BtAudioStart()
+    if (auto* codec = board.GetAudioCodec()) {
+        codec->Start();
+        codec->EnableOutput(true);
+    }
+    (void)board.GetLed();   // 按保存的 LED 亮度点亮指示灯
+
+    // BOOT 键（GPIO0）：长按 3 秒写回 mode 0 并重启，回到小智 WiFi 模式
+    gpio_config_t io = {};
+    io.pin_bit_mask = 1ULL << BOOT_BUTTON_GPIO;
+    io.mode = GPIO_MODE_INPUT;
+    io.pull_up_en = GPIO_PULLUP_ENABLE;
+    io.pull_down_en = GPIO_PULLDOWN_DISABLE;
+    io.intr_type = GPIO_INTR_DISABLE;
+    gpio_config(&io);
+
+    Display* display = board.GetDisplay();
+    if (display) {
+        display->SetupUI();
+    }
+
+    const char* role_name = (role == ROLE_SINK) ? "BT Sink" : "BT Src";
+    std::string last_status;
+    std::string last_msg;
+    int64_t press_us = 0;
+    int tick = 0;
+    while (true) {
+        if (gpio_get_level(BOOT_BUTTON_GPIO) == 0) {
+            if (press_us == 0) {
+                press_us = esp_timer_get_time();
+            } else if (esp_timer_get_time() - press_us >= 3000000) {
+                ESP_LOGW(TAG, "BOOT held 3s: bt mode -> 0, reboot to WiFi xiaozhi mode");
+                {
+                    Settings st("bt", true);
+                    st.SetInt("mode", 0);
+                }
+                vTaskDelay(pdMS_TO_TICKS(50));
+                esp_restart();
+            }
+        } else {
+            press_us = 0;
+        }
+
+        SharedInfo snap;
+        {
+            std::lock_guard<std::mutex> lock(s_info_mutex);
+            snap = s_info;
+        }
+
+        std::string status;
+        if (!snap.stack_ok || !snap.profile_ready) {
+            status = "BT init...";
+        } else if (snap.connected) {
+            status = snap.audio_started ? std::string(role_name) + " >" : std::string(role_name);
+        } else {
+            status = role_name;
+        }
+
+        std::string msg;
+        if (!snap.stack_ok || !snap.profile_ready) {
+            msg = "starting...";
+        } else if (snap.connected) {
+            if (BtNameIsPrintableAscii(snap.peer_name)) {
+                msg = snap.peer_name;
+            } else if (snap.peer_mac[0]) {
+                msg = snap.peer_mac;
+            } else {
+                msg = "Connected";
+            }
+        } else {
+            switch ((tick / 3) % 3) {
+                case 0:
+                    msg = BtNameIsPrintableAscii(snap.local_name) ? snap.local_name : "Xiaozhi-BT";
+                    break;
+                case 1:
+                    msg = "Pair & connect";
+                    break;
+                default:
+                    msg = "Hold BOOT 3s";
+                    break;
+            }
+        }
+
+        if (display) {
+            if (status != last_status) {
+                display->SetStatus(status.c_str());
+                last_status = status;
+            }
+            if (msg != last_msg) {
+                display->SetChatMessage("system", msg.c_str());
+                last_msg = msg;
+            }
+        }
+
+        ++tick;
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
 }

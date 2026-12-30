@@ -94,22 +94,27 @@ cd /mnt/sdb1/esp32/ym/xiaozhi-esp32-radio/myesp32/esp32_wroom_32u
     把蓝牙控制器/协议栈静态预留内存（`CONFIG_BTDM_RESERVE_DRAM` 约 56 KB 及 host BSS）归还内部堆；
     否则 Wi-Fi 初始化会因内部 DRAM 不足报 `ESP_ERR_NO_MEM`。该释放不可逆（仅本次上电），
     因此开启蓝牙需经网页保存模式后重启。
-  - `1` 蓝牙发射（A2DP Source）：本机搜索并连接蓝牙耳机/音箱，把 Radio/小智的 16 kHz 单声道输出
-    升采样成 44.1 kHz 立体声（SBC 内部编码）发出去；本机喇叭同时照常出声。
   - `2` 蓝牙音箱（A2DP Sink）：手机/电脑搜索本机蓝牙名（`Xiaozhi-BT-XXXX`，后 4 位为 MAC 末两字节）
     连接，SBC 解码后的 PCM 重采样到 16 kHz 单声道经 `AudioCodec::OutputData` 送 MAX98357A，
-    播放期间屏蔽本机其它提示音/电台输出。
+    播放期间屏蔽本机其它提示音/输出。
+  - `1` 蓝牙发射（A2DP Source）：纯蓝牙模式下没有音源（小智不运行），配网页已禁用该选项，暂不可用。
+- **纯蓝牙模式**：实测 classic 蓝牙启动后内部堆仅剩约 40 KB，LVGL 应用主题时 `malloc` 失败进入
+  `LV_ASSERT_NULL` 的 `while(1)` → 看门狗（classic 蓝牙常驻约 90 KB，而 mode 0 下 WiFi+云端+LVGL
+  跑完也只剩 70~80 KB，无法共存）。因此 `bt/mode` 为 1/2 时 `main/main.cc` 不初始化 `Application`
+  （不连 WiFi、不跑小智云端/Opus/MCP/OTA），只初始化板级（OLED、音频 codec、BtAudio）并进入
+  `BtAudioRunStandalone()`：OLED 状态栏显示角色（`BT Sink`），下一行轮播本机蓝牙名 / `Pair & connect` /
+  `Hold BOOT 3s`，连接后显示对端名（非 ASCII 名回退 MAC）。配网页在纯蓝牙模式下不可访问（无 WiFi）。
+- 退出纯蓝牙模式：**长按板上 BOOT 键 3 秒**，把 `bt/mode` 写回 0 并重启，回到小智 WiFi 模式。
 - 配对：SSP Just Works（IO Capability None），旧设备 PIN 请求自动回 `0000`；已配对列表可取消配对。
 - 内存：协议栈仅在 `mode` 为 1/2 的那次上电初始化并常驻（两个 4 KB 任务 + 两个 4 KB 环形缓冲 + 控制器/Bluedroid）；
-  为给蓝牙让出内部 DRAM，`sdkconfig` 已下调 Wi-Fi/LWIP 缓冲（静态 RX 4→2、动态 RX 24→10、动态 TX 16→10、
-  RX BA Win 8→4、MGMT SBUF 32→8、LWIP_MAX_SOCKETS 14→8、TCP_WND 24576→8192、TCP_SND_BUF 5760→2920）。
-  本板无 PSRAM、内部堆约 230 KiB，蓝牙与 Wi-Fi 同时启用余量仍紧，未实测。
-- 配网页「蓝牙」页每 2 秒串行轮询状态与设备列表；扫描仅在角色 1 下有效（角色 2 请用手机端搜索本机）。
+  蓝牙模式不启动 WiFi/云端，内部堆余量约 40 KB（板级+LVGL+蓝牙）。
+- 配网页「蓝牙」页每 2 秒串行轮询状态与设备列表（仅 mode 0，即小智 WiFi 模式下可访问）。
 
 ## 当前状态
 
 板级文件按 classic ESP32（ESP32-WROOM-32U）适配，屏幕为 0.91" 128×32 SSD1306（I2C0 SDA=13/SCL=14），
 音频为 INMP441 + MAX98357A（I2S0 duplex），LED 在 GPIO2；sdkconfig 已按 ESP32 240 MHz、4MB Flash、
-经典蓝牙 A2DP 配置。已编译烧录并实测配网/显示/音频路径，蓝牙音频与 LED 亮度待按网页实测继续确认。
+经典蓝牙 A2DP 配置。已编译烧录并实测配网/显示/音频路径、蓝牙默认关闭时内存释放；蓝牙音箱模式已改为
+纯蓝牙模式（不连 WiFi/云端），待实测蓝牙连接与播放；LED 亮度待按网页实测继续确认。
 
 > AI生成

@@ -11,6 +11,7 @@
 #include "application.h"
 #include "wifi_configuration_ap.h"
 #include "heap_trace.h"
+#include "boards/aitver/myesp32/esp32_wroom_32u/bt_audio_manager.h"
 
 #define TAG "main"
 
@@ -61,6 +62,14 @@ extern "C" void app_main(void)
         },
         []() { return htRtcOn() ? 1 : 0; },
         [](char* buf, size_t cap) { return htReport(buf, cap); });
+
+    // 纯蓝牙模式（NVS bt/mode = 1/2）：经典蓝牙常驻约 90KB 内部堆，与 WiFi + 小智云端 +
+    // LVGL 在本板（4MB Flash、无 PSRAM）无法共存。蓝牙模式不初始化 Application（不连 WiFi、
+    // 不跑小智云端/Opus/MCP），只跑蓝牙音频 + OLED 状态；长按 BOOT 3 秒写回 mode 0 重启
+    // 回到小智 WiFi 模式（见 bt_audio_manager.cc BtAudioRunStandalone）。
+    if (BtAudioSavedMode() != 0) {
+        BtAudioRunStandalone();   // never returns
+    }
 
     // Initialize and run the application
     auto& app = Application::GetInstance();

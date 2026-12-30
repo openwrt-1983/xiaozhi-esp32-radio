@@ -1503,7 +1503,7 @@ if (new URLSearchParams(location.search).get('app') === '1') document.body.class
 <p class="config-note" data-lang="bt_mode_note">板载经典蓝牙（BR/EDR）支持两种音频角色。切换模式会保存并重启设备（约数秒），重启后生效；默认关闭，不占用蓝牙内存与功耗。</p>
 <div class="mode-options" role="radiogroup">
 <label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-off" value="0" checked onchange="setBtMode(0)"><span data-lang="bt_mode_off">关闭蓝牙</span></label>
-<label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-source" value="1" onchange="setBtMode(1)"><span data-lang="bt_mode_source">蓝牙发射（连耳机/音箱）</span></label>
+<label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-source" value="1" disabled onchange="setBtMode(1)"><span data-lang="bt_mode_source">蓝牙发射（连耳机/音箱）</span></label>
 <label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-sink" value="2" onchange="setBtMode(2)"><span data-lang="bt_mode_sink">蓝牙音箱（手机/电脑连本机）</span></label>
 </div>
 <p id="bt-mode-state" class="bt-status-msg">—</p>
@@ -1987,10 +1987,10 @@ invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.',
 bt_tab: 'Bluetooth',
 bt_title: 'Bluetooth Audio',
 bt_mode_title: 'Bluetooth role',
-bt_mode_note: 'The onboard Classic Bluetooth (BR/EDR) supports two audio roles. Switching mode saves it and reboots the device (a few seconds) to apply. Off by default to save memory and power.',
+bt_mode_note: 'Selecting Bluetooth Speaker saves the mode and reboots into pure-Bluetooth mode: no Wi-Fi and no Xiaozhi cloud (Classic Bluetooth + Wi-Fi + cloud + display do not fit in this no-PSRAM ESP32); the device works as a Bluetooth speaker only. To go back to Xiaozhi, hold the BOOT button for 3 seconds. Off by default (no Bluetooth memory used).',
 bt_restarting: 'Mode saved, device is restarting…',
 bt_mode_off: 'Off',
-bt_mode_source: 'Transmitter (to headphones/speakers)',
+bt_mode_source: 'Transmitter (unavailable: no audio source in pure-Bluetooth mode)',
 bt_mode_sink: 'Speaker (phone/PC connects here)',
 bt_status_title: 'Connection',
 bt_st_role: 'Current role',
@@ -2868,10 +2868,10 @@ invalid_ssid: 'Wi-Fi 名称最多为 32 字节。',
 bt_tab: '蓝牙',
 bt_title: '蓝牙音频',
 bt_mode_title: '蓝牙角色',
-bt_mode_note: '板载经典蓝牙（BR/EDR）支持两种音频角色。切换模式会保存并重启设备（约数秒），重启后生效；默认关闭，不占用蓝牙内存与功耗。',
+bt_mode_note: '选择「蓝牙音箱」会保存并重启进入纯蓝牙模式：不连 Wi-Fi、不跑小智云端（经典蓝牙与 Wi-Fi+云端+显示在无 PSRAM 的 ESP32 上内存不够共存），只当蓝牙音箱使用。要切回小智，长按板上 BOOT 键 3 秒。默认关闭，不占用蓝牙内存。',
 bt_restarting: '模式已保存，设备正在重启…',
 bt_mode_off: '关闭蓝牙',
-bt_mode_source: '蓝牙发射（连耳机/音箱）',
+bt_mode_source: '蓝牙发射（暂不可用：纯蓝牙模式无音源）',
 bt_mode_sink: '蓝牙音箱（手机/电脑连本机）',
 bt_status_title: '连接状态',
 bt_st_role: '当前角色',
@@ -3326,7 +3326,7 @@ function applyBtStatus(st) {
 const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
 const mode = (typeof st.mode === 'number') ? st.mode : 0;
 document.querySelectorAll('input[name="bt-mode"]').forEach(r => {
-r.disabled = false;
+r.disabled = (r.value === '1');   // 纯蓝牙模式无音源：蓝牙发射暂不可用
 r.checked = (parseInt(r.value, 10) === mode);
 });
 setTxt('bt-st-role', btRoleLabel(mode));
