@@ -11,7 +11,7 @@
 #include <mutex>
 
 // 板载单色 LED 驱动（LEDC PWM 调光，支持亮度缩放与闪烁）：
-// Aitver C3 为 GPIO8 低电平点亮；ESP32-WROOM-32U DevKit 为 GPIO2 高电平点亮。
+// Aitver C3（GPIO8）与 ESP32-WROOM-32U DevKit（GPIO2）均为低电平点亮。
 class SingleLed : public Led {
 public:
     SingleLed(gpio_num_t gpio);

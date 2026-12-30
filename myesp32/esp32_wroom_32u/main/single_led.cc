@@ -15,14 +15,10 @@
 // 单色 LED PWM 配置：
 // - Aitver C3 板载 LED 为低电平点亮（阳极经电阻接 VCC，GPIO 拉低点亮），
 //   output_invert=1 后 duty 越大越亮、0 熄灭。
-// - ESP32-WROOM-32U DevKit（GPIO2）板载 LED 为高电平点亮（阴极接 GPIO），
-//   output_invert=0，duty 越大越亮、0 熄灭。
+// - ESP32-WROOM-32U 这块 DevKit 的 D2 LED（GPIO2）实测同样是低电平点亮
+//   （阳极经电阻接 3V3、阴极接 GPIO2）：按高电平配置时灯会常亮不闪，改为 output_invert=1。
 // - 逻辑档位数值很小（2~16），放大 8 倍后默认档 12.5%、高亮档 50% 占空比，肉眼可见。
-#if defined(CONFIG_BOARD_TYPE_ESP32_WROOM_32U)
-#define LEDC_OUTPUT_INVERT  0
-#else
 #define LEDC_OUTPUT_INVERT  1
-#endif
 #define LEDC_LS_MODE        LEDC_LOW_SPEED_MODE
 #define LEDC_LS_TIMER       LEDC_TIMER_0
 #define LEDC_LS_CHANNEL     LEDC_CHANNEL_0
@@ -51,7 +47,7 @@ SingleLed::SingleLed(gpio_num_t gpio) {
     channel.duty = 0;
     channel.hpoint = 0;
     channel.sleep_mode = LEDC_SLEEP_MODE_NO_ALIVE_NO_PD;
-    channel.flags.output_invert = LEDC_OUTPUT_INVERT;   // 0=高电平点亮(WROOM-32U)，1=低电平点亮(C3)
+    channel.flags.output_invert = LEDC_OUTPUT_INVERT;   // 本板 D2 LED 实测低电平点亮（GPIO2），invert=1
     ESP_ERROR_CHECK(ledc_channel_config(&channel));
     initialized_ = true;
 

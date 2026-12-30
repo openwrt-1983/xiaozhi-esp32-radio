@@ -1507,7 +1507,7 @@ if (new URLSearchParams(location.search).get('app') === '1') document.body.class
 </div>
 <div class="section">
 <h4 data-lang="debug_led_brightness">LED 亮度</h4>
-<p class="config-note" data-lang="debug_led_brightness_note">板载蓝光 LED（GPIO2，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 3 秒用于预览。</p>
+<p class="config-note" data-lang="debug_led_brightness_note">板载蓝光 LED（GPIO2，低电平点亮，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 3 秒用于预览。</p>
 <div class="brightness-row">
 <input type="range" id="led-brightness" min="0" max="255" value="255">
 <span id="led-brightness-num">255</span>
@@ -1802,7 +1802,7 @@ debug_live_temp: 'CPU temperature',
 debug_brightness: 'Display brightness',
 debug_brightness_note: 'OLED contrast (0-255; 0 dimmest, 255 brightest). Drag to change immediately; saved automatically.',
 debug_led_brightness: 'LED brightness',
-debug_led_brightness_note: 'Onboard blue LED (GPIO2, PWM dimmed) brightness 0-255 (0 = fully off, 255 = brightest). Drag to change immediately; saved automatically. A 3s preview lights the LED while idle.',
+debug_led_brightness_note: 'Onboard blue LED (GPIO2, active-low, PWM dimmed) brightness 0-255 (0 = fully off, 255 = brightest). Drag to change immediately; saved automatically. A 3s preview lights the LED while idle.',
 debug_mic_gain: 'Microphone sensitivity',
 debug_mic_gain_note: 'Input gain 1.0x-2.0x (default 1.0x). Drag to change immediately; saved automatically. Affects wake word and speech recognition; too high may clip.',
 debug_logs: 'Runtime logs',
@@ -2640,7 +2640,7 @@ debug_live_temp: 'CPU 温度',
 debug_brightness: '显示屏亮度',
 debug_brightness_note: 'OLED 对比度（0–255，0 最暗、255 最亮），拖动立即生效并自动保存。',
 debug_led_brightness: 'LED 亮度',
-debug_led_brightness_note: '板载蓝光 LED（GPIO2，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 3 秒用于预览。',
+debug_led_brightness_note: '板载蓝光 LED（GPIO2，低电平点亮，PWM 调光）亮度 0–255（0 完全熄灭、255 最亮），拖动立即生效并自动保存；设备空闲时会临时点亮 3 秒用于预览。',
 debug_mic_gain: '麦克风灵敏度',
 debug_mic_gain_note: '输入增益 1.0×–2.0×（默认 1.0×），拖动立即生效并自动保存；影响唤醒词和语音识别，过大易破音。',
 debug_logs: '运行日志',

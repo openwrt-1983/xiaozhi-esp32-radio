@@ -20,7 +20,7 @@
 
 // ESP32-WROOM-32U DevKit board, adapted from AitverC3Board (aitver-c3-042-oled).
 // Differences vs C3: classic ESP32 target (Xtensa, 4MB flash, no PSRAM),
-// DevKit V1 30-pin GPIO map, GPIO2 active-high LED, UART0 console, and
+// DevKit V1 30-pin GPIO map, GPIO2 active-low LED, UART0 console, and
 // wake word disabled (Kconfig WAKE_WORD_DISABLED on no-PSRAM ESP32).
 class Esp32Wroom32uBoard : public WifiBoard {
 private:
@@ -78,7 +78,7 @@ private:
     static constexpr int kMinMicGain = 10;
     static constexpr int kMaxMicGain = 20;
     static constexpr int kDefaultMicGain = 10;
-    // 板载单色蓝光 LED（DevKit V1 GPIO2，高电平点亮，LEDC PWM 调光）全局亮度（0..255，0 = 熄灭），Web 调试页可调
+    // 板载单色蓝光 LED（D2，GPIO2，低电平点亮，LEDC PWM 调光）全局亮度（0..255，0 = 熄灭），Web 调试页可调
     int led_brightness_ = 255;
     static constexpr int kMinLedBrightness = 0;
     static constexpr int kMaxLedBrightness = 255;

@@ -44,7 +44,8 @@
 #define DISPLAY_MIRROR_X false
 #define DISPLAY_MIRROR_Y false
 
-// DevKit V1 onboard blue LED on GPIO2 is ACTIVE HIGH (cathode to GPIO).
+// DevKit D2 blue LED on GPIO2 is ACTIVE LOW (anode to 3V3 via resistor, cathode to GPIO);
+// verified on board: active-high config left it constantly lit with no visible blink.
 // BOOT button on GPIO0 is active low with internal pull-up.
 #define BUILTIN_LED_GPIO    GPIO_NUM_2
 #define BOOT_BUTTON_GPIO    GPIO_NUM_0

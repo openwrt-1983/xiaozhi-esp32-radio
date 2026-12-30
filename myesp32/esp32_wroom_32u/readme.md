@@ -25,7 +25,7 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 | I2S LRC / WS（共享） | GPIO25 | MAX98357A LRC + INMP441 WS |
 | MAX98357A DIN（SPK DOUT） | GPIO27 | |
 | INMP441 SD（MIC DIN） | GPIO34 | 仅输入脚 |
-| 板载 LED | GPIO2 | DevKit V1 高电平点亮（与 C3 相反，已在 `single_led.cc` 区分） |
+| 板载 LED | GPIO2 | D2 蓝光 LED，**低电平点亮**（实测，同 C3 极性；`single_led.cc` output_invert=1） |
 | BOOT 键 | GPIO0 | 低电平有效 |
 
 保留脚说明：GPIO6~11 接内部 Flash、GPIO1/3 为 UART0 控制台、GPIO0/2/12/15 为 strapping 脚，均未占用。
@@ -41,7 +41,7 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 - **离线唤醒词不可用**：官方 Kconfig 规定 `USE_ESP_WAKE_WORD` 仅支持 C3/C5/C6 或 (ESP32 + PSRAM)；
   本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。蓝牙默认关闭（与 C3 一致，用热点配网），
   不额外占用无 PSRAM 的内部堆。
-- 板载 LED 极性相反（高电平点亮），接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
+- 板载 LED 同样低电平点亮（阳极经电阻接 3V3，阴极接 GPIO2；按高电平配会常亮不闪，已改正）；接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
 - **内部堆统计口径**：classic ESP32 的 IRAM 堆（约 130 KiB，仅 32 位访问、无 `MALLOC_CAP_8BIT`）
   也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、`free sram`
   统一用 `MALLOC_CAP_INTERNAL` 统计（含 IRAM 堆），不再用 `INTERNAL|8BIT`（那样只算 DRAM/DIRAM
