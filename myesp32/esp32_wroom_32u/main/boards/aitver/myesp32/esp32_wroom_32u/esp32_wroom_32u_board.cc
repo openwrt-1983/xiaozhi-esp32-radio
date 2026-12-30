@@ -198,7 +198,8 @@ private:
     int GetLedBrightness() const { return led_brightness_; }
 
     void InitializeI2c() {
-        // External SSD1306 OLED on classic ESP32 I2C0 SDA=GPIO13, SCL=GPIO12.
+        // External SSD1306 OLED on classic ESP32 I2C0 SDA=GPIO13, SCL=GPIO14
+        // (GPIO12 is a strapping pin that selects 1.8V flash if pulled high at boot).
         i2c_master_bus_config_t i2c_bus_cfg = {};
         i2c_bus_cfg.i2c_port = I2C_NUM_0;
         i2c_bus_cfg.sda_io_num = DISPLAY_I2C_SDA_PIN;

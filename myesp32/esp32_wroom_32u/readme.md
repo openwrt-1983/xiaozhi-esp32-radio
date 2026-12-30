@@ -20,7 +20,7 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 | 信号 | GPIO | 备注 |
 |------|------|------|
 | OLED SDA | GPIO13 | I2C0，0.91" 128×32 SSD1306 |
-| OLED SCL | GPIO12 | I2C0 |
+| OLED SCL | GPIO14 | I2C0（避开 GPIO12 strapping 脚） |
 | I2S BCLK / SCK（共享） | GPIO26 | MAX98357A BCLK + INMP441 SCK |
 | I2S LRC / WS（共享） | GPIO25 | MAX98357A LRC + INMP441 WS |
 | MAX98357A DIN（SPK DOUT） | GPIO27 | |
@@ -28,9 +28,9 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 | 板载 LED | GPIO2 | DevKit V1 高电平点亮（与 C3 相反，已在 `single_led.cc` 区分） |
 | BOOT 键 | GPIO0 | 低电平有效 |
 
-保留脚说明：GPIO6~11 接内部 Flash、GPIO1/3 为 UART0 控制台、GPIO15 为 strapping 脚，均未占用。
-注意：GPIO12 也是 strapping 脚（MTDI，上电电平决定 flash 电压），现按用户接线用作 OLED SCL；
-若上电因 GPIO12 被上拉导致启动异常，可在 OLED 侧串接电阻或改用其他脚。
+保留脚说明：GPIO6~11 接内部 Flash、GPIO1/3 为 UART0 控制台、GPIO0/2/12/15 为 strapping 脚，均未占用。
+注意：GPIO12（MTDI）是 strapping 脚，上电高电平会把 flash 电压切成 1.8V，导致 `boot:0x33` / `flash read err, 1000`
+无限重启；OLED 模块 SCL 线上的上拉电阻正好会拉高它，因此 SCL 改用安全的 GPIO14，SDA 保持 GPIO13。
 屏幕已按 0.91" 128×32 配置（`DISPLAY_WIDTH 128` / `DISPLAY_HEIGHT 32` /
 `DISPLAY_COLUMN_OFFSET 0` / 镜像 false,false），走 IDF 通用 SSD1306 初始化与 `SetupUI_128x32()` 布局。
 若改用 0.96" 128×64，只需把 `DISPLAY_HEIGHT` 改为 64；若显示上下/左右颠倒，用配网页「180° 反转」开关或改镜像宏。
