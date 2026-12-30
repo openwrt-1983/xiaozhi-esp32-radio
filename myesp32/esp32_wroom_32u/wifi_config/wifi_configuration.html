@@ -1500,7 +1500,7 @@ if (new URLSearchParams(location.search).get('app') === '1') document.body.class
 <h3 data-lang="bt_title">蓝牙音频</h3>
 <div class="mode-switch">
 <h4 data-lang="bt_mode_title">蓝牙角色</h4>
-<p class="config-note" data-lang="bt_mode_note">板载经典蓝牙（BR/EDR）支持两种音频角色，切换会重启蓝牙协议（约数秒）。默认关闭，不占用蓝牙内存与功耗。</p>
+<p class="config-note" data-lang="bt_mode_note">板载经典蓝牙（BR/EDR）支持两种音频角色。切换模式会保存并重启设备（约数秒），重启后生效；默认关闭，不占用蓝牙内存与功耗。</p>
 <div class="mode-options" role="radiogroup">
 <label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-off" value="0" checked onchange="setBtMode(0)"><span data-lang="bt_mode_off">关闭蓝牙</span></label>
 <label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-source" value="1" onchange="setBtMode(1)"><span data-lang="bt_mode_source">蓝牙发射（连耳机/音箱）</span></label>
@@ -1987,7 +1987,8 @@ invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.',
 bt_tab: 'Bluetooth',
 bt_title: 'Bluetooth Audio',
 bt_mode_title: 'Bluetooth role',
-bt_mode_note: 'The onboard Classic Bluetooth (BR/EDR) supports two audio roles; switching restarts the Bluetooth stack (a few seconds). Off by default to save memory and power.',
+bt_mode_note: 'The onboard Classic Bluetooth (BR/EDR) supports two audio roles. Switching mode saves it and reboots the device (a few seconds) to apply. Off by default to save memory and power.',
+bt_restarting: 'Mode saved, device is restarting…',
 bt_mode_off: 'Off',
 bt_mode_source: 'Transmitter (to headphones/speakers)',
 bt_mode_sink: 'Speaker (phone/PC connects here)',
@@ -2867,7 +2868,8 @@ invalid_ssid: 'Wi-Fi 名称最多为 32 字节。',
 bt_tab: '蓝牙',
 bt_title: '蓝牙音频',
 bt_mode_title: '蓝牙角色',
-bt_mode_note: '板载经典蓝牙（BR/EDR）支持两种音频角色，切换会重启蓝牙协议（约数秒）。默认关闭，不占用蓝牙内存与功耗。',
+bt_mode_note: '板载经典蓝牙（BR/EDR）支持两种音频角色。切换模式会保存并重启设备（约数秒），重启后生效；默认关闭，不占用蓝牙内存与功耗。',
+bt_restarting: '模式已保存，设备正在重启…',
 bt_mode_off: '关闭蓝牙',
 bt_mode_source: '蓝牙发射（连耳机/音箱）',
 bt_mode_sink: '蓝牙音箱（手机/电脑连本机）',
@@ -3281,6 +3283,7 @@ button.disabled = false;
 * 蓝牙页：状态/设备列表每 2 秒轮询，操作按钮走 POST /bt/*
 */
 let btPollTimer = null;
+let btSwitching = false;
 let btStatus = null;
 let btScanning = false;
 function isBtTabActive() {
@@ -3436,7 +3439,7 @@ box.appendChild(row);
 });
 }
 async function refreshBt() {
-if (!isBtTabActive()) return;
+if (!isBtTabActive() || btSwitching) return;
 const st = await btFetchJson('/bt/status');
 if (!st || typeof st.mode !== 'number') {
 applyBtUnavailable();
@@ -3468,8 +3471,12 @@ showBtActionError(res);
 } else {
 const errEl = document.getElementById('bt-error');
 if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+const stEl = document.getElementById('bt-mode-state');
+if (stEl) stEl.textContent = translate('bt_restarting');
+document.querySelectorAll('input[name="bt-mode"]').forEach(r => { r.disabled = true; });
+btSwitching = true;
 }
-setTimeout(refreshBt, 300);
+if (!btSwitching) setTimeout(refreshBt, 300);
 }
 async function btScanToggle() {
 const res = await btPost(btScanning ? '/bt/scan_stop' : '/bt/scan');

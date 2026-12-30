@@ -110,6 +110,7 @@ TaskHandle_t s_bt_task = nullptr;
 TaskHandle_t s_sink_task = nullptr;
 esp_timer_handle_t s_hb_timer = nullptr;
 std::atomic<bool> s_started{false};
+std::atomic<bool> s_restart_scheduled{false};
 std::atomic<int> s_want_mode{0};
 std::atomic<int> s_hook_mode{0};   // 0=直通, 1=蓝牙发射旁路取流, 2=蓝牙音箱播放中屏蔽本地输出
 thread_local bool t_sink_write = false;
@@ -1138,6 +1139,8 @@ int BuildDevicesJson(char* buf, int cap) {
 }  // namespace
 
 // ---------------------------------------------------------------- 对外 C 接口（配网组件 weak 调用）
+static void ScheduleRestart();
+
 extern "C" int bt_audio_status_json(char* buf, int cap) {
     return BuildStatusJson(buf, cap);
 }
@@ -1149,17 +1152,20 @@ extern "C" int bt_audio_devices_json(char* buf, int cap) {
 extern "C" int bt_audio_set_mode(int mode) {
     if (mode < 0 || mode > 2) return -1;
     if (!s_started.load()) return -1;
+    int cur = 0;
     {
         std::lock_guard<std::mutex> lock(s_info_mutex);
+        cur = s_info.mode;
+        if (cur == mode) return 0;
         s_info.mode = mode;
     }
     {
         Settings st("bt", true);
         st.SetInt("mode", mode);
     }
-    s_want_mode.store(mode);
-    PostEvent(EV_SET_MODE, static_cast<uint8_t>(mode));
-    ESP_LOGI(TAG, "Mode set to %d", mode);
+    // 模式 0 已把蓝牙预留内存归还堆，无法在运行期重新初始化，统一保存后重启生效。
+    ESP_LOGW(TAG, "Mode %d -> %d saved, rebooting to apply", cur, mode);
+    ScheduleRestart();
     return 0;
 }
 
@@ -1198,9 +1204,47 @@ extern "C" int bt_audio_remove_bond_mac(const char* mac) {
 }
 
 // ---------------------------------------------------------------- 启动入口
+static void ScheduleRestart() {
+    if (s_restart_scheduled.exchange(true)) return;
+    esp_timer_handle_t timer = nullptr;
+    esp_timer_create_args_t args = {};
+    args.callback = [](void*) { esp_restart(); };
+    args.arg = nullptr;
+    args.dispatch_method = ESP_TIMER_TASK;
+    args.name = "bt_restart";
+    if (esp_timer_create(&args, &timer) == ESP_OK) {
+        esp_timer_start_once(timer, 1200 * 1000);
+    } else {
+        s_restart_scheduled.store(false);
+        ESP_LOGE(TAG, "Restart timer create failed");
+    }
+}
+
 void BtAudioStart() {
     bool expected = false;
     if (!s_started.compare_exchange_strong(expected, true)) return;
+
+    int saved = 0;
+    {
+        Settings st("bt", false);
+        saved = st.GetInt("mode", 0);
+    }
+    if (saved < 0 || saved > 2) saved = 0;
+    {
+        std::lock_guard<std::mutex> lock(s_info_mutex);
+        s_info.mode = saved;
+    }
+
+    if (saved == 0) {
+        // 默认关闭蓝牙：不初始化协议栈、不建任务，并把蓝牙控制器/协议栈的静态预留内存
+        // （CONFIG_BTDM_RESERVE_DRAM 约 56KB + host BSS）归还给堆。
+        // 不释放的话 Wi-Fi 初始化会因内部 DRAM 不足（ESP_ERR_NO_MEM）直接失败。
+        // 释放不可逆：之后在配网页开启蓝牙会保存模式并重启，重启后按非 0 模式初始化。
+        esp_err_t rel = esp_bt_mem_release(ESP_BT_MODE_BTDM);
+        ESP_LOGI(TAG, "BtAudio idle (mode=0), BT mem release: %s, free_heap=%u",
+                 esp_err_to_name(rel), (unsigned)esp_get_free_heap_size());
+        return;
+    }
 
     s_sink_ring = static_cast<int16_t*>(malloc(kSinkRingSize * sizeof(int16_t)));
     s_src_ring = static_cast<int16_t*>(malloc(kSrcRingSize * sizeof(int16_t)));
@@ -1222,19 +1266,8 @@ void BtAudioStart() {
     xTaskCreate(BtWorkerTask, "bt_mgr", 4096, nullptr, 4, &s_bt_task);
     xTaskCreate(SinkOutputTask, "bt_sink", 4096, nullptr, 5, &s_sink_task);
 
-    int saved = 0;
-    {
-        Settings st("bt", false);
-        saved = st.GetInt("mode", 0);
-    }
-    if (saved < 0 || saved > 2) saved = 0;
-    {
-        std::lock_guard<std::mutex> lock(s_info_mutex);
-        s_info.mode = saved;
-    }
-    if (saved != 0) {
-        s_want_mode.store(saved);
-        PostEvent(EV_SET_MODE, static_cast<uint8_t>(saved));
-    }
-    ESP_LOGI(TAG, "BtAudio started (saved mode=%d)", saved);
+    s_want_mode.store(saved);
+    PostEvent(EV_SET_MODE, static_cast<uint8_t>(saved));
+    ESP_LOGI(TAG, "BtAudio started (saved mode=%d, free_heap=%u)", saved,
+             (unsigned)esp_get_free_heap_size());
 }

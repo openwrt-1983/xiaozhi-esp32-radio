@@ -89,16 +89,21 @@ cd /mnt/sdb1/esp32/ym/xiaozhi-esp32-radio/myesp32/esp32_wroom_32u
 配网页在「WiFi」与「调试」之间新增「蓝牙」页签（接口 `/bt/status`、`/bt/devices`、
 `/bt/mode`、`/bt/scan`、`/bt/scan_stop`、`/bt/connect`、`/bt/disconnect`、`/bt/remove`）。
 
-- 角色（`mode` 存 NVS `bt/mode`，默认 0 关闭；切换角色会重启 A2DP 协议，约数秒）：
-  - `0` 关闭：不初始化蓝牙协议栈，零蓝牙内存占用。
+- 角色（`mode` 存 NVS `bt/mode`，默认 0 关闭；切换角色会保存并重启设备，约数秒后生效）：
+  - `0` 关闭：不初始化蓝牙协议栈、不建蓝牙任务，并在启动时调用 `esp_bt_mem_release(ESP_BT_MODE_BTDM)`
+    把蓝牙控制器/协议栈静态预留内存（`CONFIG_BTDM_RESERVE_DRAM` 约 56 KB 及 host BSS）归还内部堆；
+    否则 Wi-Fi 初始化会因内部 DRAM 不足报 `ESP_ERR_NO_MEM`。该释放不可逆（仅本次上电），
+    因此开启蓝牙需经网页保存模式后重启。
   - `1` 蓝牙发射（A2DP Source）：本机搜索并连接蓝牙耳机/音箱，把 Radio/小智的 16 kHz 单声道输出
     升采样成 44.1 kHz 立体声（SBC 内部编码）发出去；本机喇叭同时照常出声。
   - `2` 蓝牙音箱（A2DP Sink）：手机/电脑搜索本机蓝牙名（`Xiaozhi-BT-XXXX`，后 4 位为 MAC 末两字节）
     连接，SBC 解码后的 PCM 重采样到 16 kHz 单声道经 `AudioCodec::OutputData` 送 MAX98357A，
     播放期间屏蔽本机其它提示音/电台输出。
 - 配对：SSP Just Works（IO Capability None），旧设备 PIN 请求自动回 `0000`；已配对列表可取消配对。
-- 内存：协议栈懒初始化（只有选过 1/2 模式才初始化一次并常驻），首次启用会占用内部堆并创建两个
-  4 KB 任务 + 两个 4 KB 环形缓冲，启用前请确认剩余内部堆充足（本板未实测具体占用）。
+- 内存：协议栈仅在 `mode` 为 1/2 的那次上电初始化并常驻（两个 4 KB 任务 + 两个 4 KB 环形缓冲 + 控制器/Bluedroid）；
+  为给蓝牙让出内部 DRAM，`sdkconfig` 已下调 Wi-Fi/LWIP 缓冲（静态 RX 4→2、动态 RX 24→10、动态 TX 16→10、
+  RX BA Win 8→4、MGMT SBUF 32→8、LWIP_MAX_SOCKETS 14→8、TCP_WND 24576→8192、TCP_SND_BUF 5760→2920）。
+  本板无 PSRAM、内部堆约 230 KiB，蓝牙与 Wi-Fi 同时启用余量仍紧，未实测。
 - 配网页「蓝牙」页每 2 秒串行轮询状态与设备列表；扫描仅在角色 1 下有效（角色 2 请用手机端搜索本机）。
 
 ## 当前状态
