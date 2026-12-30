@@ -1011,7 +1011,8 @@ void WifiConfigurationAp::StartWebServer(uint8_t max_open_sockets)
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     // 【xg11】路由数：46 固定 + captive 14（原 10 + Windows/现代探测 4）+ 1 兜底通配 = 61。
     // 之前 56 已用满（46+10），再加会返回 ESP_ERR_HTTPD_HANDLERS_FULL 被 ESP_ERROR_CHECK abort。
-    config.max_uri_handlers = 68;
+    // 新增蓝牙页 8 条 /bt/* 路由后为 69，原 68 上限刚好溢出（在 bt_disconnect 处 abort），上调到 96。
+    config.max_uri_handlers = 96;
     config.uri_match_fn = httpd_uri_match_wildcard;
     // 并发连接限制：lwIP socket 总数有限（CONFIG_LWIP_MAX_SOCKETS=14），httpd 另占 3 个内部
     // socket（+ DNS 1 个），STA 模式用 4 防止 WebSocket/DNS/SNTP 打满（曾报 accept(23)）。
