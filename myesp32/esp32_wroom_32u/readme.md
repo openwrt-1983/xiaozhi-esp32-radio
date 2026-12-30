@@ -41,6 +41,11 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 - **离线唤醒词不可用**：官方 Kconfig 规定 `USE_ESP_WAKE_WORD` 仅支持 C3/C5/C6 或 (ESP32 + PSRAM)；
   本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。配网页提供「蓝牙」页签可启用经典蓝牙音频
   （默认关闭模式 0，不初始化协议栈、不占用无 PSRAM 的内部堆）。
+- **无 PSRAM 低内存电台路径**：`radio_player.cc` 原先把明文 HTTP 降级、PCM 抖动缓冲、低内存插值重采样
+  限定在 `CONFIG_IDF_TARGET_ESP32C3`；本板同为无 PSRAM（堆总量约 331 KiB），已放开为 C3 + classic ESP32
+  共用，避免经典 ESP32 退回无抖动缓冲的同步直写路径。
+- **CPU 频率 240 MHz**：sdkconfig 不能再沿用 C3 模板的 160 MHz（`CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y`），
+  配网页状态栏显示的 CPU 频率取该编译期配置，现为 240 MHz。
 - 板载 LED 同样低电平点亮（阳极经电阻接 3V3，阴极接 GPIO2；按高电平配会常亮不闪，已改正）；接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
 - **内部堆统计口径**：classic ESP32 的 IRAM 堆（本固件 `0x4008FAD0~0x400A0000` 约 65 KiB，仅 32 位访问、
   无 `MALLOC_CAP_8BIT`）也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、
@@ -98,8 +103,8 @@ cd /mnt/sdb1/esp32/ym/xiaozhi-esp32-radio/myesp32/esp32_wroom_32u
 
 ## 当前状态
 
-板级文件已按 C3 模板建好，屏幕改为 0.91" 128×32 SSD1306，未编译、未实测硬件。待确认：
-Flash 实际容量、麦克风与功放接线、天线连接、屏幕实际镜像方向（如颠倒可用配网页 180° 反转）。
-蓝牙音频（发射/音箱）与 LED 亮度调节已写入代码，同样待编译实测。
+板级文件按 classic ESP32（ESP32-WROOM-32U）适配，屏幕为 0.91" 128×32 SSD1306（I2C0 SDA=13/SCL=14），
+音频为 INMP441 + MAX98357A（I2S0 duplex），LED 在 GPIO2；sdkconfig 已按 ESP32 240 MHz、4MB Flash、
+经典蓝牙 A2DP 配置。已编译烧录并实测配网/显示/音频路径，蓝牙音频与 LED 亮度待按网页实测继续确认。
 
 > AI生成

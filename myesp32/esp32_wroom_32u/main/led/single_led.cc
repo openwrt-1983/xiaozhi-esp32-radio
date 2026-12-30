@@ -13,7 +13,7 @@
 #define BLINK_INFINITE -1
 
 // 单色 LED PWM 配置：
-// - GPIO8 上的蓝光 LED 是低电平点亮（LED 阳极经电阻接 VCC，GPIO 拉低点亮），
+// - 本板（ESP32-WROOM-32U DevKit）GPIO2/D2 蓝光 LED 是低电平点亮（阳极经电阻接 VCC，GPIO 拉低点亮），
 //   不是 WS2812，所以用 LEDC PWM 调光，output_invert=1 后 duty 越大越亮、0 熄灭。
 // - 逻辑档位数值很小（2~16），放大 16 倍后默认档 25%、高亮档 100% 占空比，亮度调节范围明显。
 #define LEDC_LS_MODE        LEDC_LOW_SPEED_MODE

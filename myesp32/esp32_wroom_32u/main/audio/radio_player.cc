@@ -551,7 +551,9 @@ void RadioPlayer::Run(unsigned generation, const std::string& name, std::string 
     // 快速切台(IsStopped)时放弃探测结果。本降级只影响播放时临时 URL，不改用户保存的
     // 原始链接/搜索页复制连接；m3u8 若 playlist 内含绝对 https 分片，分片仍按原协议拉流。
     bool plain_http = (url.rfind("http://", 0) == 0);
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+    // 本板 classic ESP32（ESP32-WROOM-32U）与 C3 同属无 PSRAM 机型，沿用同一套低内存电台适配
+    // （明文 HTTP 降级、PCM 抖动缓冲、低内存插值重采样），不要再把这些分支只限定在 C3。
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
     if (url.rfind("https://", 0) == 0) {
         std::string http_url = "http://" + url.substr(8);
         ProbeResult hp = ProbeFormat(http_url);
@@ -584,14 +586,14 @@ void RadioPlayer::Run(unsigned generation, const std::string& name, std::string 
     uint32_t official_src = 0, official_dst = 0;
     bool official_unavailable = false;  // 官方库放不下时置位，只试一次、不每帧重试
     bool use_hermite = false;
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
     {
         Settings audio_settings("audio", false);
         use_hermite = audio_settings.GetInt("resample_hermite", 0) != 0;
     }
 #endif
 
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
     // 【xg33】C3 无 PSRAM 电台「播一秒卡一秒」根治：加 PCM 抖动环形缓冲，
     // 把「HTTP 拉流 + Helix 解码」与「I2S 播放」解耦为生产者/消费者双任务。
     // xg30 同步流式零缓冲时，每解一帧(21.3ms)就阻塞写 I2S 21.3ms，DMA 仅 90ms，
@@ -816,7 +818,7 @@ void RadioPlayer::Run(unsigned generation, const std::string& name, std::string 
         const uint32_t dst_rate = (uint32_t)codec->output_sample_rate();
         if (info.sample_rate != dst_rate) {
             bool used_official = false;
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
             // 【xg53】优先官方 esp_ae_rate_cvt：complexity=1(最低内存档) + PERF_TYPE_MEMORY。
             // 官方库对 44100->16000 需 <42k，仍可能超 C3 最大连续块 22528B；
             // 打不开就置 official_unavailable 回退插值，绝不每帧重试刷 46084 错误。
@@ -906,7 +908,7 @@ void RadioPlayer::Run(unsigned generation, const std::string& name, std::string 
             }
         }
         if (!pcm.empty()) {
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
             enqueue(pcm);
 #else
             codec->OutputData(pcm);
@@ -943,7 +945,7 @@ void RadioPlayer::Run(unsigned generation, const std::string& name, std::string 
             break;
     }
 
-#ifdef CONFIG_IDF_TARGET_ESP32C3
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32)
     // 生产者已结束：置位让消费者排空缓冲后退出，再销毁资源
     producer_done = true;
     xSemaphoreTake(aout_done_sem, pdMS_TO_TICKS(3000));
