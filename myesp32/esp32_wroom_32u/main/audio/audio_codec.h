@@ -40,6 +40,13 @@ public:
     virtual bool InputData(std::vector<int16_t>& data);
     virtual void Start();
 
+    // 输出 PCM 旁路钩子（蓝牙音频用）：
+    // OutputData 写 I2S 之前回调，返回 false 表示拦下本次本地输出（蓝牙音箱模式放 BT 音乐时
+    // 屏蔽板载提示音/电台声，避免两路声音混在一起），返回 true 表示照常写本地喇叭。
+    // 钩子运行在调用 OutputData 的音频线程里，内部不得阻塞。
+    using OutputHook = std::function<bool(const int16_t* data, int samples)>;
+    static void SetOutputHook(OutputHook hook) { output_hook_ = std::move(hook); }
+
     inline bool duplex() const { return duplex_; }
     inline bool input_reference() const { return input_reference_; }
     inline int input_sample_rate() const { return input_sample_rate_; }
@@ -52,6 +59,7 @@ public:
     inline bool output_enabled() const { return output_enabled_; }
 
 protected:
+    static inline OutputHook output_hook_;
     i2s_chan_handle_t tx_handle_ = nullptr;
     i2s_chan_handle_t rx_handle_ = nullptr;
 

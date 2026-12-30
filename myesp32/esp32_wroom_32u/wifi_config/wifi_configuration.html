@@ -665,6 +665,11 @@ accent-color: var(--accent);
 .debug-live-grid { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px -2px 0; font-size: 13px; line-height: 1.5; }
 .debug-live-grid > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--border); }
 .debug-live-grid strong { font-weight: 600; text-align: right; word-break: break-all; }
+.bt-device-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+.bt-device-name { font-weight: 600; word-break: break-all; }
+.bt-device-row .config-note { flex: 1 1 auto; margin: 0; font-size: 12px; word-break: break-all; }
+.bt-device-row button { flex: 0 0 auto; margin: 0; padding: 4px 10px; font-size: 12px; }
+.bt-status-msg { margin: 8px 0 0; font-size: 12px; color: var(--text-muted); }
 .debug-log-link { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
 .debug-log-link:hover { filter: brightness(1.08); }
 .radio-search input {
@@ -1238,6 +1243,7 @@ if (new URLSearchParams(location.search).get('app') === '1') document.body.class
 <div class="tab" onclick="switchTab('radio')" data-lang="radio_tab">网络播放</div>
 <div class="tab" onclick="switchTab('advanced')" data-lang="advanced_tab">高级</div>
 <div class="tab" onclick="switchTab('wifi')" data-lang="wifi_tab">WiFi</div>
+<div class="tab" onclick="switchTab('bt')" data-lang="bt_tab">蓝牙</div>
 <div class="tab" onclick="switchTab('debug')" data-lang="debug_tab">调试</div>
 </div>
 <div id="status-tab" class="tab-content active">
@@ -1488,6 +1494,46 @@ if (new URLSearchParams(location.search).get('app') === '1') document.body.class
 <ul id="saved_list">
 <li><span>SSID</span></li>
 </ul>
+</div>
+</div>
+<div id="bt-tab" class="tab-content">
+<h3 data-lang="bt_title">蓝牙音频</h3>
+<div class="mode-switch">
+<h4 data-lang="bt_mode_title">蓝牙角色</h4>
+<p class="config-note" data-lang="bt_mode_note">板载经典蓝牙（BR/EDR）支持两种音频角色，切换会重启蓝牙协议（约数秒）。默认关闭，不占用蓝牙内存与功耗。</p>
+<div class="mode-options" role="radiogroup">
+<label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-off" value="0" checked onchange="setBtMode(0)"><span data-lang="bt_mode_off">关闭蓝牙</span></label>
+<label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-source" value="1" onchange="setBtMode(1)"><span data-lang="bt_mode_source">蓝牙发射（连耳机/音箱）</span></label>
+<label class="mode-option"><input type="radio" name="bt-mode" id="bt-mode-sink" value="2" onchange="setBtMode(2)"><span data-lang="bt_mode_sink">蓝牙音箱（手机/电脑连本机）</span></label>
+</div>
+<p id="bt-mode-state" class="bt-status-msg">—</p>
+</div>
+<div class="section">
+<h4 data-lang="bt_status_title">连接状态</h4>
+<div class="debug-live-grid">
+<div><span data-lang="bt_st_role">当前角色</span><strong id="bt-st-role">—</strong></div>
+<div><span data-lang="bt_st_peer">已连接设备</span><strong id="bt-st-peer">—</strong></div>
+<div><span data-lang="bt_st_name">本机蓝牙名</span><strong id="bt-st-name">—</strong></div>
+<div><span data-lang="bt_st_audio">音频状态</span><strong id="bt-st-audio">—</strong></div>
+</div>
+<p id="bt-error" class="bt-status-msg" style="display:none"></p>
+</div>
+<div class="section" id="bt-source-section" style="display:none">
+<h4 data-lang="bt_scan_title">搜索音频设备</h4>
+<p class="config-note" data-lang="bt_scan_note">点击「开始搜索」扫描附近的蓝牙耳机/音箱，在列表里点「连接」配对并播放；也可直接连接下方已配对过的设备。</p>
+<div class="scan-controls">
+<button type="button" id="bt-scan-btn" onclick="btScanToggle()" data-lang="bt_scan_start">开始搜索</button>
+<button type="button" id="bt-disconnect-btn" onclick="btDisconnect()" data-lang="bt_disconnect">断开连接</button>
+</div>
+<div id="bt-device-list"></div>
+</div>
+<div class="section" id="bt-sink-section" style="display:none">
+<h4 data-lang="bt_sink_title">作为蓝牙音箱使用</h4>
+<p class="config-note" data-lang="bt_sink_note">在手机或电脑的蓝牙设置里搜索并连接上面的「本机蓝牙名」，连接成功后本机喇叭会播放对方的声音（支持 AVRCP 播放控制）。搜索本机名请用手机/电脑端，本页面不提供搜索。</p>
+</div>
+<div class="section" id="bt-bonded-section">
+<h4 data-lang="bt_bonded_title">已配对设备</h4>
+<div id="bt-bonded-list"><p class="config-note" data-lang="bt_no_bonded">暂无已配对设备</p></div>
 </div>
 </div>
 <div id="debug-tab" class="tab-content">
@@ -1937,7 +1983,50 @@ config_success: 'Configuration successful!',
 save_failed: 'Could not save. Try again.',
 scan_failed: 'Scan failed. Tap Scan to try again.',
 connection_failed: 'Could not connect to Wi-Fi. Check the name and password.',
-invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.'
+invalid_ssid: 'The Wi-Fi name must be at most 32 bytes.',
+bt_tab: 'Bluetooth',
+bt_title: 'Bluetooth Audio',
+bt_mode_title: 'Bluetooth role',
+bt_mode_note: 'The onboard Classic Bluetooth (BR/EDR) supports two audio roles; switching restarts the Bluetooth stack (a few seconds). Off by default to save memory and power.',
+bt_mode_off: 'Off',
+bt_mode_source: 'Transmitter (to headphones/speakers)',
+bt_mode_sink: 'Speaker (phone/PC connects here)',
+bt_status_title: 'Connection',
+bt_st_role: 'Current role',
+bt_st_peer: 'Connected device',
+bt_st_name: 'Local Bluetooth name',
+bt_st_audio: 'Audio',
+bt_role_off: 'Off',
+bt_role_source: 'Transmitter (A2DP Source)',
+bt_role_sink: 'Speaker (A2DP Sink)',
+bt_free: 'Free',
+bt_idle: 'Not connected',
+bt_starting: 'Starting Bluetooth...',
+bt_stack_off: 'Bluetooth off',
+bt_connected: 'Connected',
+bt_audio_on: 'Playing',
+bt_audio_wait: 'Waiting for audio',
+bt_audio_off: 'Idle',
+bt_error: 'Error',
+bt_unavailable: 'Bluetooth module is not available in this firmware.',
+bt_action_failed: 'Operation failed',
+bt_mode_off_hint: 'Bluetooth is off.',
+bt_mode_starting_hint: 'Starting Bluetooth stack...',
+bt_mode_ready_hint: 'Bluetooth stack ready.',
+bt_scan_title: 'Search audio devices',
+bt_scan_note: 'Tap Start scan to find nearby Bluetooth speakers/headphones, then tap Connect to pair and play. You can also connect to paired devices below.',
+bt_scan_start: 'Start scan',
+bt_scan_stop: 'Stop scan',
+bt_scanning: 'Scanning nearby Bluetooth devices...',
+bt_no_devices: 'No devices found yet. Tap Start scan.',
+bt_unknown_device: 'Unknown device',
+bt_connect: 'Connect',
+bt_disconnect: 'Disconnect',
+bt_remove: 'Unpair',
+bt_sink_title: 'Use as Bluetooth speaker',
+bt_sink_note: 'Search for the local Bluetooth name shown above in your phone or PC Bluetooth settings and connect; this device will play the audio. Scanning is done from the phone/PC side.',
+bt_bonded_title: 'Paired devices',
+bt_no_bonded: 'No paired devices yet'
 },
 'es-ES': {
 title: 'Configuración de red',
@@ -2774,7 +2863,50 @@ config_success: '配置成功！',
 save_failed: '保存失败，请重试。',
 scan_failed: '扫描失败，请再点一次「扫描」。',
 connection_failed: '连接 Wi-Fi 失败，请检查名称和密码。',
-invalid_ssid: 'Wi-Fi 名称最多为 32 字节。'
+invalid_ssid: 'Wi-Fi 名称最多为 32 字节。',
+bt_tab: '蓝牙',
+bt_title: '蓝牙音频',
+bt_mode_title: '蓝牙角色',
+bt_mode_note: '板载经典蓝牙（BR/EDR）支持两种音频角色，切换会重启蓝牙协议（约数秒）。默认关闭，不占用蓝牙内存与功耗。',
+bt_mode_off: '关闭蓝牙',
+bt_mode_source: '蓝牙发射（连耳机/音箱）',
+bt_mode_sink: '蓝牙音箱（手机/电脑连本机）',
+bt_status_title: '连接状态',
+bt_st_role: '当前角色',
+bt_st_peer: '已连接设备',
+bt_st_name: '本机蓝牙名',
+bt_st_audio: '音频状态',
+bt_role_off: '已关闭',
+bt_role_source: '蓝牙发射（A2DP Source）',
+bt_role_sink: '蓝牙音箱（A2DP Sink）',
+bt_free: '空闲',
+bt_idle: '未连接',
+bt_starting: '蓝牙启动中…',
+bt_stack_off: '蓝牙未开启',
+bt_connected: '已连接',
+bt_audio_on: '正在播放',
+bt_audio_wait: '等待音频',
+bt_audio_off: '空闲',
+bt_error: '错误',
+bt_unavailable: '当前固件未启用蓝牙模块。',
+bt_action_failed: '操作失败',
+bt_mode_off_hint: '蓝牙已关闭。',
+bt_mode_starting_hint: '正在启动蓝牙协议栈…',
+bt_mode_ready_hint: '蓝牙协议栈已就绪。',
+bt_scan_title: '搜索音频设备',
+bt_scan_note: '点击「开始搜索」扫描附近的蓝牙耳机/音箱，在列表里点「连接」配对并播放；也可直接连接下方已配对过的设备。',
+bt_scan_start: '开始搜索',
+bt_scan_stop: '停止搜索',
+bt_scanning: '正在搜索附近蓝牙设备…',
+bt_no_devices: '还没有发现设备，点击「开始搜索」。',
+bt_unknown_device: '未知设备',
+bt_connect: '连接',
+bt_disconnect: '断开连接',
+bt_remove: '取消配对',
+bt_sink_title: '作为蓝牙音箱使用',
+bt_sink_note: '在手机或电脑的蓝牙设置里搜索并连接上面的「本机蓝牙名」，连接成功后本机喇叭会播放对方的声音（支持 AVRCP 播放控制）。搜索本机名请在手机/电脑端操作。',
+bt_bonded_title: '已配对设备',
+bt_no_bonded: '暂无已配对设备'
 },
 'zh-TW': {
 title: '網路設定',
@@ -2914,6 +3046,7 @@ apList.firstChild.textContent = selectText;
 }
 localStorage.setItem('preferred_language', lang);
 portalAdvanced.refreshLanguage();
+if (isBtTabActive()) { refreshBt(); }
 }
 /**
 * Render saved Wi-Fi list
@@ -3144,7 +3277,229 @@ showLocalizedMessage('error', (err && err.translationKey) || 'connection_failed'
 button.disabled = false;
 }
 }
-const validTabs = ['status', 'radio', 'advanced', 'wifi', 'debug'];
+/**
+* 蓝牙页：状态/设备列表每 2 秒轮询，操作按钮走 POST /bt/*
+*/
+let btPollTimer = null;
+let btStatus = null;
+let btScanning = false;
+function isBtTabActive() {
+const tab = document.getElementById('bt-tab');
+return !!tab && tab.classList.contains('active');
+}
+function btFetchJson(url, opts) {
+return fetch(url, Object.assign({ cache: 'no-store' }, opts || {}))
+.then(r => (r.ok ? r.json() : null)).catch(() => null);
+}
+function btPost(url, body) {
+const opts = { method: 'POST' };
+if (body !== undefined && body !== null) {
+opts.headers = { 'Content-Type': 'application/json' };
+opts.body = JSON.stringify(body);
+}
+return btFetchJson(url, opts);
+}
+function btRoleLabel(mode) {
+if (mode === 1) return translate('bt_role_source');
+if (mode === 2) return translate('bt_role_sink');
+return translate('bt_role_off');
+}
+function showBtActionError(res) {
+const el = document.getElementById('bt-error');
+if (!el) return;
+const msg = (res && res.error) ? res.error : translate('bt_action_failed');
+el.textContent = translate('bt_error') + ': ' + msg;
+el.style.display = '';
+}
+function applyBtUnavailable() {
+const el = document.getElementById('bt-error');
+if (el) {
+el.textContent = translate('bt_unavailable');
+el.style.display = '';
+}
+document.querySelectorAll('input[name="bt-mode"]').forEach(r => { r.disabled = true; });
+}
+function applyBtStatus(st) {
+const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+const mode = (typeof st.mode === 'number') ? st.mode : 0;
+document.querySelectorAll('input[name="bt-mode"]').forEach(r => {
+r.disabled = false;
+r.checked = (parseInt(r.value, 10) === mode);
+});
+setTxt('bt-st-role', btRoleLabel(mode));
+let peer = '—';
+if (st.connected) {
+peer = (st.peer_name && st.peer_name.length) ? st.peer_name : (st.peer_mac || translate('bt_connected'));
+if (st.peer_name && st.peer_name.length && st.peer_mac && st.peer_mac.length) {
+peer += ' (' + st.peer_mac + ')';
+}
+} else if (mode !== 0) {
+peer = st.ready ? translate('bt_idle') : (st.stack ? translate('bt_starting') : translate('bt_stack_off'));
+}
+setTxt('bt-st-peer', peer);
+setTxt('bt-st-name', st.local_name || '—');
+let audioTxt = translate('bt_audio_off');
+if (st.audio) audioTxt = translate('bt_audio_on');
+else if (st.connected) audioTxt = translate('bt_audio_wait');
+setTxt('bt-st-audio', audioTxt);
+const errEl = document.getElementById('bt-error');
+if (errEl) {
+if (st.error && st.error.length) {
+errEl.textContent = translate('bt_error') + ': ' + st.error;
+errEl.style.display = '';
+} else {
+errEl.textContent = '';
+errEl.style.display = 'none';
+}
+}
+const modeState = document.getElementById('bt-mode-state');
+if (modeState) {
+if (mode === 0) modeState.textContent = translate('bt_mode_off_hint');
+else if (!st.ready) modeState.textContent = translate('bt_mode_starting_hint');
+else modeState.textContent = translate('bt_mode_ready_hint');
+}
+const srcSection = document.getElementById('bt-source-section');
+if (srcSection) srcSection.style.display = (mode === 1) ? '' : 'none';
+const sinkSection = document.getElementById('bt-sink-section');
+if (sinkSection) sinkSection.style.display = (mode === 2) ? '' : 'none';
+const scanBtn = document.getElementById('bt-scan-btn');
+if (scanBtn) scanBtn.textContent = btScanning ? translate('bt_scan_stop') : translate('bt_scan_start');
+const discBtn = document.getElementById('bt-disconnect-btn');
+if (discBtn) discBtn.disabled = !(st.connected && mode === 1);
+}
+function btRenderDevices(list) {
+const box = document.getElementById('bt-device-list');
+if (!box) return;
+box.innerHTML = '';
+if (!list || !list.length) {
+const p = document.createElement('p');
+p.className = 'config-note';
+p.textContent = btScanning ? translate('bt_scanning') : translate('bt_no_devices');
+box.appendChild(p);
+return;
+}
+list.forEach(d => {
+const row = document.createElement('div');
+row.className = 'bt-device-row';
+const nameSpan = document.createElement('span');
+nameSpan.className = 'bt-device-name';
+nameSpan.textContent = (d.name && d.name.length) ? d.name : translate('bt_unknown_device');
+const meta = document.createElement('span');
+meta.className = 'config-note';
+meta.textContent = d.mac + (typeof d.rssi === 'number' ? ' · ' + d.rssi + ' dBm' : '');
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.textContent = translate('bt_connect');
+btn.onclick = () => btConnect(d.mac, btn);
+row.appendChild(nameSpan);
+row.appendChild(meta);
+row.appendChild(btn);
+box.appendChild(row);
+});
+}
+function btRenderBonded(list) {
+const box = document.getElementById('bt-bonded-list');
+if (!box) return;
+box.innerHTML = '';
+if (!list || !list.length) {
+const p = document.createElement('p');
+p.className = 'config-note';
+p.textContent = translate('bt_no_bonded');
+box.appendChild(p);
+return;
+}
+const mode = (btStatus && typeof btStatus.mode === 'number') ? btStatus.mode : 0;
+list.forEach(d => {
+const row = document.createElement('div');
+row.className = 'bt-device-row';
+const nameSpan = document.createElement('span');
+nameSpan.className = 'bt-device-name';
+nameSpan.textContent = (d.name && d.name.length) ? d.name : translate('bt_unknown_device');
+const meta = document.createElement('span');
+meta.className = 'config-note';
+meta.textContent = d.mac;
+row.appendChild(nameSpan);
+row.appendChild(meta);
+if (mode === 1) {
+const cbtn = document.createElement('button');
+cbtn.type = 'button';
+cbtn.textContent = translate('bt_connect');
+cbtn.onclick = () => btConnect(d.mac, cbtn);
+row.appendChild(cbtn);
+}
+const dbtn = document.createElement('button');
+dbtn.type = 'button';
+dbtn.textContent = translate('bt_remove');
+dbtn.onclick = () => btRemoveBond(d.mac, dbtn);
+row.appendChild(dbtn);
+box.appendChild(row);
+});
+}
+async function refreshBt() {
+if (!isBtTabActive()) return;
+const st = await btFetchJson('/bt/status');
+if (!st || typeof st.mode !== 'number') {
+applyBtUnavailable();
+return;
+}
+btStatus = st;
+applyBtStatus(st);
+const dv = await btFetchJson('/bt/devices');
+if (dv) {
+btScanning = !!dv.scanning;
+btRenderDevices(dv.devices || []);
+btRenderBonded(dv.bonded || []);
+const scanBtn = document.getElementById('bt-scan-btn');
+if (scanBtn) scanBtn.textContent = btScanning ? translate('bt_scan_stop') : translate('bt_scan_start');
+}
+}
+function loadBtTab() {
+refreshBt();
+if (!btPollTimer) {
+btPollTimer = setInterval(() => {
+if (isBtTabActive()) refreshBt();
+}, 2000);
+}
+}
+async function setBtMode(mode) {
+const res = await btPost('/bt/mode', { mode: mode });
+if (!res || !res.success) {
+showBtActionError(res);
+} else {
+const errEl = document.getElementById('bt-error');
+if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+}
+setTimeout(refreshBt, 300);
+}
+async function btScanToggle() {
+const res = await btPost(btScanning ? '/bt/scan_stop' : '/bt/scan');
+if (!res || !res.success) showBtActionError(res);
+setTimeout(refreshBt, 300);
+}
+async function btConnect(mac, btn) {
+if (btn) btn.disabled = true;
+const res = await btPost('/bt/connect', { mac: mac });
+if (!res || !res.success) {
+showBtActionError(res);
+if (btn) btn.disabled = false;
+}
+setTimeout(refreshBt, 500);
+}
+async function btDisconnect() {
+const res = await btPost('/bt/disconnect');
+if (!res || !res.success) showBtActionError(res);
+setTimeout(refreshBt, 300);
+}
+async function btRemoveBond(mac, btn) {
+if (btn) btn.disabled = true;
+const res = await btPost('/bt/remove', { mac: mac });
+if (!res || !res.success) {
+showBtActionError(res);
+if (btn) btn.disabled = false;
+}
+setTimeout(refreshBt, 300);
+}
+const validTabs = ['status', 'radio', 'advanced', 'wifi', 'bt', 'debug'];
 /**
 * Switch between tabs
 * @param {string} tabName - target tab
@@ -3161,6 +3516,7 @@ document.getElementById(tabName + '-tab').classList.add('active');
 document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
 if (tabName === 'advanced') portalAdvanced.load();
 if (tabName === 'radio') loadRadioTab();
+if (tabName === 'bt') loadBtTab();
 if (tabName === 'debug') { loadScreenBrightness(); loadLedBrightness(); loadMicGain(); loadScreenFlip(); loadWakeSleep(); loadScreenOffMinutes(); loadResample(); loadHeapTrace(); startDebugPolling(); }
 if (!fromHash && location.hash !== '#' + tabName) {
 history.pushState(null, '', '#' + tabName);

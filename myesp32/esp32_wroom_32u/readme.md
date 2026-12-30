@@ -39,8 +39,8 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
 
 - target `esp32`（Xtensa，UART0 控制台），不是 `esp32c3`（RISC-V，USB-Serial/JTAG）。
 - **离线唤醒词不可用**：官方 Kconfig 规定 `USE_ESP_WAKE_WORD` 仅支持 C3/C5/C6 或 (ESP32 + PSRAM)；
-  本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。蓝牙默认关闭（与 C3 一致，用热点配网），
-  不额外占用无 PSRAM 的内部堆。
+  本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。配网页提供「蓝牙」页签可启用经典蓝牙音频
+  （默认关闭模式 0，不初始化协议栈、不占用无 PSRAM 的内部堆）。
 - 板载 LED 同样低电平点亮（阳极经电阻接 3V3，阴极接 GPIO2；按高电平配会常亮不闪，已改正）；接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
 - **内部堆统计口径**：classic ESP32 的 IRAM 堆（本固件 `0x4008FAD0~0x400A0000` 约 65 KiB，仅 32 位访问、
   无 `MALLOC_CAP_8BIT`）也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、
@@ -75,9 +75,31 @@ cd /mnt/sdb1/esp32/ym/xiaozhi-esp32-radio/myesp32/esp32_wroom_32u
   `/mnt/sdb1/esp32/666` 和 `/mnt/sdc1/xz/xiaozhi-esp32-radio`（目录不可用时告警跳过）。
 - 首次独立工程缺少托管组件时会联网下载并回填到 `myesp32/组件备份/esp32_wroom_32u/`；之后走离线策略。
 
+## 蓝牙音频（经典蓝牙 BR/EDR，A2DP）
+
+本板使用 classic ESP32 自带的经典蓝牙（`sdkconfig` 已开 `CONFIG_BT_ENABLED=y`、
+`CONFIG_BTDM_CTRL_MODE_BR_EDR_ONLY=y`、`CONFIG_BT_BLUEDROID_ENABLED=y`、
+`CONFIG_BT_CLASSIC_ENABLED=y`、`CONFIG_BT_A2DP_ENABLE=y`、`CONFIG_BT_BLE_ENABLED=n`），
+由板级 `main/boards/aitver/myesp32/esp32_wroom_32u/bt_audio_manager.cc` 管理，
+配网页在「WiFi」与「调试」之间新增「蓝牙」页签（接口 `/bt/status`、`/bt/devices`、
+`/bt/mode`、`/bt/scan`、`/bt/scan_stop`、`/bt/connect`、`/bt/disconnect`、`/bt/remove`）。
+
+- 角色（`mode` 存 NVS `bt/mode`，默认 0 关闭；切换角色会重启 A2DP 协议，约数秒）：
+  - `0` 关闭：不初始化蓝牙协议栈，零蓝牙内存占用。
+  - `1` 蓝牙发射（A2DP Source）：本机搜索并连接蓝牙耳机/音箱，把 Radio/小智的 16 kHz 单声道输出
+    升采样成 44.1 kHz 立体声（SBC 内部编码）发出去；本机喇叭同时照常出声。
+  - `2` 蓝牙音箱（A2DP Sink）：手机/电脑搜索本机蓝牙名（`Xiaozhi-BT-XXXX`，后 4 位为 MAC 末两字节）
+    连接，SBC 解码后的 PCM 重采样到 16 kHz 单声道经 `AudioCodec::OutputData` 送 MAX98357A，
+    播放期间屏蔽本机其它提示音/电台输出。
+- 配对：SSP Just Works（IO Capability None），旧设备 PIN 请求自动回 `0000`；已配对列表可取消配对。
+- 内存：协议栈懒初始化（只有选过 1/2 模式才初始化一次并常驻），首次启用会占用内部堆并创建两个
+  4 KB 任务 + 两个 4 KB 环形缓冲，启用前请确认剩余内部堆充足（本板未实测具体占用）。
+- 配网页「蓝牙」页每 2 秒串行轮询状态与设备列表；扫描仅在角色 1 下有效（角色 2 请用手机端搜索本机）。
+
 ## 当前状态
 
 板级文件已按 C3 模板建好，屏幕改为 0.91" 128×32 SSD1306，未编译、未实测硬件。待确认：
 Flash 实际容量、麦克风与功放接线、天线连接、屏幕实际镜像方向（如颠倒可用配网页 180° 反转）。
+蓝牙音频（发射/音箱）与 LED 亮度调节已写入代码，同样待编译实测。
 
 > AI生成

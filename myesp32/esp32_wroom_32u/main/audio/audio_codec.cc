@@ -15,6 +15,9 @@ AudioCodec::~AudioCodec() {
 }
 
 void AudioCodec::OutputData(std::vector<int16_t>& data) {
+    if (output_hook_ && !output_hook_(data.data(), static_cast<int>(data.size()))) {
+        return;   // 钩子要求屏蔽本次本地输出（蓝牙音箱播放中）
+    }
     Write(data.data(), data.size());
 }
 

@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <memory>
@@ -35,6 +36,49 @@
 #include <esp_smartconfig.h>
 #endif
 #include "ssid_manager.h"
+
+// ---------------- 经典蓝牙音频（板级 bt_audio_manager.cc 提供，弱符号；缺省时返回不可用） ----------------
+extern "C" {
+int bt_audio_status_json(char* buf, int cap) __attribute__((weak));
+int bt_audio_devices_json(char* buf, int cap) __attribute__((weak));
+int bt_audio_set_mode(int mode) __attribute__((weak));
+int bt_audio_start_scan(void) __attribute__((weak));
+int bt_audio_stop_scan(void) __attribute__((weak));
+int bt_audio_connect_mac(const char* mac) __attribute__((weak));
+int bt_audio_disconnect(void) __attribute__((weak));
+int bt_audio_remove_bond_mac(const char* mac) __attribute__((weak));
+}
+
+static bool BtReadJsonBody(httpd_req_t* req, char* buf, size_t cap)
+{
+    if (req->content_len == 0 || req->content_len >= cap) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid body size");
+        return false;
+    }
+    int ret = httpd_req_recv(req, buf, req->content_len);
+    if (ret <= 0) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Failed to receive request");
+        return false;
+    }
+    buf[ret] = '\0';
+    return true;
+}
+
+static esp_err_t BtSendJson(httpd_req_t* req, const char* body)
+{
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_set_hdr(req, "Connection", "close");
+    return httpd_resp_sendstr(req, body);
+}
+
+static esp_err_t BtSendResult(httpd_req_t* req, int rc)
+{
+    if (rc == 0) {
+        return BtSendJson(req, "{\"success\":true}");
+    }
+    return BtSendJson(req, "{\"success\":false,\"error\":\"bt unavailable or busy\"}");
+}
 
 #define TAG "WifiConfigurationAp"
 
@@ -2902,6 +2946,157 @@ setInterval(pull, 1500);
         .user_ctx = nullptr,
     };
     ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &radio_state));
+
+    // ---------------- 经典蓝牙音频（配网页「蓝牙」页签） ----------------
+    const httpd_uri_t bt_status = {
+        .uri = "/bt/status", .method = HTTP_GET,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            constexpr int kCap = 768;
+            char* out = static_cast<char*>(malloc(kCap));
+            if (!out) {
+                return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
+            }
+            int n = -1;
+            if (bt_audio_status_json) {
+                n = bt_audio_status_json(out, kCap);
+            }
+            esp_err_t err = (n > 0) ? BtSendJson(req, out) : BtSendJson(req, "{\"available\":false}");
+            free(out);
+            return err;
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_status));
+
+    const httpd_uri_t bt_devices = {
+        .uri = "/bt/devices", .method = HTTP_GET,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            constexpr int kCap = 4096;
+            char* out = static_cast<char*>(malloc(kCap));
+            if (!out) {
+                return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
+            }
+            int n = -1;
+            if (bt_audio_devices_json) {
+                n = bt_audio_devices_json(out, kCap);
+            }
+            esp_err_t err = (n > 0) ? BtSendJson(req, out)
+                                    : BtSendJson(req, "{\"scanning\":0,\"devices\":[],\"bonded\":[]}");
+            free(out);
+            return err;
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_devices));
+
+    // POST /bt/mode  Body: {"mode": 0|1|2}（0 关闭 / 1 蓝牙发射 A2DP Source / 2 蓝牙音箱 A2DP Sink）
+    const httpd_uri_t bt_mode = {
+        .uri = "/bt/mode", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            char buf[128] = {};
+            if (!BtReadJsonBody(req, buf, sizeof(buf))) return ESP_FAIL;
+            cJSON* json = cJSON_Parse(buf);
+            if (!json) {
+                return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid JSON");
+            }
+            cJSON* item = cJSON_GetObjectItemCaseSensitive(json, "mode");
+            if (!cJSON_IsNumber(item)) {
+                item = cJSON_GetObjectItemCaseSensitive(json, "value");
+            }
+            int mode = cJSON_IsNumber(item) ? item->valueint : -1;
+            cJSON_Delete(json);
+            int rc = (bt_audio_set_mode && mode >= 0 && mode <= 2) ? bt_audio_set_mode(mode) : -1;
+            if (rc == 0) {
+                char out[64];
+                snprintf(out, sizeof(out), "{\"success\":true,\"mode\":%d}", mode);
+                return BtSendJson(req, out);
+            }
+            return BtSendJson(req, "{\"success\":false,\"error\":\"bt set mode failed\"}");
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_mode));
+
+    // POST /bt/scan -> 开始搜索附近蓝牙设备（仅 A2DP 发射模式有效）
+    const httpd_uri_t bt_scan = {
+        .uri = "/bt/scan", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            int rc = bt_audio_start_scan ? bt_audio_start_scan() : -1;
+            return BtSendResult(req, rc);
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_scan));
+
+    // POST /bt/scan_stop -> 停止搜索
+    const httpd_uri_t bt_scan_stop = {
+        .uri = "/bt/scan_stop", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            int rc = bt_audio_stop_scan ? bt_audio_stop_scan() : -1;
+            return BtSendResult(req, rc);
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_scan_stop));
+
+    // POST /bt/connect  Body: {"mac":"xx:xx:xx:xx:xx:xx"}
+    const httpd_uri_t bt_connect = {
+        .uri = "/bt/connect", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            char buf[128] = {};
+            if (!BtReadJsonBody(req, buf, sizeof(buf))) return ESP_FAIL;
+            cJSON* json = cJSON_Parse(buf);
+            cJSON* item = json ? cJSON_GetObjectItemCaseSensitive(json, "mac") : nullptr;
+            char mac[24] = {};
+            bool ok = cJSON_IsString(item) && item->valuestring && strlen(item->valuestring) >= 11;
+            if (ok) {
+                strncpy(mac, item->valuestring, sizeof(mac) - 1);
+            }
+            if (json) cJSON_Delete(json);
+            if (!ok) {
+                return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid mac");
+            }
+            int rc = bt_audio_connect_mac ? bt_audio_connect_mac(mac) : -1;
+            return BtSendResult(req, rc);
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_connect));
+
+    // POST /bt/disconnect -> 断开当前蓝牙音频连接
+    const httpd_uri_t bt_disconnect = {
+        .uri = "/bt/disconnect", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            int rc = bt_audio_disconnect ? bt_audio_disconnect() : -1;
+            return BtSendResult(req, rc);
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_disconnect));
+
+    // POST /bt/remove  Body: {"mac":"xx:xx:xx:xx:xx:xx"} -> 取消配对
+    const httpd_uri_t bt_remove = {
+        .uri = "/bt/remove", .method = HTTP_POST,
+        .handler = [](httpd_req_t* req) -> esp_err_t {
+            char buf[128] = {};
+            if (!BtReadJsonBody(req, buf, sizeof(buf))) return ESP_FAIL;
+            cJSON* json = cJSON_Parse(buf);
+            cJSON* item = json ? cJSON_GetObjectItemCaseSensitive(json, "mac") : nullptr;
+            char mac[24] = {};
+            bool ok = cJSON_IsString(item) && item->valuestring && strlen(item->valuestring) >= 11;
+            if (ok) {
+                strncpy(mac, item->valuestring, sizeof(mac) - 1);
+            }
+            if (json) cJSON_Delete(json);
+            if (!ok) {
+                return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid mac");
+            }
+            int rc = bt_audio_remove_bond_mac ? bt_audio_remove_bond_mac(mac) : -1;
+            return BtSendResult(req, rc);
+        },
+        .user_ctx = nullptr,
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(server_, &bt_remove));
 
     // 兜底通配必须最后注册（IDF 按注册顺序匹配，先精确命中再落到这里）：
     // 【xg45】任意未匹配的 GET（各系统/浏览器五花八门的 captive portal 探测域名与路径）

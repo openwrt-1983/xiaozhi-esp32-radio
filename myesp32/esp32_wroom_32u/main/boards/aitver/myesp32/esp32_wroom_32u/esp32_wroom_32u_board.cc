@@ -5,6 +5,7 @@
 #include "button.h"
 #include "led/single_led.h"
 #include "config.h"
+#include "bt_audio_manager.h"
 #include "power_save_timer.h"
 #include "settings.h"
 #include "wifi_configuration_ap.h"
@@ -500,6 +501,8 @@ public:
                 }
                 return display->SnapshotToJpeg(jpeg, 80);
             });
+        // 经典蓝牙音频管理（默认关闭模式 0，不占蓝牙内存；配网页可切换发射/音箱）
+        BtAudioStart();
     }
 
     virtual Led* GetLed() override {

@@ -17,13 +17,13 @@
 //   output_invert=1 后 duty 越大越亮、0 熄灭。
 // - ESP32-WROOM-32U 这块 DevKit 的 D2 LED（GPIO2）实测同样是低电平点亮
 //   （阳极经电阻接 3V3、阴极接 GPIO2）：按高电平配置时灯会常亮不闪，改为 output_invert=1。
-// - 逻辑档位数值很小（2~16），放大 8 倍后默认档 12.5%、高亮档 50% 占空比，肉眼可见。
+// - 逻辑档位数值很小（2~16），放大 16 倍后默认档 25%、高亮档 100% 占空比，亮度调节范围明显。
 #define LEDC_OUTPUT_INVERT  1
 #define LEDC_LS_MODE        LEDC_LOW_SPEED_MODE
 #define LEDC_LS_TIMER       LEDC_TIMER_0
 #define LEDC_LS_CHANNEL     LEDC_CHANNEL_0
 #define LEDC_DUTY_MAX       ((1u << 13) - 1)   // LEDC_TIMER_13_BIT
-#define LEVEL_GAIN          8
+#define LEVEL_GAIN          16
 
 SingleLed::SingleLed(gpio_num_t gpio) {
     if (gpio == GPIO_NUM_NC) {
@@ -160,6 +160,7 @@ void SingleLed::SetBrightness(int brightness, bool preview) {
     }
 
     std::lock_guard<std::mutex> lock(mutex_);
+    ESP_LOGI(TAG, "SetBrightness %d (preview=%d)", brightness, preview ? 1 : 0);
     brightness_ = brightness;
 
     if (is_lit_ || preview_active_) {

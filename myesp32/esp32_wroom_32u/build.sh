@@ -694,6 +694,7 @@ if grep -q "^${BOARD_SYMBOL}=y$" sdkconfig 2>/dev/null \
    && grep -q "^CONFIG_LANGUAGE_ZH_CN=y$" sdkconfig 2>/dev/null \
    && grep -q "^CONFIG_ESP_CONSOLE_UART_DEFAULT=y$" sdkconfig 2>/dev/null \
    && grep -q "^CONFIG_LITTLEFS_MAX_PARTITIONS=" sdkconfig 2>/dev/null \
+   && grep -q "^CONFIG_BT_ENABLED=y$" sdkconfig 2>/dev/null \
    && [[ -f "$PROJECT_DIR/build/CMakeCache.txt" ]]; then
     NEED_RECONFIGURE=0
     info "sdkconfig 配置完整（板型/唤醒词禁用/语言/控制台），跳过 reconfigure 直接编译 ..."
