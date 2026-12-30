@@ -1722,7 +1722,7 @@ setInterval(pull, 1500);
             // CPU 实时占用 / 温度与 LogDiagnostics 共用同一套采样状态（见匿名 namespace）
             int cpu_used = GetCpuUsedPercent();
             int cpu_free = 100 - cpu_used;
-            // CPU 频率是编译期确定的（sdkconfig: CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ，C3 固定 160），
+            // CPU 频率是编译期确定的（sdkconfig: CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ，本板 classic ESP32 设 240），
             // 用编译期常量代替私有 API esp_clk_cpu_freq()（esp_private/esp_clk.h 无跨版本兼容承诺）
             int cpu_mhz = CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
             // 【xg25】CPU 内置温度传感器：仅 /status 访问时允许懒初始化 install/enable
