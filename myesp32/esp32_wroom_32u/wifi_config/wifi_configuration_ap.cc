@@ -601,7 +601,9 @@ void WifiConfigurationAp::LogDiagnostics() {
     int cpu_used = GetCpuUsedPercent();
     bool has_temp = false;
     float cpu_temp = GetCpuTemperature(&has_temp, true);
-    size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    // heap 空闲与 /status 同口径（含 classic ESP32 的 IRAM 堆），largest 仍按 8BIT 算，
+    // 表示普通 malloc 实际能拿到的最大连续字节块。
+    size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     size_t heap_largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     char temp_str[16];
     if (has_temp) {
@@ -1687,8 +1689,13 @@ setInterval(pull, 1500);
             // 【xg14】空闲量必须只算内部 RAM：esp_get_free_heap_size() 走 MALLOC_CAP_DEFAULT，
             // 有 PSRAM 时把 1MB 多外部空闲一起算进来（593KB > 内部堆总量），导致
             // heap_total - heap_free 为负 → 页面显示“已用 0 KiB / 空闲 593 KiB”。
-            size_t heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-            size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+            // 【classic ESP32】不能加 MALLOC_CAP_8BIT：本芯片 IRAM 堆（约 130 KiB，仅
+            // MALLOC_CAP_32BIT|EXEC，无 8BIT）也属于内部 RAM 堆，加了 8BIT 会把它整个
+            // 排除，total 只剩 DRAM/DIRAM 的 ~265 KiB（页面 已用174/空闲91 对不上芯片
+            // 520KB SRAM，也和串口 free sram 不同口径）。统一用 MALLOC_CAP_INTERNAL，
+            // 与 SystemInfo::PrintHeapStats 的 free sram 同口径。
+            size_t heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL);
+            size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
             uint32_t heap_used = (heap_total > heap_free) ? (uint32_t)((heap_total - heap_free) / 1024) : 0;
             // PSRAM 自动检测：只有真正存在外部堆（SPIRAM）时前端才显示这一行
             bool has_psram = heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;

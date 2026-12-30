@@ -42,6 +42,10 @@ ESP32-WROOM-32U 开发板板级目录，按 `myesp32/aitver-c3-042-oled/`（同�
   本板固定 `CONFIG_WAKE_WORD_DISABLED=y`，通过 BOOT 键触发对话。蓝牙默认关闭（与 C3 一致，用热点配网），
   不额外占用无 PSRAM 的内部堆。
 - 板载 LED 极性相反（高电平点亮），接线/GPIO 全量重映射到 30 针 DevKit V1 可用脚。
+- **内部堆统计口径**：classic ESP32 的 IRAM 堆（约 130 KiB，仅 32 位访问、无 `MALLOC_CAP_8BIT`）
+  也属于内部 RAM 堆。配网页 `/status` 的「内部堆内存 已用/空闲」与串口 `Diag heap=`、`free sram`
+  统一用 `MALLOC_CAP_INTERNAL` 统计（含 IRAM 堆），不再用 `INTERNAL|8BIT`（那样只算 DRAM/DIRAM
+  约 265 KiB，与 520KB SRAM 和串口日志都对不上）。
 
 ## 构建（独立工程，与其他板型隔离）
 
