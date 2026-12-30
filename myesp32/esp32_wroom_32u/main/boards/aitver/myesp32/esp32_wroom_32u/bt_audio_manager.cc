@@ -932,8 +932,11 @@ void GapCallback(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t* param) {
                 BdaToStr(param->read_rmt_name.bda, mac);
                 std::lock_guard<std::mutex> lock(s_info_mutex);
                 if (strcmp(mac, s_info.peer_mac) == 0) {
-                    snprintf(s_info.peer_name, sizeof(s_info.peer_name), "%s",
-                             reinterpret_cast<const char*>(param->read_rmt_name.rmt_name));
+                    const char* rname =
+                        reinterpret_cast<const char*>(param->read_rmt_name.rmt_name);
+                    size_t n = strnlen(rname, sizeof(s_info.peer_name) - 1);
+                    memcpy(s_info.peer_name, rname, n);
+                    s_info.peer_name[n] = '\0';
                 }
             }
             break;
