@@ -18,8 +18,8 @@
 #define TAG "Display"
 
 namespace {
-// OLED 文本统一慢速滚动：LVGL 的 circular label 动画按文本像素宽度
-// 计算时长，10px/s。短文本不超宽时保持静止，长文本超出显示宽度才循环滚动。
+// OLED 文本统一滚动：LVGL 的 circular label 动画按文本像素宽度
+// 计算时长，20px/s。短文本不超宽时保持静止，长文本超出显示宽度才循环滚动。
 void SetTextWithSlowScroll(lv_obj_t* label, const char* text) {
     if (label == nullptr || text == nullptr) {
         return;
@@ -33,8 +33,8 @@ void SetTextWithSlowScroll(lv_obj_t* label, const char* text) {
     // 与 LVGL circular label 的循环间距一致：文本宽度 + 3 个空格。
     const int32_t gap = lv_font_get_glyph_width(font, ' ', ' ') * 3;
     const int32_t distance = text_size.x + gap;
-    // 10px/s：每像素 100ms，走完 distance 像素需 distance * 100 ms。
-    const uint32_t duration_ms = distance > 0 ? static_cast<uint32_t>(distance) * 100U : 1000U;
+    // 20px/s：每像素 50ms，走完 distance 像素需 distance * 50 ms。
+    const uint32_t duration_ms = distance > 0 ? static_cast<uint32_t>(distance) * 50U : 500U;
     lv_obj_set_style_anim_duration(label, duration_ms, LV_PART_MAIN);
     lv_label_set_text(label, text);
 }

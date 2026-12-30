@@ -16,7 +16,7 @@
 #define TAG "OledDisplay"
 
 namespace {
-// 与 LvglDisplay 基类保持相同口径：文本按 10px/s 循环滚动。
+// 与 LvglDisplay 基类保持相同口径：文本按 20px/s 循环滚动。
 void SetTextWithSlowScroll(lv_obj_t* label, const char* text) {
     if (label == nullptr || text == nullptr) {
         return;
@@ -29,8 +29,8 @@ void SetTextWithSlowScroll(lv_obj_t* label, const char* text) {
     lv_text_get_size(&text_size, text, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     const int32_t gap = lv_font_get_glyph_width(font, ' ', ' ') * 3;
     const int32_t distance = text_size.x + gap;
-    // 10px/s：每像素 100ms，走完 distance 像素需 distance * 100 ms。
-    const uint32_t duration_ms = distance > 0 ? static_cast<uint32_t>(distance) * 100U : 1000U;
+    // 20px/s：每像素 50ms，走完 distance 像素需 distance * 50 ms。
+    const uint32_t duration_ms = distance > 0 ? static_cast<uint32_t>(distance) * 50U : 500U;
     lv_obj_set_style_anim_duration(label, duration_ms, LV_PART_MAIN);
     lv_label_set_text(label, text);
 }
